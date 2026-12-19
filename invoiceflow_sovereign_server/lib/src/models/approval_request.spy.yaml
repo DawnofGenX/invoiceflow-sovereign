@@ -1,0 +1,12 @@
+class: ApprovalRequest
+table: approval_request
+fields:
+  id: int?, defaultPersist=serial
+  invoiceId: int
+  ruleToken: String
+  requiredRole: String
+  status: ApprovalStatus, default=pending
+  decidedBy: String?
+  reason: String?
+  createdAt: DateTime, default=now
+  decidedAt: DateTime?

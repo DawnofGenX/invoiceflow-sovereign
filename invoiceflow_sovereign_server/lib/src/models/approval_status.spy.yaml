@@ -1,0 +1,8 @@
+### Approval request state.
+enum: ApprovalStatus
+serialized: byName
+default: pending
+values:
+  - pending
+  - approved
+  - rejected

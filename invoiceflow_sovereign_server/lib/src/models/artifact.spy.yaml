@@ -1,0 +1,13 @@
+class: Artifact
+table: artifact
+fields:
+  id: int?, defaultPersist=serial
+  invoiceId: int?
+  exportId: int?
+  kind: String
+  fileName: String?
+  aeadAlg: String, default='AES-256-GCM'
+  nonceBase64: String
+  ciphertextBase64: String
+  wrappedDekJson: String
+  createdAt: DateTime, default=now

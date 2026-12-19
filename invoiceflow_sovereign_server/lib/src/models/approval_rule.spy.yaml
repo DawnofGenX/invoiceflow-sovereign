@@ -1,0 +1,11 @@
+class: ApprovalRule
+table: approval_rule
+fields:
+  id: int?, defaultPersist=serial
+  name: String
+  ruleToken: String
+  minAmountCents: int
+  maxAmountCents: int?
+  approverRole: String
+  priority: int
+  active: bool, default=true

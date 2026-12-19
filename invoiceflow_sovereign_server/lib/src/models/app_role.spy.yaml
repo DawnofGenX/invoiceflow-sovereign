@@ -1,0 +1,8 @@
+### Application user role for RBAC.
+enum: AppRole
+serialized: byName
+default: apOperator
+values:
+  - apOperator
+  - financeManager
+  - auditor

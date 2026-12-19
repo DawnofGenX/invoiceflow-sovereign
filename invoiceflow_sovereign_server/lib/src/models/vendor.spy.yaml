@@ -1,0 +1,13 @@
+class: Vendor
+table: vendor
+fields:
+  id: int?, defaultPersist=serial
+  name: String
+  normalizedName: String, unique
+  bankName: String?
+  bankAccountLast4: String?
+  bankFingerprint: String?
+  bankBaselineStatus: BankBaselineStatus, default=unverified_legacy
+  bankVerifiedAt: DateTime?
+  isEstablished: bool, default=false
+  createdAt: DateTime, default=now

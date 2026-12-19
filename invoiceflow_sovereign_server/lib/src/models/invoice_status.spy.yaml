@@ -1,0 +1,15 @@
+### Invoice lifecycle status.
+enum: InvoiceStatus
+serialized: byName
+default: pending
+values:
+  - pending
+  - extracting
+  - validating
+  - needs_review
+  - awaiting_approval
+  - approved
+  - payment_scheduled
+  - paid
+  - rejected
+  - error

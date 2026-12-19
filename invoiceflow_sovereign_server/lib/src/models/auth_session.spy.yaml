@@ -1,0 +1,8 @@
+class: AuthSession
+table: auth_session
+fields:
+  id: int?, defaultPersist=serial
+  tokenHash: String, unique
+  userId: int
+  expiresAt: DateTime
+  createdAt: DateTime, default=now

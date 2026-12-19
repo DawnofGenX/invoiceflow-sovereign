@@ -1,0 +1,9 @@
+class: Waiver
+table: waiver
+fields:
+  id: int?, defaultPersist=serial
+  invoiceId: int
+  managerEmail: String
+  reason: String
+  ruleToken: String
+  createdAt: DateTime, default=now

@@ -1,0 +1,7 @@
+### Vendor bank-detail baseline state.
+enum: BankBaselineStatus
+serialized: byName
+default: unverified_legacy
+values:
+  - locked
+  - unverified_legacy

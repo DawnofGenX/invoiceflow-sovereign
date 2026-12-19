@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: invoiceflow_sovereign
+      POSTGRES_PASSWORD: "uQyvy49PNZExo32gR_AMMR78hTb8ErMQ"
+    volumes:
+      - invoiceflow_sovereign_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: invoiceflow_sovereign_test
+      POSTGRES_PASSWORD: "Pckhh8MLLDarQ2Pl_EImU3WAfOW1IwQJ"
+    volumes:
+      - invoiceflow_sovereign_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  invoiceflow_sovereign_data:
+  invoiceflow_sovereign_test_data:

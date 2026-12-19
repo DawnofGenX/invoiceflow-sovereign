@@ -1,0 +1,19 @@
+class: AuditEntry
+table: audit_entry
+fields:
+  id: int?, defaultPersist=serial
+  seq: int, unique
+  invoiceId: int?
+  actor: String
+  actorRole: String?
+  action: String
+  reasoning: String
+  confidence: double
+  ruleFired: String?
+  inputSnapshot: String?
+  outputSnapshot: String?
+  durationMs: int, default=0
+  prevHash: String
+  entryHash: String, unique
+  signatureJson: String?
+  createdAt: DateTime, default=now

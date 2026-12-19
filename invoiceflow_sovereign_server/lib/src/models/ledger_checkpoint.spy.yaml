@@ -1,0 +1,10 @@
+class: LedgerCheckpoint
+table: ledger_checkpoint
+fields:
+  id: int?, defaultPersist=serial
+  headSeq: int
+  headEntryHash: String
+  scope: String
+  signatureJson: String
+  publicKeyIdsJson: String
+  signedAt: DateTime, default=now

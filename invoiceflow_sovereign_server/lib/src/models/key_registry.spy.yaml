@@ -1,0 +1,10 @@
+class: KeyRegistry
+table: key_registry
+fields:
+  id: int?, defaultPersist=serial
+  purpose: String
+  algIds: String
+  publicKeyBase64: String
+  keyFingerprint: String
+  privateKeyBase64: String?, scope=serverOnly
+  createdAt: DateTime, default=now

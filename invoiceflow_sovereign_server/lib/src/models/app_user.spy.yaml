@@ -1,0 +1,9 @@
+class: AppUser
+table: app_user
+fields:
+  id: int?, defaultPersist=serial
+  email: String, unique
+  displayName: String
+  role: AppRole, default=apOperator
+  active: bool, default=true
+  createdAt: DateTime, default=now

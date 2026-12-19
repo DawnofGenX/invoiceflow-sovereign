@@ -1,0 +1,27 @@
+class: Invoice
+table: invoice
+fields:
+  id: int?, defaultPersist=serial
+  invoiceNumber: String
+  vendorName: String
+  vendorEmail: String?
+  amountCents: int
+  currency: String, default='USD'
+  taxAmountCents: int?
+  invoiceDate: DateTime?
+  dueDate: DateTime?
+  poNumber: String?
+  bankName: String?
+  bankAccount: String?
+  bankAccountLast4: String?
+  bankFingerprint: String?
+  lineItemsJson: String?
+  rawText: String?
+  sourceFileName: String?
+  documentType: String?, default='invoice'
+  status: InvoiceStatus, default=pending
+  extractedFieldsJson: String?
+  issuesJson: String?
+  brief: String?
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now

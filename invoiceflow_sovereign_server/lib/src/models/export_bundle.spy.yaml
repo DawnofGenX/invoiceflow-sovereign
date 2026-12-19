@@ -1,0 +1,12 @@
+class: ExportBundle
+table: export_bundle
+fields:
+  id: int?, defaultPersist=serial
+  scope: String
+  invoiceId: int?
+  manifestJson: String
+  wrappedKeysJson: String
+  signatureJson: String
+  checksum: String
+  createdBy: String
+  createdAt: DateTime, default=now

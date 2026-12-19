@@ -1,0 +1,9 @@
+class: PurchaseOrder
+table: purchase_order
+fields:
+  id: int?, defaultPersist=serial
+  poNumber: String, unique
+  vendorName: String?
+  itemsJson: String
+  totalCents: int
+  createdAt: DateTime, default=now
