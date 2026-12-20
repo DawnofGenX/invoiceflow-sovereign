@@ -13,5 +13,35 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+appAuth:
+  - demoLogin:
+  - listDemoUsers:
+  - logout:
+  - me:
+  - health:
+attestation:
+  - getAttestation:
+audit:
+  - listEntries:
+  - verifyLedger:
+  - metrics:
+  - auditStream:
+export:
+  - exportInvoiceBundle:
+  - exportRegisterBundle:
+  - verifyBundle:
+  - getPublicKeys:
+invoice:
+  - demoFixturesList:
+  - ingestDemo:
+  - uploadInvoice:
+  - listInvoices:
+  - getInvoice:
+  - approve:
+  - reject:
+  - hold:
+  - waive:
+  - verifyBankBaseline:
+  - listVendors:
 greeting:
   - hello:

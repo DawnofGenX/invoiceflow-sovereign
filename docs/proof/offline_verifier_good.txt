@@ -1,0 +1,2 @@
+PASS: evidence bundle verified offline
+checks: {"parse":true,"format":true,"chain":true,"manifest":true,"signature":true,"attestation":true}

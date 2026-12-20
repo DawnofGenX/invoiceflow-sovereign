@@ -12,6 +12,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
+import 'package:invoiceflow_sovereign_client/src/protocol/audit_entry.dart'
+    as _if8kuz07;
 import 'package:invoiceflow_sovereign_client/src/protocol/greetings/greeting.dart'
     as _iozludxc;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
@@ -352,6 +354,309 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// Demo session endpoints (server-verified opaque tokens with RBAC roles).
+/// Named AppAuthEndpoint to avoid clashing with client.auth (auth module).
+/// {@category Endpoint}
+class EndpointAppAuth extends _isc.EndpointRef {
+  EndpointAppAuth(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'appAuth';
+
+  /// One-click demo login for operator / manager / auditor seeded users.
+  _ida.Future<String> demoLogin(String role) =>
+      caller.callServerEndpoint<String>(
+        'appAuth',
+        'demoLogin',
+        {'role': role},
+      );
+
+  _ida.Future<String> listDemoUsers() => caller.callServerEndpoint<String>(
+    'appAuth',
+    'listDemoUsers',
+    {},
+  );
+
+  _ida.Future<String> logout(String token) => caller.callServerEndpoint<String>(
+    'appAuth',
+    'logout',
+    {'token': token},
+  );
+
+  _ida.Future<String> me(String token) => caller.callServerEndpoint<String>(
+    'appAuth',
+    'me',
+    {'token': token},
+  );
+
+  /// Lightweight health/attestation honesty check (does not require auth).
+  _ida.Future<String> health() => caller.callServerEndpoint<String>(
+    'appAuth',
+    'health',
+    {},
+  );
+}
+
+/// {@category Endpoint}
+class EndpointAttestation extends _isc.EndpointRef {
+  EndpointAttestation(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'attestation';
+
+  _ida.Future<String> getAttestation(
+    String token, {
+    int? invoiceId,
+  }) => caller.callServerEndpoint<String>(
+    'attestation',
+    'getAttestation',
+    {
+      'token': token,
+      'invoiceId': invoiceId,
+    },
+  );
+}
+
+/// {@category Endpoint}
+class EndpointAudit extends _isc.EndpointRef {
+  EndpointAudit(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'audit';
+
+  _ida.Future<String> listEntries(
+    String token, {
+    int? invoiceId,
+  }) => caller.callServerEndpoint<String>(
+    'audit',
+    'listEntries',
+    {
+      'token': token,
+      'invoiceId': invoiceId,
+    },
+  );
+
+  _ida.Future<String> verifyLedger(String token) =>
+      caller.callServerEndpoint<String>(
+        'audit',
+        'verifyLedger',
+        {'token': token},
+      );
+
+  _ida.Future<String> metrics(String token) =>
+      caller.callServerEndpoint<String>(
+        'audit',
+        'metrics',
+        {'token': token},
+      );
+
+  /// Live audit feed: initial recent entries + new rows broadcast via
+  /// session.messages (in-process on Starter plan, no Redis needed).
+  _ida.Stream<_if8kuz07.AuditEntry> auditStream(
+    String token, {
+    int? invoiceId,
+  }) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_if8kuz07.AuditEntry>,
+        _if8kuz07.AuditEntry
+      >(
+        'audit',
+        'auditStream',
+        {
+          'token': token,
+          'invoiceId': invoiceId,
+        },
+        {},
+      );
+}
+
+/// {@category Endpoint}
+class EndpointExport extends _isc.EndpointRef {
+  EndpointExport(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'export';
+
+  _ida.Future<String> exportInvoiceBundle(
+    String token,
+    int invoiceId,
+  ) => caller.callServerEndpoint<String>(
+    'export',
+    'exportInvoiceBundle',
+    {
+      'token': token,
+      'invoiceId': invoiceId,
+    },
+  );
+
+  _ida.Future<String> exportRegisterBundle(String token) =>
+      caller.callServerEndpoint<String>(
+        'export',
+        'exportRegisterBundle',
+        {'token': token},
+      );
+
+  _ida.Future<String> verifyBundle(
+    String token,
+    String bundleJson,
+  ) => caller.callServerEndpoint<String>(
+    'export',
+    'verifyBundle',
+    {
+      'token': token,
+      'bundleJson': bundleJson,
+    },
+  );
+
+  _ida.Future<String> getPublicKeys(String token) =>
+      caller.callServerEndpoint<String>(
+        'export',
+        'getPublicKeys',
+        {'token': token},
+      );
+}
+
+/// {@category Endpoint}
+class EndpointInvoice extends _isc.EndpointRef {
+  EndpointInvoice(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'invoice';
+
+  _ida.Future<String> demoFixturesList(String token) =>
+      caller.callServerEndpoint<String>(
+        'invoice',
+        'demoFixturesList',
+        {'token': token},
+      );
+
+  /// Ingest a demo fixture server-side (used by Upload screen "try demo").
+  _ida.Future<String> ingestDemo(
+    String token,
+    String demoId,
+  ) => caller.callServerEndpoint<String>(
+    'invoice',
+    'ingestDemo',
+    {
+      'token': token,
+      'demoId': demoId,
+    },
+  );
+
+  /// Ingest an uploaded JSON or plain-text file (base64 content).
+  /// Binary/scanned documents fail closed with local_engine_unavailable.
+  _ida.Future<String> uploadInvoice(
+    String token,
+    String fileName,
+    String fileBase64,
+  ) => caller.callServerEndpoint<String>(
+    'invoice',
+    'uploadInvoice',
+    {
+      'token': token,
+      'fileName': fileName,
+      'fileBase64': fileBase64,
+    },
+  );
+
+  _ida.Future<String> listInvoices(
+    String token, {
+    String? status,
+  }) => caller.callServerEndpoint<String>(
+    'invoice',
+    'listInvoices',
+    {
+      'token': token,
+      'status': status,
+    },
+  );
+
+  _ida.Future<String> getInvoice(
+    String token,
+    int id,
+  ) => caller.callServerEndpoint<String>(
+    'invoice',
+    'getInvoice',
+    {
+      'token': token,
+      'id': id,
+    },
+  );
+
+  _ida.Future<String> approve(
+    String token,
+    int id,
+  ) => caller.callServerEndpoint<String>(
+    'invoice',
+    'approve',
+    {
+      'token': token,
+      'id': id,
+    },
+  );
+
+  _ida.Future<String> reject(
+    String token,
+    int id,
+    String reason,
+  ) => caller.callServerEndpoint<String>(
+    'invoice',
+    'reject',
+    {
+      'token': token,
+      'id': id,
+      'reason': reason,
+    },
+  );
+
+  _ida.Future<String> hold(
+    String token,
+    int id,
+    String reason,
+  ) => caller.callServerEndpoint<String>(
+    'invoice',
+    'hold',
+    {
+      'token': token,
+      'id': id,
+      'reason': reason,
+    },
+  );
+
+  _ida.Future<String> waive(
+    String token,
+    int id,
+    String reason,
+  ) => caller.callServerEndpoint<String>(
+    'invoice',
+    'waive',
+    {
+      'token': token,
+      'id': id,
+      'reason': reason,
+    },
+  );
+
+  _ida.Future<String> verifyBankBaseline(
+    String token,
+    int vendorId,
+  ) => caller.callServerEndpoint<String>(
+    'invoice',
+    'verifyBankBaseline',
+    {
+      'token': token,
+      'vendorId': vendorId,
+    },
+  );
+
+  _ida.Future<String> listVendors(String token) =>
+      caller.callServerEndpoint<String>(
+        'invoice',
+        'listVendors',
+        {'token': token},
+      );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -412,6 +717,16 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
+  late final EndpointAppAuth appAuth = EndpointAppAuth(this);
+
+  late final EndpointAttestation attestation = EndpointAttestation(this);
+
+  late final EndpointAudit audit = EndpointAudit(this);
+
+  late final EndpointExport export = EndpointExport(this);
+
+  late final EndpointInvoice invoice = EndpointInvoice(this);
+
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
   late final Modules modules = Modules(this);
@@ -420,6 +735,11 @@ class Client extends _isc.ServerpodClientShared {
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'appAuth': appAuth,
+    'attestation': attestation,
+    'audit': audit,
+    'export': export,
+    'invoice': invoice,
     'greeting': greeting,
   };
 

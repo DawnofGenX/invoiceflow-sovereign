@@ -113,6 +113,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
+  cipherlib:
+    dependency: transitive
+    description:
+      name: cipherlib
+      sha256: "667e16a94f26edccdd1c1f2cc75e370c89c1518639015c216a7deaa6f8b7989f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.11.0"
   cli_config:
     dependency: transitive
     description:
@@ -185,6 +193,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.2"
+  convertlib:
+    dependency: transitive
+    description:
+      name: convertlib
+      sha256: b72174ed3c76de0899cf75a9a7160b0e161ca6222d05bf6a7c34cb273dc92313
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.4.3"
   coverage:
     dependency: transitive
     description:
@@ -487,6 +503,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.4.0"
+  hashlib:
+    dependency: transitive
+    description:
+      name: hashlib
+      sha256: "84e3a9cd69190fd696105a4201028056f7ea0d5cdaeeb9e22bdbc3b9ef792069"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.2.4"
   hex:
     dependency: transitive
     description:
@@ -855,6 +879,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.7.2"
+  pqcrypto:
+    dependency: transitive
+    description:
+      name: pqcrypto
+      sha256: "0e39670703f1055d362bfd3e5b91f6ecc09e6acc6ead6992738fdb9a0db8a02c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.0"
   process:
     dependency: transitive
     description:

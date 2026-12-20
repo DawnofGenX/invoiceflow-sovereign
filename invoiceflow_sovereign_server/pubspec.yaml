@@ -12,6 +12,10 @@ dependencies:
   serverpod: 4.2.0
   serverpod_auth_idp_server: 4.2.0
   serverpod_cloud_storage: 4.2.0
+  crypto: ^3.0.6
+  pqcrypto: 0.5.0
+  cipherlib: 0.11.0
+  hashlib: 4.2.4
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'

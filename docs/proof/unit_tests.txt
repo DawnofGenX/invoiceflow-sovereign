@@ -1,0 +1,6 @@
+00:00 +13: test/unit/security_test.dart: hash chain of 10 entries verifies; one-char mutation reports broken seq
+00:00 +14: test/unit/security_test.dart: checkpoint hybrid signature verifies and fails on tamper
+00:00 +15: test/unit/security_test.dart: canonical JSON normalizes whole numbers across VM/web (1.0 == 1)
+00:00 +16: test/unit/security_test.dart: attestation is truthful: hosted demo not air-gapped, zero external AI calls
+00:00 +17: test/unit/security_test.dart: evidence bundle verifies offline; 1-char tamper fails deterministically + CLI exit codes
+00:03 +18: All tests passed!

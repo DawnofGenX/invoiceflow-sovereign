@@ -17,6 +17,11 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../endpoints/app_auth_endpoint.dart' as _ifrhcmrx;
+import '../endpoints/attestation_endpoint.dart' as _ih8j44d0;
+import '../endpoints/audit_endpoint.dart' as _irhfmlkv;
+import '../endpoints/export_endpoint.dart' as _i0kmk8zv;
+import '../endpoints/invoice_endpoint.dart' as _ito116jz;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 
 class Endpoints extends _is.EndpointDispatch {
@@ -42,6 +47,36 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'jwtRefresh',
+          null,
+        ),
+      'appAuth': _ifrhcmrx.AppAuthEndpoint()
+        ..initialize(
+          server,
+          'appAuth',
+          null,
+        ),
+      'attestation': _ih8j44d0.AttestationEndpoint()
+        ..initialize(
+          server,
+          'attestation',
+          null,
+        ),
+      'audit': _irhfmlkv.AuditEndpoint()
+        ..initialize(
+          server,
+          'audit',
+          null,
+        ),
+      'export': _i0kmk8zv.ExportEndpoint()
+        ..initialize(
+          server,
+          'export',
+          null,
+        ),
+      'invoice': _ito116jz.InvoiceEndpoint()
+        ..initialize(
+          server,
+          'invoice',
           null,
         ),
       'greeting': _il624ik7.GreetingEndpoint()
@@ -342,6 +377,603 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['appAuth'] = _is.EndpointConnector(
+      name: 'appAuth',
+      endpoint: endpoints['appAuth']!,
+      methodConnectors: {
+        'demoLogin': _is.MethodConnector(
+          name: 'demoLogin',
+          params: {
+            'role': _is.ParameterDescription(
+              name: 'role',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint).demoLogin(
+                    session,
+                    params['role'],
+                  ),
+        ),
+        'listDemoUsers': _is.MethodConnector(
+          name: 'listDemoUsers',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .listDemoUsers(session),
+        ),
+        'logout': _is.MethodConnector(
+          name: 'logout',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint).logout(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'me': _is.MethodConnector(
+          name: 'me',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint).me(
+                session,
+                params['token'],
+              ),
+        ),
+        'health': _is.MethodConnector(
+          name: 'health',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .health(session),
+        ),
+      },
+    );
+    connectors['attestation'] = _is.EndpointConnector(
+      name: 'attestation',
+      endpoint: endpoints['attestation']!,
+      methodConnectors: {
+        'getAttestation': _is.MethodConnector(
+          name: 'getAttestation',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'invoiceId': _is.ParameterDescription(
+              name: 'invoiceId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['attestation'] as _ih8j44d0.AttestationEndpoint)
+                      .getAttestation(
+                        session,
+                        params['token'],
+                        invoiceId: params['invoiceId'],
+                      ),
+        ),
+      },
+    );
+    connectors['audit'] = _is.EndpointConnector(
+      name: 'audit',
+      endpoint: endpoints['audit']!,
+      methodConnectors: {
+        'listEntries': _is.MethodConnector(
+          name: 'listEntries',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'invoiceId': _is.ParameterDescription(
+              name: 'invoiceId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['audit'] as _irhfmlkv.AuditEndpoint).listEntries(
+                    session,
+                    params['token'],
+                    invoiceId: params['invoiceId'],
+                  ),
+        ),
+        'verifyLedger': _is.MethodConnector(
+          name: 'verifyLedger',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['audit'] as _irhfmlkv.AuditEndpoint).verifyLedger(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'metrics': _is.MethodConnector(
+          name: 'metrics',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['audit'] as _irhfmlkv.AuditEndpoint).metrics(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'auditStream': _is.MethodStreamConnector(
+          name: 'auditStream',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'invoiceId': _is.ParameterDescription(
+              name: 'invoiceId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          streamParams: {},
+          returnType: _is.MethodStreamReturnType.streamType,
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+                Map<String, Stream> streamParams,
+              ) => (endpoints['audit'] as _irhfmlkv.AuditEndpoint).auditStream(
+                session,
+                params['token'],
+                invoiceId: params['invoiceId'],
+              ),
+        ),
+      },
+    );
+    connectors['export'] = _is.EndpointConnector(
+      name: 'export',
+      endpoint: endpoints['export']!,
+      methodConnectors: {
+        'exportInvoiceBundle': _is.MethodConnector(
+          name: 'exportInvoiceBundle',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'invoiceId': _is.ParameterDescription(
+              name: 'invoiceId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['export'] as _i0kmk8zv.ExportEndpoint)
+                  .exportInvoiceBundle(
+                    session,
+                    params['token'],
+                    params['invoiceId'],
+                  ),
+        ),
+        'exportRegisterBundle': _is.MethodConnector(
+          name: 'exportRegisterBundle',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['export'] as _i0kmk8zv.ExportEndpoint)
+                  .exportRegisterBundle(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'verifyBundle': _is.MethodConnector(
+          name: 'verifyBundle',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'bundleJson': _is.ParameterDescription(
+              name: 'bundleJson',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['export'] as _i0kmk8zv.ExportEndpoint)
+                  .verifyBundle(
+                    session,
+                    params['token'],
+                    params['bundleJson'],
+                  ),
+        ),
+        'getPublicKeys': _is.MethodConnector(
+          name: 'getPublicKeys',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['export'] as _i0kmk8zv.ExportEndpoint)
+                  .getPublicKeys(
+                    session,
+                    params['token'],
+                  ),
+        ),
+      },
+    );
+    connectors['invoice'] = _is.EndpointConnector(
+      name: 'invoice',
+      endpoint: endpoints['invoice']!,
+      methodConnectors: {
+        'demoFixturesList': _is.MethodConnector(
+          name: 'demoFixturesList',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
+                  .demoFixturesList(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'ingestDemo': _is.MethodConnector(
+          name: 'ingestDemo',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'demoId': _is.ParameterDescription(
+              name: 'demoId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
+                  .ingestDemo(
+                    session,
+                    params['token'],
+                    params['demoId'],
+                  ),
+        ),
+        'uploadInvoice': _is.MethodConnector(
+          name: 'uploadInvoice',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'fileName': _is.ParameterDescription(
+              name: 'fileName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'fileBase64': _is.ParameterDescription(
+              name: 'fileBase64',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
+                  .uploadInvoice(
+                    session,
+                    params['token'],
+                    params['fileName'],
+                    params['fileBase64'],
+                  ),
+        ),
+        'listInvoices': _is.MethodConnector(
+          name: 'listInvoices',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'status': _is.ParameterDescription(
+              name: 'status',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
+                  .listInvoices(
+                    session,
+                    params['token'],
+                    status: params['status'],
+                  ),
+        ),
+        'getInvoice': _is.MethodConnector(
+          name: 'getInvoice',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
+                  .getInvoice(
+                    session,
+                    params['token'],
+                    params['id'],
+                  ),
+        ),
+        'approve': _is.MethodConnector(
+          name: 'approve',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['invoice'] as _ito116jz.InvoiceEndpoint).approve(
+                    session,
+                    params['token'],
+                    params['id'],
+                  ),
+        ),
+        'reject': _is.MethodConnector(
+          name: 'reject',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'reason': _is.ParameterDescription(
+              name: 'reason',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['invoice'] as _ito116jz.InvoiceEndpoint).reject(
+                    session,
+                    params['token'],
+                    params['id'],
+                    params['reason'],
+                  ),
+        ),
+        'hold': _is.MethodConnector(
+          name: 'hold',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'reason': _is.ParameterDescription(
+              name: 'reason',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['invoice'] as _ito116jz.InvoiceEndpoint).hold(
+                    session,
+                    params['token'],
+                    params['id'],
+                    params['reason'],
+                  ),
+        ),
+        'waive': _is.MethodConnector(
+          name: 'waive',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'reason': _is.ParameterDescription(
+              name: 'reason',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['invoice'] as _ito116jz.InvoiceEndpoint).waive(
+                    session,
+                    params['token'],
+                    params['id'],
+                    params['reason'],
+                  ),
+        ),
+        'verifyBankBaseline': _is.MethodConnector(
+          name: 'verifyBankBaseline',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'vendorId': _is.ParameterDescription(
+              name: 'vendorId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
+                  .verifyBankBaseline(
+                    session,
+                    params['token'],
+                    params['vendorId'],
+                  ),
+        ),
+        'listVendors': _is.MethodConnector(
+          name: 'listVendors',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
+                  .listVendors(
+                    session,
+                    params['token'],
+                  ),
         ),
       },
     );

@@ -1,0 +1,3 @@
+# Ensure generated server code and the built Flutter web app are included in deploy uploads.
+!lib/src/generated/
+!web/app/

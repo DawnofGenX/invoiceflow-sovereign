@@ -9,3 +9,8 @@ workspace:
   - invoiceflow_sovereign_server
   - invoiceflow_sovereign_flutter
 
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: system
