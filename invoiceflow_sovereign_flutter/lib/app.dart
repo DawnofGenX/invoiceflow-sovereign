@@ -1059,7 +1059,10 @@ class DashboardScreen extends StatelessWidget {
           return Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: cards.map((e) => SizedBox(width: w, child: e)).toList(),
+            children: cards.asMap().entries.map((en) {
+              final fullWidth = cols == 2 && en.key == cards.length - 1;
+              return SizedBox(width: fullWidth ? c.maxWidth : w, child: en.value);
+            }).toList(),
           );
         }),
         const SizedBox(height: 20),
@@ -1293,7 +1296,61 @@ class _InvoiceTable extends StatelessWidget {
         child: Text('No invoices yet.', style: TextStyle(color: _muted)),
       );
     }
-    return Column(
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxWidth < 620) {
+        return Column(
+          children: [
+            for (final inv in invoices)
+              InkWell(
+                onTap: () => onOpenInvoice(inv['id'] as int),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: const BoxDecoration(
+                    border: Border(bottom: BorderSide(color: _border)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(invoiceTitle(inv),
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w700, fontSize: 13.5)),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(amountLabel(inv),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700, fontSize: 13)),
+                              ],
+                            ),
+                            const SizedBox(height: 3),
+                            Text(vendorTitle(inv),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: _muted, fontSize: 12)),
+                            const SizedBox(height: 8),
+                            StatusChip(inv['status']?.toString()),
+                          ],
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.only(left: 6, top: 2),
+                        child: Icon(Icons.chevron_right, color: _muted, size: 18),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      }
+      return Column(
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -1347,6 +1404,7 @@ class _InvoiceTable extends StatelessWidget {
           ),
       ],
     );
+    });
   }
 }
 
@@ -2261,15 +2319,32 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: const [
-            Icon(Icons.compare_arrows, color: _red, size: 18),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text('Bank baseline diff — bank_detail_drift',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-            ),
-            Tag('OVERRIDES <\$500 AUTO-APPROVAL', color: _red),
-          ]),
+          LayoutBuilder(builder: (context, c) {
+            final titleRow = Row(children: const [
+              Icon(Icons.compare_arrows, color: _red, size: 18),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text('Bank baseline diff — bank_detail_drift',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              ),
+            ]);
+            const tag = Tag('OVERRIDES <\$500 AUTO-APPROVAL', color: _red);
+            if (c.maxWidth < 520) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [titleRow, const SizedBox(height: 8), tag],
+              );
+            }
+            return Row(children: [
+              const Icon(Icons.compare_arrows, color: _red, size: 18),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text('Bank baseline diff — bank_detail_drift',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              ),
+              tag,
+            ]);
+          }),
           const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
