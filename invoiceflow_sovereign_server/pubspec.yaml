@@ -41,7 +41,7 @@ serverpod:
       posix: |
         rm -rf ../invoiceflow_sovereign_server/web/app
         cd ../invoiceflow_sovereign_flutter
-        set -- web --base-href / --output ../invoiceflow_sovereign_server/web/app
+        set -- web --base-href / --no-web-resources-cdn --no-wasm-dry-run --output ../invoiceflow_sovereign_server/web/app
         flutter build "$@" || { flutter clean && flutter build "$@"; }
 
   # Companion Flutter apps that `serverpod start` can launch (Ctrl+R), keyed
