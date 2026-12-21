@@ -1,0 +1,33 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1440
+PlayResY: 900
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,DejaVu Sans,25,&H00FFFFFF,&H000000FF,&H00000000,&H99000000,0,0,0,0,100,100,0,0,3,1,0,2,80,80,30,1
+Style: Top,DejaVu Sans,28,&H00FFFFFF,&H000000FF,&H00000000,&HAA000000,1,0,0,0,100,100,0,0,3,1,0,8,80,80,28,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.20,0:00:04.60,Top,,0,0,0,,InvoiceFlow Sovereign — live on Serverpod Cloud
+Dialogue: 0,0:00:04.80,0:00:13.23,Cap,,0,0,0,,Finance teams want automated accounts payable, but sending invoices to\Nthird-party AI APIs leaks sensitive data, and bank-swap fraud
+Dialogue: 0,0:00:13.23,0:00:21.36,Cap,,0,0,0,,can slip under five-hundred-dollar auto-approval limits. InvoiceFlow\NSovereign stops all three, running live on Serverpod Cloud.
+Dialogue: 0,0:00:21.41,0:00:30.20,Cap,,0,0,0,,One click signs in with a real server-verified session. The console shows\Nzero external AI egress, thirteen seeded invoices, and a
+Dialogue: 0,0:00:30.20,0:00:34.89,Cap,,0,0,0,,guided judge path. No third-party AI processor ever sees invoice data.
+Dialogue: 0,0:00:34.94,0:00:41.46,Cap,,0,0,0,,Open INV-4200: a four-hundred-twenty-dollar invoice from an established\Nvendor. The verified bank baseline ends in
+Dialogue: 0,0:00:41.46,0:00:48.90,Cap,,0,0,0,,seven-eight-nine-zero, but the invoice points to seven-seven-seven-six.\NDeterministic rules fire bank-detail drift before approval
+Dialogue: 0,0:00:48.90,0:00:56.45,Cap,,0,0,0,,routing, overriding the low-value auto-approval threshold. The remediation\Nbrief explains exactly what to do, and the audit timeline
+Dialogue: 0,0:00:56.45,0:00:58.29,Cap,,0,0,0,,streams every rule and hash live.
+Dialogue: 0,0:00:58.34,0:01:06.60,Cap,,0,0,0,,INV-779 hides a prompt-injection payload with zero-width characters. The\Ningestion screen catches it before reasoning, quarantines the
+Dialogue: 0,0:01:06.60,0:01:11.72,Cap,,0,0,0,,invoice for manager review, and only a manager can waive it with a\Nmandatory reason.
+Dialogue: 0,0:01:11.77,0:01:21.58,Cap,,0,0,0,,Now open the Auditor Console and verify the hash chain and latest signed\Ncheckpoint. PASS. Export the signed evidence bundle, including
+Dialogue: 0,0:01:21.58,0:01:31.32,Cap,,0,0,0,,the full chain snapshot, truthful attestation, encrypted artifact, and\Nhybrid post-quantum signature. Send it to the offline verifier:
+Dialogue: 0,0:01:31.32,0:01:40.62,Cap,,0,0,0,,PASS. Now tamper with one character using the demo button. The bundle\Nfails deterministically, naming the broken entry, the hash
+Dialogue: 0,0:01:40.62,0:01:45.37,Cap,,0,0,0,,mismatch, and the invalid hybrid Ed25519 plus ML-DSA-65 signature.
+Dialogue: 0,0:01:45.42,0:01:55.19,Cap,,0,0,0,,Every export carries a truthful sovereignty attestation: deterministic\Nrules only, zero external AI calls, Frankfurt EU hosting, and no
+Dialogue: 0,0:01:55.19,0:02:04.82,Cap,,0,0,0,,false air-gap claim. Transport TLS is platform-controlled. InvoiceFlow\NSovereign: tamper-evident proof that verifies offline, live on
+Dialogue: 0,0:02:04.82,0:02:05.93,Cap,,0,0,0,,Serverpod Cloud.
+Dialogue: 1,0:01:59.30,0:02:05.50,Top,,0,0,0,,Live: invoiceflow-sovereign.serverpod.space  ·  github.com/DawnofGenX/invoiceflow-sovereign

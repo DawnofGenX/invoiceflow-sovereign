@@ -2,7 +2,7 @@
 
 ![InvoiceFlow Sovereign live dashboard](docs/screenshots/32_live_desktop_dashboard_final.png)
 
-**Live demo:** https://invoiceflow-sovereign.serverpod.space/ · **Serverpod Cloud API:** https://invoiceflow-sovereign.api.serverpod.space/
+**Live demo:** https://invoiceflow-sovereign.serverpod.space/ · **Serverpod Cloud API:** https://invoiceflow-sovereign.api.serverpod.space/ · **Demo video (2:06, captioned + narrated):** [docs/demo/invoiceflow-sovereign-demo.mp4](docs/demo/invoiceflow-sovereign-demo.mp4) · **Repo:** https://github.com/DawnofGenX/invoiceflow-sovereign
 
 **Zero-external-AI-egress accounts-payable triage with deterministic controls, a hash-chained audit ledger, and post-quantum-signature evidence that verifies offline.**
 
