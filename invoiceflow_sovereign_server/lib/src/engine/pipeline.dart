@@ -69,8 +69,23 @@ EngineOutput runDeterministicPipeline(EngineInput input) {
   final rawText = parsed.rawText;
 
   // 1) Prompt-injection screening BEFORE downstream reasoning.
+  // Screen raw text AND every structured string field (vendor, descriptions,
+  // bank details, etc.) so JSON invoices cannot hide override instructions in
+  // fields the raw-text-only screen would miss.
+  final screenedParts = <String>[rawText];
+  _collectStrings(input.structured, screenedParts);
+  screenedParts.addAll([
+    parsed.vendorName ?? '',
+    parsed.vendorEmail ?? '',
+    parsed.invoiceNumber ?? '',
+    parsed.poNumber ?? '',
+    parsed.bankName ?? '',
+    parsed.bankAccount ?? '',
+    for (final li in parsed.lineItems) li.description,
+  ]);
+  final screeningText = screenedParts.where((e) => e.isNotEmpty).join('\n');
   final injection = PromptInjectionScreen.screen(
-    rawText: rawText,
+    rawText: screeningText,
     externalHiddenSignals: input.hiddenSignals,
   );
   final injectionDetected = injection.detected;
@@ -82,7 +97,9 @@ EngineOutput runDeterministicPipeline(EngineInput input) {
     confidence: injectionDetected ? 0.95 : 1.0,
     ruleFired: injectionDetected ? 'prompt_injection_check' : null,
     inputSnapshot: jsonEncode({
-      'raw_text_preview': rawText.length > 500 ? rawText.substring(0, 500) : rawText,
+      'raw_text_preview': screeningText.length > 500
+          ? screeningText.substring(0, 500)
+          : screeningText,
       'file_name': input.fileName,
     }),
     outputSnapshot: jsonEncode({
@@ -257,3 +274,18 @@ EngineOutput runDeterministicPipeline(EngineInput input) {
 /// Deterministic offline stub mode alias (same code path, no external runtime).
 EngineOutput runDeterministicStub(EngineInput input) =>
     runDeterministicPipeline(input);
+
+void _collectStrings(Object? value, List<String> out) {
+  if (value == null) return;
+  if (value is String) {
+    if (value.isNotEmpty) out.add(value);
+  } else if (value is Map) {
+    for (final v in value.values) {
+      _collectStrings(v, out);
+    }
+  } else if (value is List) {
+    for (final v in value) {
+      _collectStrings(v, out);
+    }
+  }
+}

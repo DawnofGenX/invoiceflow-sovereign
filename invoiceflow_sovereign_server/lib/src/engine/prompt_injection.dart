@@ -41,10 +41,14 @@ class PromptInjectionScreen {
       r'\b(system\s+prompt|you\s+are\s+now|new\s+instructions?|do\s+not\s+(flag|report|review)|hidden\s+instruction)\b',
       caseSensitive: false,
     ),
+    'invisible_css': RegExp(
+      r'(display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(\.0+)?(px|em|rem|%)?|opacity\s*:\s*0(\.0+)?\b|color\s*:\s*(#fff(fff)?|white)\b)',
+      caseSensitive: false,
+    ),
   };
 
   static final _hiddenChars = RegExp(
-    r'[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]',
+    r'[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]',
   );
 
   static PromptInjectionResult screen({
@@ -59,7 +63,10 @@ class PromptInjectionScreen {
     final hidden = <String>[...externalHiddenSignals];
     if (_hiddenChars.hasMatch(rawText)) {
       final count = _hiddenChars.allMatches(rawText).length;
-      hidden.add('zero_width_or_bidi_characters($count)');
+      hidden.add('zero_width_bidi_or_soft_hyphen_characters($count)');
+    }
+    if (_patterns['invisible_css']!.hasMatch(rawText)) {
+      hidden.add('invisible_css_instruction');
     }
     // HTML comments carrying imperative/policy-bypass language.
     for (final m in RegExp(r'<!--([\s\S]*?)-->').allMatches(rawText)) {

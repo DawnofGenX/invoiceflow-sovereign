@@ -30,7 +30,7 @@ class InvoiceEndpoint extends Endpoint {
     );
     await SeedService.ensureSeeded(session);
     final f = fixtureById(demoId);
-    if (f == null) throw Exception('Unknown demo fixture: $demoId');
+    if (f == null) throw ApiException(code: 'UNKNOWN_FIXTURE', message: 'Unknown demo fixture: $demoId');
     final inv = await InvoiceService.processInvoice(
       session,
       fileName: f.fileName,
@@ -79,8 +79,10 @@ class InvoiceEndpoint extends Endpoint {
       } else {
         rawText = utf8.decode(bytes, allowMalformed: true);
       }
+    } on FormatException {
+      throw ApiException(code: 'INVALID_FILE_ENCODING', message: 'Upload content must be valid base64-encoded JSON or UTF-8 text.');
     } catch (_) {
-      rawText = utf8.decode(base64.decode(fileBase64), allowMalformed: true);
+      throw ApiException(code: 'INVALID_FILE_CONTENT', message: 'Could not decode uploaded document.');
     }
     final inv = await InvoiceService.processInvoice(
       session,
@@ -200,7 +202,7 @@ class InvoiceEndpoint extends Endpoint {
 
   Future<String> _detailPayload(Session session, int id) async {
     final inv = await Invoice.db.findById(session, id);
-    if (inv == null) throw Exception('Invoice $id not found');
+    if (inv == null) throw ApiException(code: 'NOT_FOUND', message: 'Invoice $id not found.');
     final entries = await AuditEntry.db.find(
       session,
       where: (t) => t.invoiceId.equals(id),

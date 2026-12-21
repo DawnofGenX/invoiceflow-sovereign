@@ -55,20 +55,26 @@ class ValidationRules {
         outputSnapshot: jsonEncode({'matched': false}),
       ));
     } else {
+      final targetPo = normAlnum(poNumber);
       for (final po in input.purchaseOrders) {
-        final ratio = sequenceRatio(normAlnum(poNumber), normAlnum(po.poNumber));
+        final normPo = normAlnum(po.poNumber);
+        final ratio = sequenceRatio(targetPo, normPo);
         if (ratio > poSimilarity) {
           poSimilarity = ratio;
+        }
+        if (targetPo.isNotEmpty && targetPo == normPo && matchedPo == null) {
           matchedPo = po;
         }
       }
-      poMatched = poSimilarity >= 0.8;
-      poSimilarity = round3(poSimilarity);
+      // Exact normalized PO match is required: fuzzy similarity can collide
+      // distinct numeric IDs (e.g. PO-1001 vs PO-1002).
+      poMatched = matchedPo != null;
+      poSimilarity = poMatched ? 1.0 : round3(poSimilarity);
       traces.add(RuleTrace(
         action: 'po_match',
         reasoning: poMatched
-            ? "Invoice PO '$poNumber' matched purchase order '${matchedPo!.poNumber}' with similarity $poSimilarity."
-            : "Invoice PO '$poNumber' did not match any known purchase order (best similarity $poSimilarity, threshold 0.8).",
+            ? "Invoice PO '$poNumber' exactly matched purchase order '${matchedPo.poNumber}'."
+            : "Invoice PO '$poNumber' did not exactly match any known purchase order (closest similarity $poSimilarity; exact normalized match required).",
         confidence: poMatched ? poSimilarity : 1.0,
         ruleFired: poMatched ? 'po_match' : 'po_mismatch',
         inputSnapshot: jsonEncode({'po_number': poNumber}),
@@ -83,7 +89,7 @@ class ValidationRules {
           check: 'po_match',
           severity: 'high',
           reason:
-              "Invoice PO '$poNumber' did not match any known purchase order (best similarity $poSimilarity).",
+              "Invoice PO '$poNumber' did not exactly match any known purchase order (closest similarity $poSimilarity; exact normalized match required).",
           ruleFired: 'po_mismatch',
         ));
       }
@@ -92,6 +98,10 @@ class ValidationRules {
     // ---- Line item comparison (only if PO matched) ----------------------
     if (poMatched && matchedPo != null) {
       final mismatches = <String>[];
+      if (parsed.lineItems.isEmpty && matchedPo.items.isNotEmpty) {
+        mismatches.add(
+            'Invoice has no line items to compare against PO ${matchedPo.poNumber}');
+      }
       for (final li in parsed.lineItems) {
         final poLine = _findPoLine(matchedPo.items, li.description);
         if (poLine == null) {
@@ -163,8 +173,49 @@ class ValidationRules {
       ));
     }
 
+    // ---- Invalid numeric inputs -----------------------------------------
+    if (parsed.taxAmountCents != null && parsed.taxAmountCents! < 0) {
+      const reason = 'Negative tax amount is invalid and blocks approval.';
+      traces.add(RuleTrace(
+        action: 'amount_validation',
+        reasoning: reason,
+        confidence: 0.9,
+        ruleFired: 'invalid_tax_amount',
+        inputSnapshot: jsonEncode({'tax_amount_cents': parsed.taxAmountCents}),
+        outputSnapshot: jsonEncode({'valid': false}),
+      ));
+      issues.add(const Issue(
+        check: 'amount_validation',
+        severity: 'high',
+        reason: reason,
+        ruleFired: 'invalid_tax_amount',
+      ));
+    }
+    for (final li in parsed.lineItems) {
+      if (li.quantity <= 0 || li.unitPriceCents < 0 || li.totalCents < 0) {
+        final reason =
+            "Invalid line item '${li.description}': quantity must be positive and prices non-negative.";
+        traces.add(RuleTrace(
+          action: 'line_item_validation',
+          reasoning: reason,
+          confidence: 0.9,
+          ruleFired: 'invalid_line_item',
+          inputSnapshot: jsonEncode(li.toJson()),
+          outputSnapshot: jsonEncode({'valid': false}),
+        ));
+        issues.add(Issue(
+          check: 'line_item_validation',
+          severity: 'high',
+          reason: reason,
+          ruleFired: 'invalid_line_item',
+        ));
+        break;
+      }
+    }
+
     // ---- Duplicate detection --------------------------------------------
     final dupMatches = <String>[];
+    final nearMatches = <String>[];
     final targetNum = normAlnum(parsed.invoiceNumber ?? '');
     final targetVendor = normAlnum(parsed.vendorName ?? '');
     for (final ex in input.existingInvoices) {
@@ -180,6 +231,13 @@ class ValidationRules {
       } else if (sameVendor && sameAmount && !sameNumber) {
         dupMatches.add(
             'same vendor + amount, different invoice number (existing ${ex.invoiceNumber})');
+      } else if (sameVendor && parsed.amountCents > 0 && ex.amountCents > 0) {
+        final diff = (parsed.amountCents - ex.amountCents).abs();
+        final tol = math.max(ex.amountCents * 0.01, 100.0);
+        if (diff <= tol) {
+          nearMatches.add(
+              'same vendor and near-identical amount (difference ${formatCents(diff)}) vs existing ${ex.invoiceNumber}');
+        }
       }
     }
     final isDup = dupMatches.isNotEmpty;
@@ -203,6 +261,26 @@ class ValidationRules {
         severity: 'block',
         reason: dupMatches.join('; '),
         ruleFired: 'duplicate_detected',
+      ));
+    } else if (nearMatches.isNotEmpty) {
+      traces.add(RuleTrace(
+        action: 'duplicate_check',
+        reasoning:
+            'Possible near-duplicate invoice: ${nearMatches.join('; ')}.',
+        confidence: 0.85,
+        ruleFired: 'near_duplicate_suspected',
+        inputSnapshot: jsonEncode({
+          'invoice_number': parsed.invoiceNumber,
+          'vendor_name': parsed.vendorName,
+          'amount_cents': parsed.amountCents,
+        }),
+        outputSnapshot: jsonEncode({'near_matches': nearMatches}),
+      ));
+      issues.add(Issue(
+        check: 'duplicate',
+        severity: 'high',
+        reason: nearMatches.join('; '),
+        ruleFired: 'near_duplicate_suspected',
       ));
     }
 

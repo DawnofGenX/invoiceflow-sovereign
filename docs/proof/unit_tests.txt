@@ -1,6 +1,27 @@
-00:00 +13: test/unit/security_test.dart: hash chain of 10 entries verifies; one-char mutation reports broken seq
-00:00 +14: test/unit/security_test.dart: checkpoint hybrid signature verifies and fails on tamper
-00:00 +15: test/unit/security_test.dart: canonical JSON normalizes whole numbers across VM/web (1.0 == 1)
-00:00 +16: test/unit/security_test.dart: attestation is truthful: hosted demo not air-gapped, zero external AI calls
-00:00 +17: test/unit/security_test.dart: evidence bundle verifies offline; 1-char tamper fails deterministically + CLI exit codes
-00:03 +18: All tests passed!
+Running build hooks...
+00:00 +0: loading test/unit/engine_test.dart
+00:00 +0: test/unit/engine_test.dart: deterministic engine acceptance clean $240 auto-approved with full explainability
+00:00 +1: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +2: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +3: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +4: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +5: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +6: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +7: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +8: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +9: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +10: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +11: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +12: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +13: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +14: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +15: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:00 +16: test/unit/security_test.dart: hybrid KEM X25519 + ML-KEM-768 wraps/unwraps DEK and detects tamper
+00:00 +17: test/unit/security_test.dart: AES-256-GCM roundtrip + tamper detection
+00:00 +18: test/unit/security_test.dart: hash chain of 10 entries verifies; one-char mutation reports broken seq
+00:00 +19: test/unit/security_test.dart: checkpoint hybrid signature verifies and fails on tamper
+00:00 +20: test/unit/security_test.dart: canonical JSON normalizes whole numbers across VM/web (1.0 == 1)
+00:00 +21: test/unit/security_test.dart: forged self-embedded signing key is rejected by trusted fingerprint pin
+00:00 +22: test/unit/security_test.dart: attestation is truthful: hosted demo not air-gapped, zero external AI calls
+00:00 +23: test/unit/security_test.dart: evidence bundle verifies offline; 1-char tamper fails deterministically + CLI exit codes
+00:03 +24: All tests passed!

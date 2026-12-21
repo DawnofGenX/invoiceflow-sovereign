@@ -59,7 +59,7 @@ OUT (documented seams/defer): generative/multimodal local LLM/OCR/vision runtime
 - `ledger_checkpoint` (id, head_seq, head_entry_hash, signature_json TEXT, public_key_ids JSON, signed_at, scope e.g. invoice:<id>|export:<id>|action:<id>)
 - `artifact` (id, invoice_id nullable, export_id nullable, kind original|export_json|export_pdf, aead_alg AES-256-GCM, nonce, ciphertext BYTEA, wrapped_dek_json TEXT (hybrid X25519+ML-KEM-768), created_at)
 - `export_bundle` (id, scope invoice|register, invoice_id nullable, manifest_json, wrapped_keys_json, signature_json, checksum, created_at, created_by)
-- `key_registry` (id, purpose signing|kem, alg_ids, public_key, key_fingerprint, private_key_ref (Serverpod Cloud key manager/env, never in DB plaintext), created_at)
+- `key_registry` (id, purpose signing|kem, alg_ids, public_key, key_fingerprint, private_key_base64 (AES-256-GCM encrypted at rest; KEK derived from server-only secret, never plaintext), created_at)
 - `waiver` (id, invoice_id, manager_id, reason non-empty, rule_token, created_at) mirrored by audit entry.
 
 ## 6. API surface (Serverpod endpoints, all auth+RBAC enforced, deterministic)
@@ -68,7 +68,7 @@ OUT (documented seams/defer): generative/multimodal local LLM/OCR/vision runtime
 - `AuditEndpoint`: `listEntries(invoiceId?)`, `verifyChain()` -> {ok, headSeq, brokenEntryRef?}, stream `auditStream()` (Serverpod streaming endpoint for live timeline; no future calls).
 - `ExportEndpoint`: `exportInvoiceBundle(invoiceId, format json|pdf)` -> export id + downloadable bytes/link; `exportRegister(format)`; `verifyBundle(bytes)` -> verification report; `getPublicKeys()`.
 - `AttestationEndpoint`: `getAttestation(invoiceId?)`.
-- CLI `tools/verify_bundle.dart` (offline verifier): input bundle JSON/PDF-embedded manifest, validates chain + hybrid signatures + attestation, optional `--decrypt <privkey>` for artifacts; exit non-zero with broken entry ref on failure. Self-contained (no network).
+- CLI `tools/verify_bundle.dart` (offline verifier): input bundle JSON/PDF-embedded manifest, requires pinned `--expected-fp` or `--trusted-key` (never trusts embedded keys), validates chain + hybrid signatures + attestation + key fingerprints + artifact checksums, optional `--decrypt <privkey>` for artifacts; exit non-zero with broken entry ref on failure. Self-contained (no network).
 
 ## 7. Acceptance criteria (must be automated tests + manual demo proof)
 1. Zero external AI egress proof: full batch (clean + scanned/unsupported + attack) succeeds with outbound external AI disabled; test asserts engine makes no outbound HTTP calls; attestation shows `external_ai_calls: 0`, `engine_id: deterministic-rules-v1`; 0 external API requests logged. (Hosting disclosed truthfully.)

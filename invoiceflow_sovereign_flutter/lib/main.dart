@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import 'app.dart';
 import 'client.dart';
@@ -6,6 +7,7 @@ import 'state.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SemanticsBinding.instance.ensureSemantics();
   await initializeClient();
   runApp(const SovereignRoot());
 }

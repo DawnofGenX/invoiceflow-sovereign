@@ -129,6 +129,50 @@ void main() {
     expect(report.ok, isTrue, reason: report.reason ?? '');
   });
 
+  test('forged self-embedded signing key is rejected by trusted fingerprint pin', () {
+    final trusted = generateSigningKeyPair();
+    final attacker = generateSigningKeyPair();
+    final chain = buildChain(3);
+    final trustedFp =
+        signingKeyFingerprint(trusted['public'] as Map<String, dynamic>);
+    final attackerFp =
+        signingKeyFingerprint(attacker['public'] as Map<String, dynamic>);
+    final att = buildAttestation(
+      ledgerHeadSeq: 3,
+      ledgerHeadHash: chain.last['entryHash'] as String,
+      signingKeyFingerprint: attackerFp, // attacker self-declares their key
+      kemKeyFingerprint: 'kem-fp',
+    );
+    final forged = buildSignedEvidenceBundle(
+      scope: 'invoice',
+      invoice: {'id': 1, 'invoice_number': 'INV-FORGED', 'status': 'approved'},
+      auditEntries: chain,
+      attestation: att,
+      signingPublicKey: attacker['public'] as Map<String, dynamic>,
+      signingPrivateKey: attacker['private'] as Map<String, dynamic>,
+    );
+    final forgedJson = jsonEncode(forged);
+    // Verifier pinned to the trusted key must reject attacker-signed bundle.
+    final rejected = verifyEvidenceBundle(
+      forgedJson,
+      expectedSigningKeyFingerprint: trustedFp,
+    );
+    expect(rejected.valid, isFalse);
+    expect(rejected.checks['keys'], isFalse);
+    expect(rejected.errors.any((e) => e.contains('trusted fingerprint')), isTrue);
+    // Without any pinned fingerprint verification must fail closed.
+    final noPin = verifyEvidenceBundle(forgedJson);
+    expect(noPin.valid, isFalse);
+    expect(noPin.checks['keys'], isFalse);
+    // Even a self-consistent attacker bundle passes only if someone explicitly
+    // pins the attacker fingerprint (proving why pinning matters).
+    final pinnedToAttacker = verifyEvidenceBundle(
+      forgedJson,
+      expectedSigningKeyFingerprint: attackerFp,
+    );
+    expect(pinnedToAttacker.valid, isTrue, reason: pinnedToAttacker.errors.join('; '));
+  });
+
   test('attestation is truthful: hosted demo not air-gapped, zero external AI calls', () {
     final att = buildAttestation(
       ledgerHeadSeq: 3,
@@ -191,7 +235,12 @@ void main() {
       encryptedArtifacts: artifacts,
     );
     final bundleJson = jsonEncode(bundle);
-    final report = verifyEvidenceBundle(bundleJson);
+    final trustedFp =
+        signingKeyFingerprint(signing['public'] as Map<String, dynamic>);
+    final report = verifyEvidenceBundle(
+      bundleJson,
+      expectedSigningKeyFingerprint: trustedFp,
+    );
     expect(report.valid, isTrue, reason: report.errors.join('; '));
     expect(report.checks.values.every((v) => v), isTrue);
 
@@ -204,7 +253,10 @@ void main() {
     // Tamper 1 character in an audit entry payload.
     final tampered = bundleJson.replaceFirst('Deterministic step 3 produced reasoning.', 'Deterministic step 3 produced reasoningX');
     expect(tampered, isNot(bundleJson));
-    final bad = verifyEvidenceBundle(tampered);
+    final bad = verifyEvidenceBundle(
+      tampered,
+      expectedSigningKeyFingerprint: trustedFp,
+    );
     expect(bad.valid, isFalse);
     expect(bad.brokenEntryRef, 3);
     expect(bad.errors.any((e) => e.contains('entryHash mismatch')), isTrue);
@@ -214,7 +266,10 @@ void main() {
     final ed = unb64(sig['ed25519'] as String)..[10] ^= 0x01;
     sig['ed25519'] = b64(ed);
     final tamperedBundle = {...bundle, 'signature': sig};
-    final badSig = verifyEvidenceBundle(canonicalJson(tamperedBundle));
+    final badSig = verifyEvidenceBundle(
+      canonicalJson(tamperedBundle),
+      expectedSigningKeyFingerprint: trustedFp,
+    );
     expect(badSig.valid, isFalse);
     expect(badSig.checks['signature'], isFalse);
 
@@ -223,12 +278,22 @@ void main() {
     try {
       final goodFile = File('${dir.path}/good.json')..writeAsStringSync(bundleJson);
       final badFile = File('${dir.path}/bad.json')..writeAsStringSync(tampered);
-      final good = await Process.run(
-          Platform.resolvedExecutable, ['run', 'tools/verify_bundle.dart', goodFile.path]);
+      final good = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        'tools/verify_bundle.dart',
+        goodFile.path,
+        '--expected-fp',
+        trustedFp,
+      ]);
       expect(good.exitCode, 0, reason: '${good.stdout}\n${good.stderr}');
       expect(good.stdout.toString(), contains('PASS'));
-      final badRun = await Process.run(
-          Platform.resolvedExecutable, ['run', 'tools/verify_bundle.dart', badFile.path]);
+      final badRun = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        'tools/verify_bundle.dart',
+        badFile.path,
+        '--expected-fp',
+        trustedFp,
+      ]);
       expect(badRun.exitCode, 1);
       expect(badRun.stdout.toString(), contains('FAIL'));
       expect(badRun.stdout.toString(), contains('seq=3'));

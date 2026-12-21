@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:hashlib/hashlib.dart' show hkdf;
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
@@ -46,6 +48,59 @@ class LedgerService {
   // -------------------------------------------------------------------------
   // Key registry (hybrid signing + hybrid KEM)
   // -------------------------------------------------------------------------
+  static const _encPrefix = 'enc:v1:';
+
+  /// Key-encryption key derived from a server-only secret (never stored in DB).
+  static Uint8List _kek(Session session) {
+    final secret = session.passwords['serviceSecret'] ??
+        session.passwords['jwtHmacSha512PrivateKey'];
+    if (secret == null || secret.isEmpty) {
+      throw StateError('KEY_WRAP_SECRET_MISSING');
+    }
+    return Uint8List.fromList(hkdf(
+      utf8.encode(secret),
+      info: 'invoiceflow-sovereign/key-registry-kek/v1'.codeUnits,
+      keyLength: 32,
+    ).bytes);
+  }
+
+  static String _aadFor(String purpose) =>
+      'invoiceflow-key-registry/v1/$purpose';
+
+  static String _sealPrivate(
+      Session session, String purpose, Map<String, dynamic> priv) {
+    final sealed = sealAesGcm(
+      utf8.encode(jsonEncode(priv)),
+      _kek(session),
+      aad: _aadFor(purpose),
+    );
+    return '$_encPrefix$sealed';
+  }
+
+  static Map<String, dynamic> _openPrivate(
+      Session session, String purpose, String stored) {
+    if (!stored.startsWith(_encPrefix)) {
+      throw StateError('LEGACY_PLAINTEXT_KEY_NOT_MIGRATED');
+    }
+    final raw = openAesGcm(
+      stored.substring(_encPrefix.length),
+      _kek(session),
+      aad: _aadFor(purpose),
+    );
+    return Map<String, dynamic>.from(jsonDecode(utf8.decode(raw)) as Map);
+  }
+
+  static Future<KeyRegistry> _migrateIfPlaintext(
+      Session session, KeyRegistry row) async {
+    final stored = row.privateKeyBase64;
+    if (stored == null || stored.startsWith(_encPrefix)) return row;
+    // One-time transparent migration for legacy demo rows.
+    final priv = Map<String, dynamic>.from(jsonDecode(stored) as Map);
+    final enc = _sealPrivate(session, row.purpose, priv);
+    final updated = row.copyWith(privateKeyBase64: enc);
+    return KeyRegistry.db.updateRow(session, updated);
+  }
+
   static Future<void> ensureKeys(Session session) async {
     final signing = await KeyRegistry.db.findFirstRow(
       session,
@@ -62,7 +117,7 @@ class LedgerService {
           algIds: 'Ed25519+ML-DSA-65',
           publicKeyBase64: jsonEncode(pub),
           keyFingerprint: signingKeyFingerprint(pub),
-          privateKeyBase64: jsonEncode(priv),
+          privateKeyBase64: _sealPrivate(session, 'signing', priv),
         ),
       );
     }
@@ -81,7 +136,7 @@ class LedgerService {
           algIds: 'X25519+ML-KEM-768',
           publicKeyBase64: jsonEncode(pub),
           keyFingerprint: kemKeyFingerprint(pub),
-          privateKeyBase64: jsonEncode(priv),
+          privateKeyBase64: _sealPrivate(session, 'kem', priv),
         ),
       );
     }
@@ -89,22 +144,23 @@ class LedgerService {
 
   static Future<LedgerKeys> getKeys(Session session) async {
     await ensureKeys(session);
-    final signing = (await KeyRegistry.db.findFirstRow(
+    var signing = (await KeyRegistry.db.findFirstRow(
       session,
       where: (t) => t.purpose.equals('signing'),
     ))!;
-    final kem = (await KeyRegistry.db.findFirstRow(
+    var kem = (await KeyRegistry.db.findFirstRow(
       session,
       where: (t) => t.purpose.equals('kem'),
     ))!;
+    signing = await _migrateIfPlaintext(session, signing);
+    kem = await _migrateIfPlaintext(session, kem);
     final signingPub =
         Map<String, dynamic>.from(jsonDecode(signing.publicKeyBase64) as Map);
-    final signingPriv = Map<String, dynamic>.from(
-        jsonDecode(signing.privateKeyBase64!) as Map);
+    final signingPriv = _openPrivate(
+        session, 'signing', signing.privateKeyBase64!);
     final kemPub =
         Map<String, dynamic>.from(jsonDecode(kem.publicKeyBase64) as Map);
-    final kemPriv =
-        Map<String, dynamic>.from(jsonDecode(kem.privateKeyBase64!) as Map);
+    final kemPriv = _openPrivate(session, 'kem', kem.privateKeyBase64!);
     return LedgerKeys(
       signingPublic: signingPub,
       signingPrivate: signingPriv,

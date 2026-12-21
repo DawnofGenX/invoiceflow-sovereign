@@ -241,7 +241,10 @@ class EngineOutput {
 int? parseMoneyToCents(dynamic value) {
   if (value == null) return null;
   if (value is int) return value * 100;
-  if (value is double) return (value * 100).round();
+  if (value is double) {
+    if (!value.isFinite) return null;
+    return (value * 100).round();
+  }
   final s = value.toString().trim().replaceAll(',', '').replaceAll('\$', '');
   if (s.isEmpty) return null;
   final m = RegExp(r'^(-)?(\d+)(?:\.(\d+))?$').firstMatch(s);
@@ -259,7 +262,10 @@ int? parseMoneyToCents(dynamic value) {
 int? parseCents(dynamic value) {
   if (value == null) return null;
   if (value is int) return value;
-  if (value is double) return value.round();
+  if (value is double) {
+    if (!value.isFinite) return null;
+    return value.round();
+  }
   final s = value.toString().trim();
   return int.tryParse(s);
 }

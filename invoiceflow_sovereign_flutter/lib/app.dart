@@ -129,6 +129,59 @@ String shortHash(String? h) {
   return h.length <= 16 ? h : '${h.substring(0, 12)}…${h.substring(h.length - 6)}';
 }
 
+String dateOnly(String? iso) {
+  if (iso == null || iso.trim().isEmpty) return '—';
+  final d = DateTime.tryParse(iso);
+  if (d == null) return iso.length >= 10 ? iso.substring(0, 10) : iso;
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${d.year}-${two(d.month)}-${two(d.day)}';
+}
+
+String invoiceTitle(Map<String, dynamic> inv) {
+  final n = (inv['invoice_number'] ?? '').toString().trim();
+  if (n.isNotEmpty) return n;
+  final dt = (inv['document_type'] ?? '').toString();
+  if (dt == 'non_invoice') return 'Non-invoice receipt';
+  if (dt == 'scanned_image') return 'Scanned document';
+  return 'Document #${inv['id'] ?? '—'}';
+}
+
+String vendorTitle(Map<String, dynamic> inv) {
+  final v = (inv['vendor_name'] ?? '').toString().trim();
+  if (v.isNotEmpty && v != 'Unknown vendor') return v;
+  final dt = (inv['document_type'] ?? '').toString();
+  if (dt == 'non_invoice') return 'Non-invoice document';
+  if (dt == 'scanned_image') return 'Scanned document (fail-closed)';
+  return 'Unidentified document';
+}
+
+String amountLabel(Map<String, dynamic> inv) {
+  final cents = (inv['amount_cents'] as int?) ?? 0;
+  final dt = (inv['document_type'] ?? '').toString();
+  if (cents == 0 && dt != 'invoice') return '—';
+  return money(cents);
+}
+
+String approvalRouteLabel(Map<String, dynamic>? req) {
+  if (req == null) return '—';
+  final token = (req['rule_token'] ?? '').toString();
+  final role = (req['required_role'] ?? '').toString();
+  switch (token) {
+    case 'new_vendor_verification':
+      return 'New vendor verification → Manager';
+    case 'auto_approve':
+      return 'Auto-approved';
+    case 'manager':
+      return 'Manager approval required';
+    case 'admin':
+      return 'Admin approval required (> \$5,000)';
+    case 'dual':
+      return 'Dual approval required (≥ \$10,000)';
+    default:
+      return '$token → ${role.isEmpty ? '—' : role}';
+  }
+}
+
 Color statusColor(String? s) => switch (s) {
       'payment_scheduled' || 'approved' || 'paid' => _green,
       'awaiting_approval' => _violet,
@@ -138,11 +191,11 @@ Color statusColor(String? s) => switch (s) {
     };
 
 String statusLabel(String? s) => switch (s) {
-      'payment_scheduled' => 'APPROVED · MOCK PAY',
+      'payment_scheduled' => 'SIMULATED PAYMENT',
       'needs_review' => 'NEEDS REVIEW',
       'awaiting_approval' => 'AWAITING APPROVAL',
       'rejected' => 'REJECTED',
-      'paid' => 'PAID (SEEDED)',
+      'paid' => 'PAID (SEEDED HISTORY)',
       _ => (s ?? 'unknown').toUpperCase().replaceAll('_', ' '),
     };
 
@@ -215,10 +268,13 @@ class AppCard extends StatelessWidget {
       child: child,
     );
     if (onTap == null) return box;
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: box,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: box,
+      ),
     );
   }
 }
@@ -263,25 +319,33 @@ class SectionTitle extends StatelessWidget {
   const SectionTitle(this.title, {super.key, this.subtitle, this.trailing});
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleLarge),
-              if (subtitle != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(subtitle!, style: const TextStyle(color: _muted)),
-                ),
-            ],
-          ),
-        ),
-        if (trailing != null) trailing!,
-      ],
-    );
+    return LayoutBuilder(builder: (context, c) {
+      final titleBlock = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          if (subtitle != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(subtitle!, style: const TextStyle(color: _muted)),
+            ),
+        ],
+      );
+      if (trailing == null) return titleBlock;
+      if (c.maxWidth < 560) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [titleBlock, const SizedBox(height: 8), trailing!],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: titleBlock),
+          trailing!,
+        ],
+      );
+    });
   }
 }
 
@@ -289,7 +353,7 @@ void showSnack(BuildContext context, String msg, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(msg),
+      content: Text(msg, style: const TextStyle(color: Color(0xFFE6EDF7))),
       backgroundColor: error ? const Color(0xFF7F1D1D) : const Color(0xFF134E4A),
       behavior: SnackBarBehavior.floating,
     ));
@@ -379,8 +443,8 @@ class AttestationCard extends StatelessWidget {
               Tag('external_ai_calls: ${a['external_ai_calls'] ?? 0}'),
               Tag('egress: ${a['egress_policy'] ?? '—'}'),
               Tag('hosting: ${a['hosting'] ?? '—'}', color: _amber),
-              Tag('air_gapped_profile: ${a['air_gapped_profile']}', color: _muted),
-              Tag('transport_tls: ${a['transport_tls']}', color: _muted),
+              Tag('air_gapped_profile: ${a['air_gapped_profile'] ?? '—'}', color: _muted),
+              Tag('transport_tls: ${a['transport_tls'] ?? '—'}', color: _muted),
               Tag('sig: ${a['pqc_signature'] ?? '—'}', color: _violet),
               Tag('kem: ${a['pqc_kem'] ?? '—'}', color: _violet),
               Tag('aead: ${a['aead'] ?? '—'}', color: _violet),
@@ -471,6 +535,7 @@ class _LoginScreen extends StatelessWidget {
   }
 
   Widget _brandPanel(BuildContext context) {
+    final narrow = MediaQuery.of(context).size.width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -496,7 +561,8 @@ class _LoginScreen extends StatelessWidget {
         ),
         const SizedBox(height: 28),
         Text('Accounts payable triage\nwithout external AI egress.',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 40, height: 1.12)),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontSize: narrow ? 28 : 40, height: 1.12)),
         const SizedBox(height: 16),
         const Text(
           'Deterministic controls decide every invoice. Exceptions are held with a plain-language remediation brief. Every decision is hash-chained and sealed with post-quantum signatures.',
@@ -536,7 +602,11 @@ class _LoginScreen extends StatelessWidget {
     Widget roleButton(String role, String title, String desc, IconData icon, Color color) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: InkWell(
+        child: Semantics(
+          button: true,
+          excludeSemantics: true,
+          label: 'Enter demo as $title ($desc)',
+          child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: state.busy ? null : () => state.login(role),
           child: Container(
@@ -573,6 +643,7 @@ class _LoginScreen extends StatelessWidget {
             ),
           ),
         ),
+        ),
       );
     }
 
@@ -590,10 +661,24 @@ class _LoginScreen extends StatelessWidget {
           const SizedBox(height: 18),
           roleButton('operator', 'Operator', 'operator@demo.invoiceflow.local · ingest & triage',
               Icons.assignment_ind_outlined, _teal),
-          roleButton('manager', 'Finance Manager', 'manager@demo.invoiceflow.local · approve, waive, verify baseline',
+          roleButton('manager', 'Finance Manager', 'manager@demo.invoiceflow.local · approve, waive & lock baselines',
               Icons.fact_check_outlined, _amber),
           roleButton('auditor', 'Auditor', 'auditor@demo.invoiceflow.local · verify ledger & export bundles',
               Icons.verified_outlined, _violet),
+          const SizedBox(height: 6),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: _surface2,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: _border),
+            ),
+            child: const Text(
+              'Judge path (60s): ① Finance Manager → open INV-4200 (\$420 bank swap) ② Auditor Console → Verify chain ③ Export invoice → Send to offline verifier → PASS → Tamper 1 char → FAIL',
+              style: TextStyle(color: _muted, fontSize: 11, height: 1.4),
+            ),
+          ),
           if (state.error != null) ...[
             const SizedBox(height: 6),
             Text(state.error!, style: const TextStyle(color: _red, fontSize: 12.5)),
@@ -632,12 +717,47 @@ class _HomeShellState extends State<_HomeShell> {
       _NavTab('Auditor Console', Icons.verified_outlined),
     ];
 
-    final body = switch (index) {
-      0 => DashboardScreen(state: s, onOpenTab: (i) => setState(() => index = i), onOpenInvoice: _openInvoice),
-      1 => IngestScreen(state: s, onOpenInvoice: _openInvoice),
-      2 => QueueScreen(state: s, onOpenInvoice: _openInvoice),
-      _ => AuditorScreen(state: s, onOpenInvoice: _openInvoice),
-    };
+    final body = !s.initialized
+        ? Center(
+            child: Padding(
+              padding: const EdgeInsets.all(48),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (s.busy) ...[
+                    const CircularProgressIndicator(color: _teal),
+                    const SizedBox(height: 16),
+                    const Text('Waking secure console…',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Loading demo state from Serverpod Cloud. The Starter plan may cold-start for 10–20s.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: _muted, fontSize: 12.5),
+                    ),
+                  ] else ...[
+                    const Icon(Icons.error_outline, color: _amber, size: 34),
+                    const SizedBox(height: 10),
+                    Text(s.error ?? 'Could not load demo state.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: _muted)),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () => s.refreshAll(),
+                      icon: const Icon(Icons.refresh, size: 17),
+                      label: const Text('Retry'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          )
+        : switch (index) {
+            0 => DashboardScreen(state: s, onOpenTab: (i) => setState(() => index = i), onOpenInvoice: _openInvoice),
+            1 => IngestScreen(state: s, onOpenInvoice: _openInvoice),
+            2 => QueueScreen(state: s, onOpenInvoice: _openInvoice),
+            _ => AuditorScreen(state: s, onOpenInvoice: _openInvoice),
+          };
 
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth >= 940;
@@ -674,7 +794,12 @@ class _HomeShellState extends State<_HomeShell> {
             for (var i = 0; i < tabs.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                child: Material(
+                child: Semantics(
+                  button: true,
+                  excludeSemantics: true,
+                  selected: i == index,
+                  label: tabs[i].label,
+                  child: Material(
                   color: i == index ? _teal.withValues(alpha: 0.12) : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   child: InkWell(
@@ -701,6 +826,7 @@ class _HomeShellState extends State<_HomeShell> {
                       ),
                     ),
                   ),
+                ),
                 ),
               ),
             const Spacer(),
@@ -896,14 +1022,32 @@ class DashboardScreen extends StatelessWidget {
             ),
           ]),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
+        AppCard(
+          color: _surface2,
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: const [
+              Icon(Icons.route_outlined, color: _teal, size: 18),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Judge path: ① open the \$420 bank-swap attack (INV-4200) ② open hidden prompt-injection (INV-779) ③ Auditor Console → Verify chain → Export invoice → Send to offline verifier → PASS → Tamper 1 char → FAIL',
+                  style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
         LayoutBuilder(builder: (context, c) {
           final cols = c.maxWidth >= 1080 ? 5 : (c.maxWidth >= 640 ? 3 : 2);
           final cards = [
             _MetricCard('Total invoices', '${m['total_invoices'] ?? '—'}', Icons.receipt_long_outlined, _teal,
                 'portfolio ${money((m['total_amount_cents'] ?? 0) as int)}'),
             _MetricCard('Auto-approved', '${m['auto_approved'] ?? '—'}', Icons.verified_outlined, _green,
-                'mock payment_scheduled'),
+                'simulated payout (no real transfer)'),
             _MetricCard('Needs review', '${m['needs_review'] ?? '—'}', Icons.report_gmailerrorred_outlined, _amber,
                 'holds + exceptions'),
             _MetricCard('Awaiting approval', '${m['awaiting_approval'] ?? '—'}', Icons.fact_check_outlined, _violet,
@@ -1099,7 +1243,7 @@ class _QueueList extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('${inv['invoice_number']} · ${inv['vendor_name']}',
+                            Text('${invoiceTitle(inv)} · ${vendorTitle(inv)}',
                                 style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                             Text(
                               _queueReason(inv),
@@ -1111,7 +1255,7 @@ class _QueueList extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(money(inv['amount_cents'] as int),
+                      Text(amountLabel(inv),
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
                       const SizedBox(width: 6),
                       const Icon(Icons.chevron_right, color: _muted, size: 18),
@@ -1126,13 +1270,13 @@ class _QueueList extends StatelessWidget {
 
   String _queueReason(Map<String, dynamic> inv) {
     final issues = inv['issues'] as List? ?? const [];
-    final tokens = issues
-        .map((e) => ((e as Map)['rule_fired'] ?? (e as Map)['ruleFired'] ?? (e as Map)['check'] ?? '').toString())
-        .where((e) => e.isNotEmpty)
-        .toList();
+    final tokens = issues.map((e) {
+      final m = e as Map;
+      return (m['rule_fired'] ?? m['ruleFired'] ?? m['check'] ?? '').toString();
+    }).where((e) => e.isNotEmpty).toList();
     if (tokens.isNotEmpty) return tokens.join(' · ');
     final req = inv['approval_request'];
-    if (req is Map) return '${req['rule_token']} → ${req['required_role']}';
+    if (req is Map) return approvalRouteLabel(Map<String, dynamic>.from(req));
     return inv['status'].toString();
   }
 }
@@ -1174,19 +1318,19 @@ class _InvoiceTable extends StatelessWidget {
                 children: [
                   Expanded(
                     flex: 3,
-                    child: Text((inv['invoice_number'] ?? '—').toString(),
+                    child: Text(invoiceTitle(inv),
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                   ),
                   Expanded(
                     flex: 4,
-                    child: Text((inv['vendor_name'] ?? '—').toString(),
+                    child: Text(vendorTitle(inv),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 13)),
                   ),
                   Expanded(
                     flex: 2,
-                    child: Text(money((inv['amount_cents'] ?? 0) as int),
+                    child: Text(amountLabel(inv),
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
                   ),
                   Expanded(
@@ -1636,12 +1780,14 @@ class _QueueActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final issues = inv['issues'] as List? ?? const [];
-    final tokens = issues
-        .map((e) => ((e as Map)['rule_fired'] ?? (e as Map)['ruleFired'] ?? (e as Map)['check'] ?? '').toString())
-        .where((e) => e.isNotEmpty)
-        .toList();
+    final tokens = issues.map((e) {
+      final m = e as Map;
+      return (m['rule_fired'] ?? m['ruleFired'] ?? m['check'] ?? '').toString();
+    }).where((e) => e.isNotEmpty).toList();
     final req = inv['approval_request'];
-    final reqText = req is Map ? '${req['rule_token']} → ${req['required_role']}' : null;
+    final reqText = req is Map
+        ? approvalRouteLabel(Map<String, dynamic>.from(req))
+        : null;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1654,10 +1800,10 @@ class _QueueActionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      Text('${inv['invoice_number']} · ${inv['vendor_name']}',
+                      Text('${invoiceTitle(inv)} · ${vendorTitle(inv)}',
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                       StatusChip(inv['status']?.toString()),
-                      Tag(money((inv['amount_cents'] ?? 0) as int), color: color),
+                      Tag(amountLabel(inv), color: color),
                     ]),
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 6, children: [
@@ -1783,7 +1929,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       appBar: AppBar(
         title: Text(d == null
             ? 'Invoice #${widget.invoiceId}'
-            : '${d['invoice']['invoice_number']} · ${d['invoice']['vendor_name']}'),
+            : '${invoiceTitle(Map<String, dynamic>.from(d['invoice'] as Map))} · ${vendorTitle(Map<String, dynamic>.from(d['invoice'] as Map))}'),
         actions: [
           if (working)
             const Padding(
@@ -1839,10 +1985,10 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                       runSpacing: 10,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text('${inv['invoice_number']} — ${inv['vendor_name']}',
+                        Text('${invoiceTitle(inv)} — ${vendorTitle(inv)}',
                             style: Theme.of(context).textTheme.headlineSmall),
                         StatusChip(status),
-                        Tag(money((inv['amount_cents'] ?? 0) as int), color: _teal),
+                        Tag(amountLabel(inv), color: _teal),
                         if (inv['document_type'] != null)
                           Tag('doc: ${inv['document_type']}', color: _muted),
                         if (inv['source_file_name'] != null)
@@ -1853,7 +1999,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                     Wrap(spacing: 8, runSpacing: 8, children: [
                       for (final t in issueTokens) Tag(t, color: _amber),
                       if (req != null)
-                        Tag('${req['rule_token']} → ${req['required_role']} (${req['status']})', color: _violet),
+                        Tag('${approvalRouteLabel(req)} (${req['status']})', color: _violet),
                       if (vendor != null)
                         Tag('bank baseline: ${vendor['bank_baseline_status']}',
                             color: vendor['bank_baseline_status'] == 'locked' ? _green : _amber),
@@ -1971,6 +2117,10 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                 final left = Column(
                   children: [
                     _fieldsCard(context, inv),
+                    if (issueTokens.contains('bank_detail_drift')) ...[
+                      const SizedBox(height: 14),
+                      _bankDriftDiffCard(inv, vendor),
+                    ],
                     const SizedBox(height: 14),
                     _briefCard(inv),
                     const SizedBox(height: 14),
@@ -2019,7 +2169,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
           KV('Amount', '${money((inv['amount_cents'] ?? 0) as int)} ${inv['currency'] ?? ''}'),
           KV('Tax', inv['tax_amount_cents'] == null ? '—' : money(inv['tax_amount_cents'] as int)),
           KV('PO number', inv['po_number']?.toString() ?? '—'),
-          KV('Invoice date', inv['invoice_date']?.toString().isNotEmpty == true ? prettyTime(inv['invoice_date']) : '—'),
+          KV('Invoice date', dateOnly(inv['invoice_date']?.toString())),
           KV('Bank', '${inv['bank_name'] ?? '—'} · acct ••••${inv['bank_account_last4'] ?? '—'}'),
           KV('Bank fingerprint', fp == null || fp.isEmpty ? '—' : shortHash(fp), mono: true),
           const SizedBox(height: 10),
@@ -2053,6 +2203,99 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                   ],
                 ),
               ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bankDriftDiffCard(
+      Map<String, dynamic> inv, Map<String, dynamic>? vendor) {
+    final baseLast4 = (vendor?['bank_account_last4'] ?? '—').toString();
+    final baseFp = vendor?['bank_fingerprint']?.toString();
+    final obsLast4 = (inv['bank_account_last4'] ?? '—').toString();
+    final obsFp = inv['bank_fingerprint']?.toString();
+    Widget side({
+      required String title,
+      required String last4,
+      required String? fp,
+      required Color color,
+      required IconData icon,
+    }) {
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: color.withValues(alpha: 0.4)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Icon(icon, color: color, size: 16),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(title,
+                      style: TextStyle(
+                          color: color,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800)),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              Text('Account ••••$last4',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 14)),
+              const SizedBox(height: 4),
+              Text('Fingerprint ${shortHash(fp)}',
+                  style: const TextStyle(
+                      color: _muted, fontSize: 11, fontFamily: 'monospace')),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: const [
+            Icon(Icons.compare_arrows, color: _red, size: 18),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text('Bank baseline diff — bank_detail_drift',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            ),
+            Tag('OVERRIDES <\$500 AUTO-APPROVAL', color: _red),
+          ]),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              side(
+                title: 'VERIFIED BASELINE',
+                last4: baseLast4,
+                fp: baseFp,
+                color: _green,
+                icon: Icons.verified_outlined,
+              ),
+              const SizedBox(width: 10),
+              side(
+                title: 'OBSERVED ON THIS INVOICE',
+                last4: obsLast4,
+                fp: obsFp,
+                color: _red,
+                icon: Icons.warning_amber_outlined,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Payment coordinates on the invoice do not match the locked vendor baseline. Verify by phone using a previously known number before releasing payment.',
+            style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
+          ),
         ],
       ),
     );
@@ -2126,7 +2369,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               ),
           if (req != null) ...[
             const SizedBox(height: 6),
-            KV('Approval rule', '${req['rule_token']} → ${req['required_role']}'),
+            KV('Approval rule', approvalRouteLabel(req)),
             KV('Request status', req['status'].toString()),
             if (req['decided_by'] != null) KV('Decided by', req['decided_by'].toString()),
             if (req['reason'] != null) KV('Decision reason', req['reason'].toString()),
@@ -2255,8 +2498,11 @@ class _AuditorScreenState extends State<AuditorScreen> {
     int? selected = _selectedInvoice;
     if (selected == null && invoices.isNotEmpty) {
       final preferred = invoices.firstWhere(
-        (i) => i['status'] == 'needs_review' && ((i['amount_cents'] as int?) ?? 0) > 0,
-        orElse: () => invoices.first,
+        (i) => i['invoice_number'] == 'INV-4200',
+        orElse: () => invoices.firstWhere(
+          (i) => i['status'] == 'needs_review' && ((i['amount_cents'] as int?) ?? 0) > 0,
+          orElse: () => invoices.first,
+        ),
       );
       selected = preferred['id'] as int;
     }
@@ -2405,7 +2651,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
                     .map((i) => DropdownMenuItem<int>(
                           value: i['id'] as int,
                           child: Text(
-                            '#${i['id']} · ${i['invoice_number']} · ${i['vendor_name']}',
+                            '#${i['id']} · ${invoiceTitle(i)} · ${vendorTitle(i)}',
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 13),
                           ),
@@ -2553,6 +2799,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
             TextField(
               controller: _bundleCtrl,
               maxLines: 8,
+              onChanged: (_) => setState(() {}),
               style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
               decoration: const InputDecoration(
                 labelText: 'Evidence bundle JSON',
@@ -2573,14 +2820,25 @@ class _AuditorScreenState extends State<AuditorScreen> {
                 label: const Text('Verify bundle'),
               ),
               OutlinedButton(
-                onPressed: () {
-                  final inv = _lastExport?['bundle'];
-                  if (inv != null) {
-                    _bundleCtrl.text = const JsonEncoder.withIndent('  ').convert(inv);
-                    setState(() {});
-                  }
-                },
+                onPressed: _lastExport == null
+                    ? null
+                    : () {
+                        final inv = _lastExport!['bundle'];
+                        if (inv != null) {
+                          _bundleCtrl.text =
+                              const JsonEncoder.withIndent('  ').convert(inv);
+                          setState(() => _verifyResult = null);
+                        }
+                      },
                 child: const Text('Load last export'),
+              ),
+              OutlinedButton(
+                onPressed: _working || _bundleCtrl.text.trim().isEmpty
+                    ? null
+                    : () => _tamperAndVerify(s),
+                style: OutlinedButton.styleFrom(
+                    foregroundColor: _amber, side: const BorderSide(color: _amber)),
+                child: const Text('Tamper 1 char (demo)'),
               ),
               OutlinedButton(
                 onPressed: () {
@@ -2637,6 +2895,27 @@ class _AuditorScreenState extends State<AuditorScreen> {
           ],
         ),
       );
+
+  Future<void> _tamperAndVerify(AppState s) async {
+    final text = _bundleCtrl.text.trim();
+    if (text.isEmpty) return;
+    try {
+      final map = Map<String, dynamic>.from(jsonDecode(text) as Map);
+      final entries = map['audit_entries'];
+      if (entries is List && entries.isNotEmpty) {
+        final e = Map<String, dynamic>.from(entries[0] as Map);
+        e['reasoning'] = '${e['reasoning']}X';
+        entries[0] = e;
+      }
+      final tampered = const JsonEncoder.withIndent('  ').convert(map);
+      _bundleCtrl.text = tampered;
+      setState(() {});
+      final r = await s.verifyBundle(tampered);
+      setState(() => _verifyResult = r);
+    } catch (e) {
+      if (mounted) showSnack(context, 'Tamper demo failed: $e', error: true);
+    }
+  }
 
   Widget _keysCard(AppState s) {
     final k = s.keys;

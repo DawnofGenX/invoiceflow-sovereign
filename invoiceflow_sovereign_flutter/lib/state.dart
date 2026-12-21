@@ -22,6 +22,7 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic>? attestation;
   Map<String, dynamic>? keys;
   bool busy = false;
+  bool initialized = false;
   String? error;
 
   bool get loggedIn => token != null;
@@ -44,18 +45,23 @@ class AppState extends ChangeNotifier {
   }
 
   String _cleanError(Object e) {
+    if (e is ApiException) return '${e.code}: ${e.message}';
     final s = e.toString();
+    final m = RegExp(r'ApiException\(code: ([^,]+), message: (.*)\)').firstMatch(s);
+    if (m != null) return '${m.group(1)}: ${m.group(2)}';
     final i = s.indexOf('Exception: ');
     return i >= 0 ? s.substring(i + 11).split('\n').first : s.split('\n').first;
   }
 
   Future<void> login(String roleName) async {
     await _run(() async {
+      initialized = false;
       final r = _asMap(await client.appAuth.demoLogin(roleName));
       token = r['token'] as String;
       user = Map<String, dynamic>.from(r['user'] as Map);
       role = user!['role'] as String;
-      await refreshAll();
+      await _loadAll();
+      initialized = true;
     });
   }
 
@@ -70,6 +76,7 @@ class AppState extends ChangeNotifier {
     vendors = [];
     attestation = null;
     keys = null;
+    initialized = false;
     notifyListeners();
     if (t != null) {
       try {
@@ -82,13 +89,29 @@ class AppState extends ChangeNotifier {
     final t = token;
     if (t == null) return;
     await _run(() async {
-      metrics = _asMap(await client.audit.metrics(t));
-      invoices = _asList(await client.invoice.listInvoices(t));
-      fixtures = _asList(await client.invoice.demoFixturesList(t));
-      vendors = _asList(await client.invoice.listVendors(t));
-      attestation = _asMap(await client.attestation.getAttestation(t));
-      keys = _asMap(await client.export.getPublicKeys(t));
+      await _loadAll();
+      initialized = true;
     });
+  }
+
+  /// Fetch dashboard/detail state concurrently to avoid a long sequential
+  /// loading flash after login.
+  Future<void> _loadAll() async {
+    final t = token!;
+    final results = await Future.wait<String>([
+      client.audit.metrics(t),
+      client.invoice.listInvoices(t),
+      client.invoice.demoFixturesList(t),
+      client.invoice.listVendors(t),
+      client.attestation.getAttestation(t),
+      client.export.getPublicKeys(t),
+    ]);
+    metrics = _asMap(results[0]);
+    invoices = _asList(results[1]);
+    fixtures = _asList(results[2]);
+    vendors = _asList(results[3]);
+    attestation = _asMap(results[4]);
+    keys = _asMap(results[5]);
   }
 
   Future<Map<String, dynamic>> detail(int id) async {

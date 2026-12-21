@@ -17,6 +17,8 @@ Map<String, dynamic> buildAttestation({
     'air_gapped_profile': false,
     'on_prem_profile_supported': true,
     'transport_tls': 'platform-controlled',
+    'private_key_storage':
+        'encrypted-at-rest (AES-256-GCM; KEK derived from server-only secret)',
     'pqc_signature': 'Ed25519+ML-DSA-65',
     'pqc_kem': 'X25519+ML-KEM-768',
     'aead': 'AES-256-GCM',

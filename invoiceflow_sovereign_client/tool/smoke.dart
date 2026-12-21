@@ -62,9 +62,14 @@ Future<void> main() async {
     final v = jsonDecode(await client.export.verifyBundle(audToken, bundleJson));
     print('verifyBundle valid=${v['valid']} checks=${v['checks']}');
     // tamper one char in reasoning of 3rd entry
-    final tampered = bundleJson.replaceFirst('Prompt-injection and hidden-content', 'Prompt-injection and hidden-contentX');
+    final tamperedMap = Map<String, dynamic>.from(jsonDecode(bundleJson) as Map);
+    final entries = tamperedMap['audit_entries'] as List;
+    final e2 = Map<String, dynamic>.from(entries[2] as Map);
+    e2['reasoning'] = '${e2['reasoning']}X';
+    entries[2] = e2;
+    final tampered = jsonEncode(tamperedMap);
     final v2 = jsonDecode(await client.export.verifyBundle(audToken, tampered));
-    print('verifyBundle tampered valid=${v2['valid']} broken=${v2['broken_entry_ref']}');
+    print('verifyBundle tampered valid=${v2['valid']} broken=${v2['broken_entry_ref']} (expected false)');
     final att = jsonDecode(await client.attestation.getAttestation(audToken, invoiceId: 8));
     print('attestation external_ai_calls=${att['external_ai_calls']} hosting=${att['hosting']} airgap=${att['air_gapped_profile']} tls=${att['transport_tls']}');
 

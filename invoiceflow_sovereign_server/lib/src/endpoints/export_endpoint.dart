@@ -18,7 +18,7 @@ class ExportEndpoint extends Endpoint {
   ) async {
     final ctx = await AuthService.require(session, token);
     final inv = await Invoice.db.findById(session, invoiceId);
-    if (inv == null) throw Exception('Invoice $invoiceId not found');
+    if (inv == null) throw ApiException(code: 'NOT_FOUND', message: 'Invoice $invoiceId not found.');
     return _export(session, ctx, scope: 'invoice', invoice: inv);
   }
 
@@ -33,7 +33,11 @@ class ExportEndpoint extends Endpoint {
     String bundleJson,
   ) async {
     await AuthService.require(session, token);
-    final report = verifyEvidenceBundle(bundleJson);
+    final keys = await LedgerService.getKeys(session);
+    final report = verifyEvidenceBundle(
+      bundleJson,
+      expectedSigningKeyFingerprint: keys.signingFingerprint,
+    );
     return jsonEncode(report.toJson());
   }
 
@@ -61,6 +65,24 @@ class ExportEndpoint extends Endpoint {
     Invoice? invoice,
   }) async {
     final keys = await LedgerService.getKeys(session);
+    // Audit the export itself before snapshotting the ledger so the evidence
+    // bundle includes its own export event (FR-08).
+    await LedgerService.appendAudit(
+      session,
+      invoiceId: invoice?.id,
+      actor: ctx.user.email,
+      actorRole: ctx.role,
+      action: 'export_bundle',
+      reasoning:
+          'Exported signed evidence bundle (scope=$scope${invoice == null ? '' : ', invoice=${invoice.invoiceNumber}'}) by ${ctx.user.email}.',
+      confidence: 1.0,
+      ruleFired: 'evidence_exported',
+      inputSnapshot: jsonEncode({
+        'scope': scope,
+        'invoice_id': invoice?.id,
+      }),
+      outputSnapshot: jsonEncode({'format': evidenceBundleFormat}),
+    );
     final entries = await LedgerService.allEntries(session);
     final chain = entries.map(LedgerService.auditEntryToChainMap).toList();
     final headSeq = entries.isEmpty ? 0 : entries.last.seq;

@@ -17,6 +17,7 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'api_exception.dart' as _iozummgq;
 import 'app_role.dart' as _iiuiw5y4;
 import 'app_user.dart' as _i2j2xfrn;
 import 'approval_request.dart' as _igj3lg6u;
@@ -35,6 +36,7 @@ import 'ledger_checkpoint.dart' as _ijuybtp4;
 import 'purchase_order.dart' as _i4elpxu0;
 import 'vendor.dart' as _ibixnps0;
 import 'waiver.dart' as _i1hmh36u;
+export 'api_exception.dart';
 export 'app_role.dart';
 export 'app_user.dart';
 export 'approval_request.dart';
@@ -67,6 +69,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.ProtocolDeserialization.cached(
         this,
         types: const [
+          _is.getType<_iozummgq.ApiException>,
           _is.getType<_iiuiw5y4.AppRole>,
           _is.getType<_i2j2xfrn.AppUser>,
           _is.getType<_igj3lg6u.ApprovalRequest>,
@@ -85,6 +88,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i4elpxu0.PurchaseOrder>,
           _is.getType<_ibixnps0.Vendor>,
           _is.getType<_i1hmh36u.Waiver>,
+          _is.getType<_iozummgq.ApiException?>,
           _is.getType<_iiuiw5y4.AppRole?>,
           _is.getType<_i2j2xfrn.AppUser?>,
           _is.getType<_igj3lg6u.ApprovalRequest?>,
@@ -110,6 +114,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _isp.Protocol.new,
         ],
         classNames: const [
+          'ApiException',
           'AppRole',
           'AppUser',
           'ApprovalRequest',
@@ -1166,6 +1171,9 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
 
+    if (t == _iozummgq.ApiException) {
+      return _iozummgq.ApiException.fromJson(data) as T;
+    }
     if (t == _iiuiw5y4.AppRole) {
       return _iiuiw5y4.AppRole.fromJson(data) as T;
     }
@@ -1219,6 +1227,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _i1hmh36u.Waiver) {
       return _i1hmh36u.Waiver.fromJson(data) as T;
+    }
+    if (t == _is.getType<_iozummgq.ApiException?>()) {
+      return (data != null ? _iozummgq.ApiException.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_iiuiw5y4.AppRole?>()) {
       return (data != null ? _iiuiw5y4.AppRole.fromJson(data) : null) as T;
@@ -1295,6 +1306,7 @@ class Protocol extends _is.DatabaseSerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _iozummgq.ApiException => 'ApiException',
       _iiuiw5y4.AppRole => 'AppRole',
       _i2j2xfrn.AppUser => 'AppUser',
       _igj3lg6u.ApprovalRequest => 'ApprovalRequest',
@@ -1330,6 +1342,8 @@ class Protocol extends _is.DatabaseSerializationManager
     }
 
     switch (data) {
+      case _iozummgq.ApiException():
+        return 'ApiException';
       case _iiuiw5y4.AppRole():
         return 'AppRole';
       case _i2j2xfrn.AppUser():
@@ -1391,6 +1405,9 @@ class Protocol extends _is.DatabaseSerializationManager
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'ApiException') {
+      return deserialize<_iozummgq.ApiException>(data['data']);
     }
     if (dataClassName == 'AppRole') {
       return deserialize<_iiuiw5y4.AppRole>(data['data']);

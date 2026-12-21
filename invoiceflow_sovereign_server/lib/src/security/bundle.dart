@@ -97,13 +97,17 @@ class BundleVerifyReport {
       };
 }
 
-BundleVerifyReport verifyEvidenceBundle(String bundleJson) {
+BundleVerifyReport verifyEvidenceBundle(
+  String bundleJson, {
+  String? expectedSigningKeyFingerprint,
+}) {
   final checks = <String, bool>{
     'parse': false,
     'format': false,
     'chain': false,
     'manifest': false,
     'signature': false,
+    'keys': false,
     'attestation': false,
   };
   final errors = <String>[];
@@ -171,11 +175,36 @@ BundleVerifyReport verifyEvidenceBundle(String bundleJson) {
     if (manifest['format'] != evidenceBundleFormat) {
       errors.add('manifest format mismatch');
     }
+    var artifactsOk = true;
+    final artifacts = bundle['encrypted_artifacts'];
+    final computedArtifacts = <Map<String, dynamic>>[];
+    if (artifacts is List) {
+      for (final a in artifacts) {
+        if (a is Map) {
+          final m = Map<String, dynamic>.from(a);
+          computedArtifacts.add({
+            'kind': m['kind'],
+            'fileName': m['fileName'],
+            'ciphertext_sha256':
+                sha256HexOfString((m['ciphertext'] ?? '').toString()),
+          });
+        }
+      }
+    }
+    if (canonicalJson(computedArtifacts) !=
+        canonicalJson(manifest['artifact_checksums'] ?? const [])) {
+      artifactsOk = false;
+      errors.add('artifact_checksums mismatch (encrypted artifacts tampered)');
+    }
     checks['manifest'] = expectedInvoiceHash == actualInvoiceHash &&
         manifest['entries_count'] == entries.length &&
-        manifest['format'] == evidenceBundleFormat;
+        manifest['format'] == evidenceBundleFormat &&
+        artifactsOk;
 
-    // Hybrid signature over canonical bundle core.
+    // Hybrid signature over canonical bundle core + trust-anchor binding.
+    // The bundle must be signed by the key pinned by the verifier
+    // (expectedSigningKeyFingerprint) and that key must match the attestation's
+    // declared signing-key fingerprint. A self-embedded attacker key must fail.
     try {
       final publicKeys = bundle['public_keys'];
       final signingPub = Map<String, dynamic>.from(publicKeys['signing'] as Map);
@@ -188,9 +217,36 @@ BundleVerifyReport verifyEvidenceBundle(String bundleJson) {
       if (!sigOk) {
         errors.add('Hybrid Ed25519+ML-DSA-65 signature verification failed');
       }
+
+      final signingFp = signingKeyFingerprint(signingPub);
+      final attMapForKeys = bundle['attestation'] is Map
+          ? Map<String, dynamic>.from(bundle['attestation'] as Map)
+          : <String, dynamic>{};
+      final declaredFp = attMapForKeys['public_keys'] is Map &&
+              attMapForKeys['public_keys']['signing'] is Map
+          ? attMapForKeys['public_keys']['signing']['fingerprint']?.toString()
+          : null;
+      var keysOk = true;
+      if (declaredFp == null || declaredFp != signingFp) {
+        keysOk = false;
+        errors.add(
+            'Embedded signing key fingerprint does not match attestation fingerprint');
+      }
+      if (expectedSigningKeyFingerprint == null ||
+          expectedSigningKeyFingerprint.isEmpty) {
+        keysOk = false;
+        errors.add(
+            'Trusted signing key fingerprint is required for verification (--expected-fp / expectedSigningKeyFingerprint)');
+      } else if (expectedSigningKeyFingerprint != signingFp) {
+        keysOk = false;
+        errors.add(
+            'Signing key fingerprint does not match trusted fingerprint (forged or untrusted key)');
+      }
+      checks['keys'] = keysOk;
     } catch (e) {
       checks['signature'] = false;
-      errors.add('Signature verification error: $e');
+      checks['keys'] = false;
+      errors.add('Signature/key verification error: $e');
     }
 
     // Attestation truthfulness + ledger head binding.
@@ -206,13 +262,29 @@ BundleVerifyReport verifyEvidenceBundle(String bundleJson) {
     if (!att.ok) errors.addAll(att.errors.map((e) => 'attestation: $e'));
     if (!headMatches) errors.add('attestation ledger head does not match manifest');
 
-    // Checkpoints verify (if present).
+    // Checkpoints verify (if present) and must be signed by the pinned key.
     final cps = bundle['checkpoints'];
     if (cps is List && cps.isNotEmpty) {
       for (var i = 0; i < cps.length; i++) {
-        if (cps[i] is! Map || !verifyCheckpoint(Map<String, dynamic>.from(cps[i] as Map))) {
+        if (cps[i] is! Map) {
+          errors.add('checkpoint[$i] malformed');
+          checks['signature'] = false;
+          checks['keys'] = false;
+          continue;
+        }
+        final cpMap = Map<String, dynamic>.from(cps[i] as Map);
+        final cpOk = verifyCheckpoint(cpMap);
+        if (!cpOk) {
           errors.add('checkpoint[$i] hybrid signature invalid');
           checks['signature'] = false;
+        }
+        final cpPub = cpMap['publicKey'];
+        if (cpPub is! Map ||
+            expectedSigningKeyFingerprint == null ||
+            signingKeyFingerprint(Map<String, dynamic>.from(cpPub)) !=
+                expectedSigningKeyFingerprint) {
+          errors.add('checkpoint[$i] not signed by trusted signing key');
+          checks['keys'] = false;
         }
       }
     }

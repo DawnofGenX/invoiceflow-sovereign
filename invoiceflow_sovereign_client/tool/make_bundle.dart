@@ -10,7 +10,6 @@ Future<void> main() async {
     final exp = jsonDecode(await client.export.exportInvoiceBundle(token, 8)) as Map<String, dynamic>;
     final json = jsonEncode(exp['bundle']);
     await File('/tmp/invoice8_bundle.json').writeAsString(json);
-    final tampered = StringBuffer();
     final bundle = exp['bundle'] as Map<String, dynamic>;
     final entries = bundle['audit_entries'] as List;
     final e3 = Map<String, dynamic>.from(entries[3] as Map);

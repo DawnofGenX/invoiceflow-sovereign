@@ -29,7 +29,7 @@ class AuthService {
   static Future<String> demoLogin(Session session, String roleTokenName) async {
     final user = await _userForRole(session, roleTokenName);
     if (user == null) {
-      throw Exception('No seeded demo user for role $roleTokenName');
+      throw ApiException(code: 'NO_DEMO_USER', message: 'No seeded demo user for role $roleTokenName');
     }
     final token = hexOf(randomBytes(32));
     final tokenHash = sha256HexOfString(token);
@@ -49,7 +49,7 @@ class AuthService {
     Set<String> allowedRoles = const {'operator', 'manager', 'auditor'},
   }) async {
     if (token.trim().isEmpty) {
-      throw Exception('UNAUTHENTICATED: missing demo session token');
+      throw ApiException(code: 'UNAUTHENTICATED', message: 'Missing demo session token. Sign in again.');
     }
     final hash = sha256HexOfString(token.trim());
     final s = await AuthSession.db.findFirstRow(
@@ -57,19 +57,21 @@ class AuthService {
       where: (t) => t.tokenHash.equals(hash),
     );
     if (s == null) {
-      throw Exception('UNAUTHENTICATED: invalid demo session token');
+      throw ApiException(code: 'UNAUTHENTICATED', message: 'Invalid demo session token. Sign in again.');
     }
     if (s.expiresAt.isBefore(DateTime.now().toUtc())) {
-      throw Exception('UNAUTHENTICATED: demo session expired');
+      throw ApiException(code: 'UNAUTHENTICATED', message: 'Demo session expired. Sign in again.');
     }
     final user = await AppUser.db.findById(session, s.userId);
     if (user == null || !user.active) {
-      throw Exception('UNAUTHENTICATED: demo user missing or inactive');
+      throw ApiException(code: 'UNAUTHENTICATED', message: 'Demo user missing or inactive.');
     }
     final role = roleToken(user.role);
     if (!allowedRoles.contains(role)) {
-      throw Exception(
-          'FORBIDDEN: role $role is not allowed to perform this action (allowed: ${allowedRoles.join(', ')})');
+      throw ApiException(
+          code: 'FORBIDDEN',
+          message:
+              'Role $role is not allowed to perform this action (allowed: ${allowedRoles.join(', ')}).');
     }
     return AuthContext(user: user, role: role, token: token.trim());
   }

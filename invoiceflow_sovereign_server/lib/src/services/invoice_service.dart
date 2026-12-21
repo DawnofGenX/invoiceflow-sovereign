@@ -282,7 +282,7 @@ class InvoiceService {
 
   static Future<Invoice> _requireInvoice(Session session, int invoiceId) async {
     final inv = await Invoice.db.findById(session, invoiceId);
-    if (inv == null) throw Exception('Invoice $invoiceId not found');
+    if (inv == null) throw ApiException(code: 'NOT_FOUND', message: 'Invoice $invoiceId not found.');
     return inv;
   }
 
@@ -293,14 +293,14 @@ class InvoiceService {
   ) async {
     final inv = await _requireInvoice(session, invoiceId);
     if (inv.status != InvoiceStatus.awaiting_approval) {
-      throw Exception('Invoice $invoiceId is not awaiting approval (status=${_statusToken(inv.status)})');
+      throw ApiException(code: 'INVALID_STATE', message: 'Invoice $invoiceId is not awaiting approval (status=${_statusToken(inv.status)}).');
     }
     final req = await ApprovalRequest.db.findFirstRow(
       session,
       where: (t) => t.invoiceId.equals(invoiceId) & (t.status.equals(ApprovalStatus.pending)),
     );
     if (req == null) {
-      throw Exception('No pending approval request for invoice $invoiceId');
+      throw ApiException(code: 'NO_PENDING_APPROVAL', message: 'No pending approval request for invoice $invoiceId.');
     }
     final now = DateTime.now().toUtc();
     await ApprovalRequest.db.updateRow(
@@ -345,7 +345,7 @@ class InvoiceService {
     final inv = await _requireInvoice(session, invoiceId);
     if (inv.status != InvoiceStatus.awaiting_approval &&
         inv.status != InvoiceStatus.needs_review) {
-      throw Exception('Invoice $invoiceId cannot be rejected from status ${_statusToken(inv.status)}');
+      throw ApiException(code: 'INVALID_STATE', message: 'Invoice $invoiceId cannot be rejected from status ${_statusToken(inv.status)}.');
     }
     final now = DateTime.now().toUtc();
     final req = await ApprovalRequest.db.findFirstRow(
@@ -391,6 +391,13 @@ class InvoiceService {
     String reason,
   ) async {
     final inv = await _requireInvoice(session, invoiceId);
+    if (inv.status != InvoiceStatus.awaiting_approval &&
+        inv.status != InvoiceStatus.needs_review) {
+      throw ApiException(
+          code: 'INVALID_STATE',
+          message:
+              'Hold is only allowed for awaiting_approval or needs_review invoices (status=${_statusToken(inv.status)}).');
+    }
     final now = DateTime.now().toUtc();
     await LedgerService.appendAudit(
       session,
@@ -425,11 +432,11 @@ class InvoiceService {
   ) async {
     final inv = await _requireInvoice(session, invoiceId);
     if (inv.status != InvoiceStatus.needs_review) {
-      throw Exception('Only invoices in needs_review can be waived (status=${_statusToken(inv.status)})');
+      throw ApiException(code: 'INVALID_STATE', message: 'Only invoices in needs_review can be waived (status=${_statusToken(inv.status)}).');
     }
     final trimmed = reason.trim();
     if (trimmed.length < 10) {
-      throw Exception('WAIVER_REASON_TOO_SHORT: a reason of at least 10 characters is required');
+      throw ApiException(code: 'WAIVER_REASON_TOO_SHORT', message: 'A reason of at least 10 characters is required.');
     }
     final issues = _decodeList(inv.issuesJson);
     final tokens = issues
@@ -444,8 +451,10 @@ class InvoiceService {
         where: (t) => t.normalizedName.equals(normAlnum(inv.vendorName)),
       );
       if (v == null || v.bankBaselineStatus != BankBaselineStatus.locked) {
-        throw Exception(
-            'BASELINE_NOT_VERIFIED: verify the legacy vendor bank baseline before waiving this hold');
+        throw ApiException(
+            code: 'BASELINE_NOT_VERIFIED',
+            message:
+                'Verify the legacy vendor bank baseline before waiving this hold.');
       }
     }
 
@@ -493,19 +502,17 @@ class InvoiceService {
       );
     }
 
+    // Waiving a hold resolves the exception; the normal tiered approval rules
+    // still apply. A manager waiver satisfies auto/manager tiers, but admin/dual
+    // amounts must still route to awaiting_approval (never jump to payment).
+    final decision = engine_approval.decideApproval(
+      amountCents: inv.amountCents,
+      isNewVendor: false,
+      vendorName: inv.vendorName,
+      rules: engine_approval.defaultApprovalRules,
+    );
     InvoiceStatus newStatus;
-    if (inv.amountCents >= 1000000) {
-      newStatus = InvoiceStatus.awaiting_approval;
-      await ApprovalRequest.db.insertRow(
-        session,
-        ApprovalRequest(
-          invoiceId: invoiceId,
-          ruleToken: 'dual',
-          requiredRole: 'dual',
-          createdAt: now,
-        ),
-      );
-    } else {
+    if (decision.targetRole == 'auto' || decision.targetRole == 'manager') {
       newStatus = InvoiceStatus.payment_scheduled;
       await LedgerService.appendAudit(
         session,
@@ -514,11 +521,35 @@ class InvoiceService {
         actorRole: ctx.role,
         action: 'schedule_mock_payment',
         reasoning:
-            'Waived invoice moved to mock payment_scheduled status; money movement is out of scope.',
+            'Waived invoice satisfied ${decision.targetRole} tier (${decision.ruleToken}); moved to mock payment_scheduled status. Money movement is out of scope.',
         confidence: 1.0,
         ruleFired: 'mock_payment_scheduled',
-        inputSnapshot: jsonEncode({'invoice_id': invoiceId}),
+        inputSnapshot: jsonEncode({'invoice_id': invoiceId, 'tier': decision.targetRole}),
         outputSnapshot: jsonEncode({'status': 'payment_scheduled', 'mock': true}),
+      );
+    } else {
+      newStatus = InvoiceStatus.awaiting_approval;
+      await ApprovalRequest.db.insertRow(
+        session,
+        ApprovalRequest(
+          invoiceId: invoiceId,
+          ruleToken: decision.ruleToken,
+          requiredRole: decision.targetRole,
+          createdAt: now,
+        ),
+      );
+      await LedgerService.appendAudit(
+        session,
+        invoiceId: invoiceId,
+        actor: ctx.user.email,
+        actorRole: ctx.role,
+        action: 'route_approval',
+        reasoning:
+            'Waived invoice amount ${formatCents(inv.amountCents)} still requires ${decision.targetRole} approval under rule ${decision.ruleToken}; routed to awaiting_approval.',
+        confidence: 1.0,
+        ruleFired: decision.ruleToken,
+        inputSnapshot: jsonEncode({'invoice_id': invoiceId, 'amount_cents': inv.amountCents}),
+        outputSnapshot: jsonEncode({'status': 'awaiting_approval', 'required_role': decision.targetRole}),
       );
     }
 
@@ -539,17 +570,23 @@ class InvoiceService {
     int vendorId,
   ) async {
     final vendor = await Vendor.db.findById(session, vendorId);
-    if (vendor == null) throw Exception('Vendor $vendorId not found');
+    if (vendor == null) throw ApiException(code: 'NOT_FOUND', message: 'Vendor $vendorId not found.');
+    if (vendor.bankBaselineStatus == BankBaselineStatus.locked) {
+      throw ApiException(
+          code: 'BASELINE_ALREADY_LOCKED',
+          message:
+              'Vendor ${vendor.name} already has a locked bank baseline; one-time verification is not allowed again.');
+    }
     final latest = await Invoice.db.findFirstRow(
       session,
       where: (t) => t.vendorName.equals(vendor.name),
       orderBy: (t) => t.id.desc(),
     );
     if (latest == null || latest.bankAccount == null || latest.bankAccount!.isEmpty) {
-      throw Exception('No invoice with bank details found for vendor ${vendor.name}');
+      throw ApiException(code: 'NO_BANK_DETAILS', message: 'No invoice with bank details found for vendor ${vendor.name}.');
     }
     final fp = computeBankFingerprint(latest.bankName, latest.bankAccount);
-    if (fp == null) throw Exception('Unable to compute bank fingerprint');
+    if (fp == null) throw ApiException(code: 'BANK_FINGERPRINT_FAILED', message: 'Unable to compute bank fingerprint.');
     final now = DateTime.now().toUtc();
     final updated = await Vendor.db.updateRow(
       session,

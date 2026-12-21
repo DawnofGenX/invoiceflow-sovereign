@@ -68,6 +68,20 @@ BankDriftResult evaluateBankDrift({
     );
   }
   if (fp == null) {
+    if (vendor.bankBaselineStatus == 'locked' &&
+        (vendor.bankFingerprint?.isNotEmpty ?? false)) {
+      return BankDriftResult(
+        ruleFired: 'bank_details_missing',
+        issueReason:
+            "Established vendor '${vendor.name}' has a locked bank baseline but this invoice omits bank account details. "
+            'A missing bank account cannot be verified against the baseline and must be held for review.',
+        reasoning:
+            'Locked baseline exists for ${vendor.name} but invoice has no bank account identifier; fail closed with bank_details_missing.',
+        confidence: 1.0,
+        fingerprintKey: key,
+        fingerprint: fp,
+      );
+    }
     return BankDriftResult(
       reasoning:
           'No bank account identifiers on this invoice to compare against vendor baseline.',
