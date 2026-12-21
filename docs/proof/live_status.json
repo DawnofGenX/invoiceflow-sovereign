@@ -1,0 +1,64 @@
+{
+  "web": "https://invoiceflow-sovereign.serverpod.space/",
+  "api": "https://invoiceflow-sovereign.api.serverpod.space",
+  "live_checked_utc": "2026-12-21T07:25:28.851198+00:00",
+  "signing_fp": "832e8983da0d82f574afcb4879e785eccd11fbc663781b5f6843f885275cf752",
+  "kem_fp": "0e953dc1dfce2737fbdc72774e876d4867dc7cfcae97281e17fd1cd0aa29b7ca",
+  "verifyBundle_good": {
+    "valid": true,
+    "checks": {
+      "parse": true,
+      "format": true,
+      "chain": true,
+      "manifest": true,
+      "signature": true,
+      "keys": true,
+      "attestation": true
+    }
+  },
+  "verifyBundle_tampered": {
+    "valid": false,
+    "broken_entry_ref": 3,
+    "checks": {
+      "parse": true,
+      "format": true,
+      "chain": false,
+      "manifest": true,
+      "signature": false,
+      "keys": true,
+      "attestation": true
+    }
+  },
+  "ledger_ok": true,
+  "checkpoint_ok": true,
+  "head_seq": 93,
+  "attestation": {
+    "engine_id": "deterministic-rules-v1",
+    "external_ai_calls": 0,
+    "egress_policy": "deny-external-ai",
+    "hosting": "serverpod-cloud (eu-frankfurt)",
+    "air_gapped_profile": false,
+    "on_prem_profile_supported": true,
+    "transport_tls": "platform-controlled",
+    "private_key_storage": "encrypted-at-rest (AES-256-GCM; KEK derived from server-only secret)",
+    "pqc_signature": "Ed25519+ML-DSA-65",
+    "pqc_kem": "X25519+ML-KEM-768",
+    "aead": "AES-256-GCM",
+    "hash_chain": "SHA-256"
+  },
+  "metrics": {
+    "total_invoices": 13,
+    "by_status": {
+      "paid": 2,
+      "payment_scheduled": 2,
+      "awaiting_approval": 3,
+      "needs_review": 5,
+      "rejected": 1
+    },
+    "total_amount_cents": 3506000,
+    "auto_approved": 2,
+    "needs_review": 5,
+    "awaiting_approval": 3,
+    "ledger_entries": 93
+  }
+}

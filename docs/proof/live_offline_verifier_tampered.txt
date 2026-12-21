@@ -1,0 +1,5 @@
+FAIL: evidence bundle verification failed
+checks: {"parse":true,"format":true,"chain":false,"manifest":true,"signature":false,"keys":true,"attestation":true}
+broken_entry_ref: seq=3
+error: entryHash mismatch at seq=3 (payload mutated or hash invalid)
+error: Hybrid Ed25519+ML-DSA-65 signature verification failed

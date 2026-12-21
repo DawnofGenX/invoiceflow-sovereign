@@ -1,11 +1,23 @@
 
   Status    ● Running
   Podlets   1/1 ready
-  Serving   Deployed 19 minutes ago by Priyansh Kansara
-            ac76adb  chore: bundle canvaskit locally (no CDN), add scloud deploy config, live deploy evidence
+  Serving   Deployed 6 minutes ago by Priyansh Kansara
+            b0e45fb  Harden security, verify keys pinned, encrypt keys at rest, UI judge path + accessibility
 
   api       https://invoiceflow-sovereign.api.serverpod.space/
   insights  https://invoiceflow-sovereign.insights.serverpod.space/
   web       https://invoiceflow-sovereign.serverpod.space/
 
-"{\"ok\":true,\"service\":\"invoiceflow-sovereign\",\"engine_id\":\"deterministic-rules-v1\",\"external_ai_calls\":0,\"hosting\":\"serverpod-cloud (eu-frankfurt)\",\"air_gapped_profile\":false,\"transport_tls\":\"platform-controlled\",\"ledger_head\":{\"seq\":90,\"entry_hash\":\"f6c7c5e05aa8ce489a3ba01d04e3a16f80aea7b3e06261738e6c1ed65bdf93ea\"}}"
+=== Live API + offline verifier proof (2026-12-21T07:25Z) ===
+web: https://invoiceflow-sovereign.serverpod.space/
+api: https://invoiceflow-sovereign.api.serverpod.space/
+signing_fp: 832e8983da0d82f574afcb4879e785eccd11fbc663781b5f6843f885275cf752
+verifyBundle(good): valid=true checks=parse,format,chain,manifest,signature,keys,attestation all true
+verifyBundle(tampered): valid=false broken_entry_ref=3 chain=false signature=false
+ledger verify: ok=true checkpoint_ok=true
+attestation: engine_id=deterministic-rules-v1 external_ai_calls=0 egress_policy=deny-external-ai hosting=serverpod-cloud (eu-frankfurt) air_gapped_profile=false transport_tls=platform-controlled private_key_storage=encrypted-at-rest
+offline CLI good exit=0 -> docs/proof/live_offline_verifier_good.txt
+offline CLI tampered exit=1 broken_entry_ref=seq=3 -> docs/proof/live_offline_verifier_tampered.txt
+Playwright live: title/meta/splash present; splash removed on first frame; judge path; bank diff card; auditor tamper demo PASS->FAIL; console errors=0
+screenshots: docs/screenshots/09..14_live_hardened_*.png
+full JSON: docs/proof/live_status.json

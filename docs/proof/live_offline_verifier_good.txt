@@ -1,0 +1,3 @@
+PASS: evidence bundle verified offline
+checks: {"parse":true,"format":true,"chain":true,"manifest":true,"signature":true,"keys":true,"attestation":true}
+trusted_signing_key_fingerprint: 832e8983da0d82f574afcb4879e785eccd11fbc663781b5f6843f885275cf752
