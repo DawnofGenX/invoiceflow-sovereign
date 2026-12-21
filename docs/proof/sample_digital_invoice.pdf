@@ -1,0 +1,28 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog >>
+endobj
+4 0 obj
+<< /Length 342 >>
+stream
+BT
+/F1 12 Tf
+72 720 Td
+(Vendor Name: Meridian Components) Tj
+0 -18 Td
+(Invoice Number: INV-PDF-9001) Tj
+0 -18 Td
+(Amount: $7500.00) Tj
+0 -18 Td
+(PO Number: PO-4001) Tj
+0 -18 Td
+(Bank Name: First National Bank) Tj
+0 -18 Td
+(Bank Account: 1234567890) Tj
+0 -18 Td
+(Line Item: Bulk Widget | Qty: 1 | Unit Price: $7500.00 | Total: $7500.00) Tj
+ET
+
+endstream
+endobj
+%%EOF

@@ -17,11 +17,13 @@ Method: multimodal inspection of live Serverpod Cloud captures (`docs/screenshot
 3. **P2 — Mobile KPI orphan**: 5 KPI cards rendered `2 + 2 + 1` with a lonely half-width Ledger entries card.
    - **Fix:** on 2-column layouts the last KPI spans full width.
 
-## Remaining minor visual notes (non-blocking)
-- Mobile login: Finance Manager card is visible at the fold, Auditor requires a short scroll; acceptable given the hero content, but could be tightened by moving Demo access above the disclosure box on phones.
-- Mobile detail AppBar truncates long vendor title (`INV-4200 · Meridian Com...`); full title is shown immediately below in the header card.
-- Desktop scrolled Auditor screenshots crop the top of the section above the fold by design; full flow fits one screen before scrolling.
-- Automated audit entries still display `operator@demo.invoiceflow.local (operator)` for pipeline checks; cosmetic credibility polish to consider (`system (deterministic-engine)`).
+## Remaining visual notes — resolved in second pass
+- **Mobile login:** Demo access now sits directly under the compact brand header; all three role cards + judge path are above the fold; hero/disclosure follows below.
+- **Mobile detail AppBar:** narrow screens show invoice number only (`INV-12000`); full vendor/title remains in the header card.
+- **Status chips:** now include icons (check/warning/hourglass/block/error) so severity is not color-only.
+- **Approve action:** confirmation dialog added with invoice/amount/route and simulated-payment warning.
+- **Audit attribution:** new pipeline entries use `system@deterministic-engine (engine)`; existing live seeded rows remain historically attributed to the seed operator because the hash chain is immutable.
+- Desktop scrolled Auditor screenshots crop the section above the fold by screenshot scroll position only; the flow fits one screen before scrolling.
 
 ## Live verification after visual fixes
 - Deployed commit `7df0acf`; live URL https://invoiceflow-sovereign.serverpod.space/

@@ -199,6 +199,25 @@ String statusLabel(String? s) => switch (s) {
       _ => (s ?? 'unknown').toUpperCase().replaceAll('_', ' '),
     };
 
+IconData statusIcon(String? status) {
+  switch (status) {
+    case 'paid':
+    case 'payment_scheduled':
+    case 'approved':
+      return Icons.check_circle_outline;
+    case 'needs_review':
+      return Icons.warning_amber_rounded;
+    case 'awaiting_approval':
+      return Icons.hourglass_top_rounded;
+    case 'rejected':
+      return Icons.block;
+    case 'error':
+      return Icons.error_outline;
+    default:
+      return Icons.schedule;
+  }
+}
+
 class StatusChip extends StatelessWidget {
   final String? status;
   const StatusChip(this.status, {super.key});
@@ -206,16 +225,26 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = statusColor(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: c.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: c.withValues(alpha: 0.45)),
       ),
-      child: Text(
-        statusLabel(status),
-        style: TextStyle(
-            color: c, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(statusIcon(status), size: 13, color: c),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              statusLabel(status),
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  color: c, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.4),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -357,6 +386,45 @@ void showSnack(BuildContext context, String msg, {bool error = false}) {
       backgroundColor: error ? const Color(0xFF7F1D1D) : const Color(0xFF134E4A),
       behavior: SnackBarBehavior.floating,
     ));
+}
+
+Future<bool> confirmApprove(
+  BuildContext context, {
+  required String title,
+  required String subtitle,
+}) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: _surface,
+      title: const Text('Approve invoice?'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(subtitle, style: const TextStyle(color: _muted, fontSize: 12.5)),
+          const SizedBox(height: 12),
+          const Text(
+            'This records your human approval in the audit ledger and moves the invoice to SIMULATED PAYMENT (no real money transfer).',
+            style: TextStyle(color: _muted, fontSize: 12.5, height: 1.4),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Approve'),
+        ),
+      ],
+    ),
+  );
+  return ok == true;
 }
 
 Future<String?> askReason(
@@ -515,18 +583,29 @@ class _LoginScreen extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 1120),
             child: LayoutBuilder(builder: (context, c) {
               final wide = c.maxWidth >= 860;
-              final left = _brandPanel(context);
               final right = _rolePanel(context);
-              return wide
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(flex: 11, child: left),
-                        const SizedBox(width: 24),
-                        Expanded(flex: 10, child: right),
-                      ],
-                    )
-                  : Column(children: [left, const SizedBox(height: 20), right]);
+              if (wide) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 11, child: _brandPanel(context)),
+                    const SizedBox(width: 24),
+                    Expanded(flex: 10, child: right),
+                  ],
+                );
+              }
+              // On phones keep demo role buttons above the fold: compact brand
+              // header, then Demo access, then the full hero/disclosure below.
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _brandHeader(),
+                  const SizedBox(height: 14),
+                  right,
+                  const SizedBox(height: 18),
+                  _brandPanel(context, includeHeader: false),
+                ],
+              );
             }),
           ),
         ),
@@ -534,35 +613,41 @@ class _LoginScreen extends StatelessWidget {
     );
   }
 
-  Widget _brandPanel(BuildContext context) {
+  Widget _brandHeader() {
+    return Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [_teal, _violet]),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.shield_outlined, color: _bg),
+        ),
+        const SizedBox(width: 12),
+        const Text('InvoiceFlow',
+            style: TextStyle(
+                fontSize: 20, fontWeight: FontWeight.w800, color: _text)),
+        const SizedBox(width: 8),
+        const Tag('SOVEREIGN', color: _teal),
+      ],
+    );
+  }
+
+  Widget _brandPanel(BuildContext context, {bool includeHeader = true}) {
     final narrow = MediaQuery.of(context).size.width < 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [_teal, _violet]),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.shield_outlined, color: _bg),
-            ),
-            const SizedBox(width: 12),
-            const Text('InvoiceFlow',
-                style: TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.w800, color: _text)),
-            const SizedBox(width: 8),
-            const Tag('SOVEREIGN', color: _teal),
-          ],
-        ),
-        const SizedBox(height: 28),
+        if (includeHeader) ...[
+          _brandHeader(),
+          const SizedBox(height: 28),
+        ],
         Text('Accounts payable triage\nwithout external AI egress.',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontSize: narrow ? 28 : 40, height: 1.12)),
+                fontSize: narrow ? 26 : 40, height: 1.12)),
         const SizedBox(height: 16),
         const Text(
           'Deterministic controls decide every invoice. Exceptions are held with a plain-language remediation brief. Every decision is hash-chained and sealed with post-quantum signatures.',
@@ -1695,9 +1780,17 @@ class QueueScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: () async {
+                        final req = inv['approval_request'];
+                        final ok = await confirmApprove(
+                          context,
+                          title: '${invoiceTitle(inv)} · ${vendorTitle(inv)}',
+                          subtitle:
+                              '${amountLabel(inv)} · ${req is Map ? approvalRouteLabel(Map<String, dynamic>.from(req)) : inv['status']}',
+                        );
+                        if (!ok || !context.mounted) return;
                         try {
                           await state.approve(inv['id'] as int);
-                          if (context.mounted) showSnack(context, 'Approved — moved to mock payment_scheduled.');
+                          if (context.mounted) showSnack(context, 'Approved — moved to simulated payment.');
                         } catch (e) {
                           if (context.mounted) showSnack(context, e.toString(), error: true);
                         }
@@ -1983,11 +2076,19 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final d = detail;
+    final narrowTitle = MediaQuery.of(context).size.width < 560;
+    String appBarTitle;
+    if (d == null) {
+      appBarTitle = 'Invoice #${widget.invoiceId}';
+    } else {
+      final invMap = Map<String, dynamic>.from(d['invoice'] as Map);
+      appBarTitle = narrowTitle
+          ? invoiceTitle(invMap)
+          : '${invoiceTitle(invMap)} · ${vendorTitle(invMap)}';
+    }
     return Scaffold(
       appBar: AppBar(
-        title: Text(d == null
-            ? 'Invoice #${widget.invoiceId}'
-            : '${invoiceTitle(Map<String, dynamic>.from(d['invoice'] as Map))} · ${vendorTitle(Map<String, dynamic>.from(d['invoice'] as Map))}'),
+        title: Text(appBarTitle),
         actions: [
           if (working)
             const Padding(
@@ -2084,8 +2185,18 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                         FilledButton.icon(
                           onPressed: working
                               ? null
-                              : () => _do(() => widget.state.approve(widget.invoiceId),
-                                  'Approved — mock payment scheduled.'),
+                              : () async {
+                                  final ok = await confirmApprove(
+                                    context,
+                                    title: '${invoiceTitle(inv)} · ${vendorTitle(inv)}',
+                                    subtitle:
+                                        '${amountLabel(inv)} · ${req != null ? approvalRouteLabel(req) : status}',
+                                  );
+                                  if (!ok || !context.mounted) return;
+                                  await _do(
+                                      () => widget.state.approve(widget.invoiceId),
+                                      'Approved — simulated payment scheduled.');
+                                },
                           icon: const Icon(Icons.check_circle_outline, size: 17),
                           label: const Text('Approve'),
                         ),

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:serverpod/serverpod.dart';
 
 import '../engine/engine_types.dart';
+import '../engine/pdf_text.dart';
 import '../generated/protocol.dart';
 import '../services/auth_service.dart';
 import '../services/demo_fixtures.dart';
@@ -68,13 +69,32 @@ class InvoiceEndpoint extends Endpoint {
         } else {
           rawText = utf8.decode(bytes);
         }
+      } else if (lower.endsWith('.pdf')) {
+        final pdf = extractPdfText(bytes);
+        if (!pdf.isPdf) {
+          throw ApiException(
+              code: 'INVALID_PDF',
+              message: 'Uploaded .pdf file is not a readable PDF document.');
+        }
+        if (pdf.encrypted) {
+          throw ApiException(
+              code: 'PDF_ENCRYPTED',
+              message:
+                  'Encrypted PDFs are not readable offline; remove the password before upload.');
+        }
+        if (!pdf.hasText) {
+          // Image-only/scanned PDF: fail closed, never call external OCR/AI.
+          structured = {'source_format': 'scanned_image'};
+          rawText = '';
+        } else {
+          rawText = pdf.text;
+        }
       } else if (lower.endsWith('.png') ||
           lower.endsWith('.jpg') ||
           lower.endsWith('.jpeg') ||
-          lower.endsWith('.pdf')) {
-        structured = {
-          'source_format': lower.endsWith('.pdf') ? 'pdf_binary_unsupported' : 'scanned_image',
-        };
+          lower.endsWith('.webp') ||
+          lower.endsWith('.bmp')) {
+        structured = {'source_format': 'scanned_image'};
         rawText = '';
       } else {
         rawText = utf8.decode(bytes, allowMalformed: true);

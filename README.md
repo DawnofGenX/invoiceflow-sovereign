@@ -27,7 +27,7 @@ CodeStorm: IGDTUW online solo hackathon on Unstop — submission deadline **20 J
 ### Pipeline
 `parse (deterministic JSON/text) → prompt-injection/hidden-content screen → PO match → line-item compare → identity → duplicate → tax/amount arithmetic → vendor anomalies (new_vendor / amount_3x_average) → bank-detail drift / legacy baseline → approval routing (auto / manager / admin / dual; new vendor forces manager verification) → audit ledger append → signed checkpoint`
 
-Scanned/image-only inputs fail closed with `local_engine_unavailable` (EC-01); no external fallback exists.
+Digital text-layer PDFs are parsed deterministically in pure Dart (`FlateDecode`, `Tj`/`TJ`/`'`/`"`, UTF-16BE hex strings) into the same key-value + line-item pipeline (`docs/proof/sample_digital_invoice.pdf`). Image-only/scanned PDFs and images fail closed with `local_engine_unavailable` (EC-01); encrypted PDFs are rejected with `PDF_ENCRYPTED`; no external OCR/AI fallback exists.
 
 ### PQC evidence
 - Global SHA-256 hash chain over canonical JSON payloads (`seq`, actor, action, reasoning, confidence, rule_fired, snapshots, duration, createdAt).
@@ -39,6 +39,7 @@ Scanned/image-only inputs fail closed with `local_engine_unavailable` (EC-01); n
   dart run tools/verify_bundle.dart bundle.json --expected-fp <fingerprint>
   # optional artifact decrypt: --decrypt <kem-private-key.json>
   ```
+- **Audit attribution & UX polish:** automated pipeline traces are attributed to `system@deterministic-engine (engine)` instead of the uploading operator; approve actions show a confirmation dialog (with simulated-payment warning); status chips include icons (not color-only); mobile login puts all three demo roles above the fold; mobile detail uses a short AppBar title.
 - **Security hardening (post adversarial review):** strict one-time bank-baseline lock, exact normalized PO matching (no fuzzy `PO-1001`≈`PO-1002` collision), prompt-injection screening across all structured fields + soft-hyphen/invisible-CSS/homoglyph normalization, fail-closed missing bank details on locked vendors, tiered waiver re-routing (waiver cannot bypass admin/dual approval), hold state guards, negative-tax/quantity/non-finite guards, near-duplicate detection, encrypted private keys at rest, and typed `ApiException(code, message)` errors for auth/RBAC/validation instead of generic HTTP 500s.
 
 ## Seeded demo state (idempotent at server boot)
@@ -81,16 +82,16 @@ psql -h 127.0.0.1 -p 18093 -U postgres -d invoiceflow_sovereign -c "DROP SCHEMA 
 ```
 
 ## Verification evidence (in `docs/`)
-- `docs/proof/unit_tests.txt` — **24/24** unit tests pass (`dart test test/unit/engine_test.dart test/unit/security_test.dart`): engine acceptance, forged-key rejection, structured-field injection, hidden CSS/soft-hyphen, missing bank details, PO collision, invalid arithmetic, near-duplicates, PQC/tamper/chain/CLI tests.
+- `docs/proof/unit_tests.txt` — **28/28** unit tests pass (`dart test test/unit/engine_test.dart test/unit/security_test.dart test/unit/pdf_test.dart`): engine acceptance, forged-key rejection, structured-field injection, hidden CSS/soft-hyphen, missing bank details, PO collision, invalid arithmetic, near-duplicates, PQC/tamper/chain/CLI tests.
 - `docs/proof/offline_verifier_good.txt` — offline CLI PASS on signed bundle with pinned `--expected-fp`; `docs/proof/offline_verifier_tampered.txt` — FAIL with `broken_entry_ref: seq=4`, exit 1 after 1-character mutation.
-- `docs/proof/sample_invoice8_bundle.json` — exported signed evidence bundle.
+- `docs/proof/sample_invoice8_bundle.json` — exported signed evidence bundle; `docs/proof/sample_digital_invoice.pdf` + `pdf_upload_local.txt` — digital PDF ingestion proof; `docs/VISUAL_ANALYSIS.md` — visual audit.
 - `docs/screenshots/` — Playwright captures of live app: login, manager dashboard, bank-drift detail, auditor export console, offline verifier PASS.
 - `invoiceflow_sovereign_client/tool/smoke.dart` — full RPC smoke test (mutates demo data: approvals/waivers/ingests; run on fresh DB).
 - `invoiceflow_sovereign_client/tool/make_bundle.dart` — fresh export + tamper verification script.
 - **Adversarial review + hardening record:** `/home/hermes/codestorm/reviews/{redteam,hackjudge,uiux}.md` (3 independent judge agents); P0 verifier forgery, baseline overwrite, plaintext keys, and P1 engine/workflow bypasses fixed and regression-tested.
 
 ## Known deferred scope (documented seams)
-- Generative/multimodal local triage and OCR/vision runtime are NOT implemented; `LocalInferenceEngine` seam + template remediation briefs are in place; scanned/image documents fail closed. PDF text-layer parsing is not implemented (binary PDF uploads fail closed); demo uploads accept JSON/text.
+- Generative/multimodal local triage and OCR/vision runtime are NOT implemented; `LocalInferenceEngine` seam + template remediation briefs are in place; scanned/image documents fail closed. Basic digital text-layer PDF extraction is supported; complex layouts/forms/encrypted PDFs may still fail closed rather than guess.
 - Ingress hybrid-PQ TLS is platform-controlled on Serverpod Cloud (only app-layer hybrid KEM for stored/exported artifacts is in our control).
 - Payment execution is out of scope (mock `payment_scheduled` only). Dual-tier approval is routed and approvable by Finance Manager in this MVP (single-signature demo simplification; dual two-signature flow deferred).
 - Deep PDF hidden-object forensics beyond text/metadata hidden-character + HTML-comment signals deferred.

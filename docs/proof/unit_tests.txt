@@ -1,27 +1,31 @@
 Running build hooks...
 00:00 +0: loading test/unit/engine_test.dart
 00:00 +0: test/unit/engine_test.dart: deterministic engine acceptance clean $240 auto-approved with full explainability
-00:00 +1: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +2: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +3: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +4: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +5: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +6: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +7: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +8: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +9: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +10: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +11: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +12: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +13: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +14: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +15: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
-00:00 +16: test/unit/security_test.dart: hybrid KEM X25519 + ML-KEM-768 wraps/unwraps DEK and detects tamper
-00:00 +17: test/unit/security_test.dart: AES-256-GCM roundtrip + tamper detection
-00:00 +18: test/unit/security_test.dart: hash chain of 10 entries verifies; one-char mutation reports broken seq
-00:00 +19: test/unit/security_test.dart: checkpoint hybrid signature verifies and fails on tamper
-00:00 +20: test/unit/security_test.dart: canonical JSON normalizes whole numbers across VM/web (1.0 == 1)
-00:00 +21: test/unit/security_test.dart: forged self-embedded signing key is rejected by trusted fingerprint pin
-00:00 +22: test/unit/security_test.dart: attestation is truthful: hosted demo not air-gapped, zero external AI calls
-00:00 +23: test/unit/security_test.dart: evidence bundle verifies offline; 1-char tamper fails deterministically + CLI exit codes
-00:03 +24: All tests passed!
+00:00 +1: test/unit/engine_test.dart: deterministic engine acceptance $420 bank-account swap on established vendor overrides auto-approval
+00:00 +2: test/unit/engine_test.dart: deterministic engine acceptance hidden prompt injection blocks auto-approval before downstream reasoning
+00:00 +3: test/unit/engine_test.dart: deterministic engine acceptance legal boilerplate footnote does not false-positive as injection
+00:00 +4: test/unit/engine_test.dart: deterministic engine acceptance new vendor $1200 routes to manager verification, not auto
+00:00 +5: test/unit/engine_test.dart: deterministic engine acceptance duplicate invoice blocks with duplicate_detected severity block
+00:00 +6: test/unit/engine_test.dart: deterministic engine acceptance $7500 routes to admin; $12000 routes to dual
+00:00 +7: test/unit/engine_test.dart: deterministic engine acceptance tax-inclusive invoice reconciles without arithmetic issue
+00:00 +8: test/unit/engine_test.dart: deterministic engine acceptance fuzzy PO collision is rejected: PO-1002 must not match PO-1001
+00:00 +9: test/unit/engine_test.dart: deterministic engine acceptance structured-field prompt injection is screened even when raw text is clean
+00:00 +10: test/unit/engine_test.dart: deterministic engine acceptance soft hyphen and invisible CSS hidden signals are detected
+00:00 +11: test/unit/engine_test.dart: deterministic engine acceptance missing bank account on locked vendor fails closed with bank_details_missing
+00:00 +12: test/unit/engine_test.dart: deterministic engine acceptance negative tax, invalid line item, empty PO line items, and near-duplicate are blocked
+00:00 +13: test/unit/engine_test.dart: deterministic engine acceptance legacy vendor without fingerprint requires one-time baseline verification
+00:00 +14: test/unit/engine_test.dart: deterministic engine acceptance non-invoice rejected; scanned/image fails closed with local_engine_unavailable
+00:00 +15: test/unit/pdf_test.dart: extracts digital text-layer PDF (FlateDecode + Tj/TJ) and parses fields
+00:00 +16: test/unit/pdf_test.dart: uncompressed PDF with TJ array and UTF-16BE hex string extracts text
+00:00 +17: test/unit/pdf_test.dart: image-only / scanned PDF fails closed with no text
+00:00 +18: test/unit/pdf_test.dart: encrypted PDF and non-PDF are rejected
+00:00 +19: test/unit/security_test.dart: hybrid signature Ed25519 + ML-DSA-65 signs/verifies and fails on tamper
+00:01 +20: test/unit/security_test.dart: hybrid KEM X25519 + ML-KEM-768 wraps/unwraps DEK and detects tamper
+00:01 +21: test/unit/security_test.dart: AES-256-GCM roundtrip + tamper detection
+00:01 +22: test/unit/security_test.dart: hash chain of 10 entries verifies; one-char mutation reports broken seq
+00:01 +23: test/unit/security_test.dart: checkpoint hybrid signature verifies and fails on tamper
+00:01 +24: test/unit/security_test.dart: canonical JSON normalizes whole numbers across VM/web (1.0 == 1)
+00:01 +25: test/unit/security_test.dart: forged self-embedded signing key is rejected by trusted fingerprint pin
+00:01 +26: test/unit/security_test.dart: attestation is truthful: hosted demo not air-gapped, zero external AI calls
+00:01 +27: test/unit/security_test.dart: evidence bundle verifies offline; 1-char tamper fails deterministically + CLI exit codes
+00:09 +28: All tests passed!

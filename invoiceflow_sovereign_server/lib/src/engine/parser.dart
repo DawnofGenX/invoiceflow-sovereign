@@ -80,6 +80,11 @@ class InvoiceParser {
     for (final line in raw.split(RegExp(r'\r?\n'))) {
       final t = line.trim();
       if (t.isEmpty) continue;
+      final li = _parseTextLineItem(t);
+      if (li != null) {
+        items.add(li);
+        continue;
+      }
       final kv = RegExp(r'^([A-Za-z][A-Za-z #./_-]*?)\s*[:=]\s*(.+)$')
           .firstMatch(t);
       if (kv != null) {
@@ -135,6 +140,37 @@ class InvoiceParser {
       lineItems: items,
       rawText: raw,
       extractionReasoning: 'Deterministic key-value text parser extracted ${fields.length} fields.',
+    );
+  }
+
+  /// Parses a deterministic text/PDF line item in the documented form:
+  /// `Line Item: Widget A | Qty: 1 | Unit Price: $420.00 | Total: $420.00`
+  static LineItem? _parseTextLineItem(String line) {
+    final m = RegExp(r'^(?:line\s*item|item)\s*[:=]\s*(.+)$',
+            caseSensitive: false)
+        .firstMatch(line);
+    if (m == null) return null;
+    final body = m.group(1)!.trim();
+    if (body.isEmpty) return null;
+    String? find(String pattern) =>
+        RegExp(pattern, caseSensitive: false).firstMatch(body)?.group(1);
+    final qtyStr = find(r'(?:qty|quantity)\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)');
+    final unitStr = find(r'(?:unit\s*price|unit)\s*[:=]?\s*\$?([0-9,]+(?:\.[0-9]+)?)');
+    final totalStr = find(r'(?:total|amount)\s*[:=]?\s*\$?([0-9,]+(?:\.[0-9]+)?)');
+    if (qtyStr == null && unitStr == null && totalStr == null) return null;
+    var desc = body;
+    final sep = body.indexOf(RegExp(r'\||;'));
+    if (sep >= 0) desc = body.substring(0, sep);
+    desc = desc.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (desc.isEmpty) desc = 'Item';
+    final qty = double.tryParse(qtyStr ?? '1') ?? 1.0;
+    final unit = parseMoneyToCents(unitStr) ?? 0;
+    final total = parseMoneyToCents(totalStr) ?? (qty * unit).round();
+    return LineItem(
+      description: desc,
+      quantity: qty,
+      unitPriceCents: unit,
+      totalCents: total,
     );
   }
 

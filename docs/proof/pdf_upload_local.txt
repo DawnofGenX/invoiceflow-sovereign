@@ -1,0 +1,9 @@
+Local API PDF ingestion proof (fresh local DB, commit pending deploy):
+POST /invoice/uploadInvoice fileName=digital_invoice.pdf (uncompressed digital text-layer PDF)
+  -> HTTP 200, invoice id=14, status=needs_review (duplicate_detected expected for INV-PDF-9001 $7,500 same vendor/amount)
+  -> parsed: vendor=Meridian Components, invoice_number=INV-PDF-9001, amount_cents=750000, po_number=PO-4001
+  -> line_items=[{description: Bulk Widget, quantity: 1.0, unit_price_cents: 750000, total_cents: 750000}]
+  -> audit actors: system@deterministic-engine (engine)
+POST /invoice/uploadInvoice fileName=scanned_invoice.pdf (image-only PDF, no text layer)
+  -> HTTP 200, status=needs_review, issues=[local_engine_unavailable] (fail closed, no external OCR/AI)
+Unit tests: test/unit/pdf_test.dart 4/4 pass (FlateDecode + Tj/TJ, UTF-16BE hex, scanned fail-closed, encrypted/non-PDF rejection).

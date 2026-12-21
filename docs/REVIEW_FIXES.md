@@ -34,3 +34,14 @@ Three independent review agents (red-team security/crypto, hackathon judge score
 - No PDF text-layer parsing/OCR (binary PDFs and scans fail closed); no generative/multimodal runtime (seam only).
 - Payment execution is simulated (`payment_scheduled`); dual-tier approval is routed but MVP single-signature.
 - Public GitHub push and demo video recording remain user actions before Unstop submission.
+
+## Second pass — remaining issues closed
+
+| Issue | Fix | Proof |
+|---|---|---|
+| No PDF text-layer parsing (hackjudge weakness #6) | Pure-Dart `lib/src/engine/pdf_text.dart`: FlateDecode/uncompressed streams, `Tj`/`TJ`/`'`/`"`, literal + hex/UTF-16BE strings; parser now reads deterministic `Line Item: ... \| Qty: ... \| Unit Price: ... \| Total: ...` rows; upload endpoint routes `.pdf` through extractor, rejects encrypted PDFs, fails closed on image-only PDFs | `test/unit/pdf_test.dart` 4/4; `docs/proof/pdf_upload_local.txt`; `docs/proof/sample_digital_invoice.pdf` |
+| Automated audit entries misattributed to uploader operator | `processInvoice` writes pipeline traces + mock payment schedule as `system@deterministic-engine (engine)` | Fresh local DB audit actors: `system@deterministic-engine\|engine\|90`; PDF upload detail actors all system |
+| Approve executes with no confirmation/undo | Added `confirmApprove()` dialog with invoice/amount/route + simulated-payment warning on Queue and Detail screens | Local mobile Playwright: dialog shown with warning; Cancel path |
+| Status color-only risk encoding | `StatusChip` now includes status-specific icon (check/warning/hourglass/block/error) | Desktop/mobile screenshots |
+| Mobile login pushed roles below fold | Narrow layout: compact brand header → Demo access (all 3 roles) → hero/disclosure | `audit_visible_no_scroll=true`; screenshot |
+| Mobile AppBar truncated long vendor title | Narrow AppBar shows invoice number only; full vendor in header card | Mobile detail screenshot |

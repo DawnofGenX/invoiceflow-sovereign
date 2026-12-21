@@ -225,13 +225,17 @@ class InvoiceService {
       ),
     );
 
-    // Persist every trace to the tamper-evident ledger.
+    // Persist every trace to the tamper-evident ledger. Automated pipeline
+    // entries are attributed to the deterministic engine, not the human who
+    // happened to upload the document.
+    const engineActor = 'system@deterministic-engine';
+    const engineRole = 'engine';
     for (final t in out.traces) {
       await LedgerService.appendAudit(
         session,
         invoiceId: invoice.id,
-        actor: actor,
-        actorRole: actorRole,
+        actor: engineActor,
+        actorRole: engineRole,
         action: t.action,
         reasoning: t.reasoning,
         confidence: t.confidence,
@@ -247,8 +251,8 @@ class InvoiceService {
       await LedgerService.appendAudit(
         session,
         invoiceId: invoice.id,
-        actor: actor,
-        actorRole: actorRole,
+        actor: engineActor,
+        actorRole: engineRole,
         action: 'schedule_mock_payment',
         reasoning:
             'Invoice auto-approved; transitioned to mock payment_scheduled status. Money movement is strictly out of scope.',
