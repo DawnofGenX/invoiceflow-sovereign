@@ -43,6 +43,7 @@ Digital text-layer PDFs are parsed deterministically in pure Dart (`FlateDecode`
   dart run tools/verify_bundle.dart bundle.json --expected-fp <fingerprint>
   # optional artifact decrypt: --decrypt <kem-private-key.json>
   ```
+- **Auditor export UX:** one-click copy for signing/KEM fingerprints and a real browser `.json` bundle download for the standalone offline CLI.
 - **Audit attribution & UX polish:** automated pipeline traces are attributed to `system@deterministic-engine (engine)` instead of the uploading operator; approve actions show a confirmation dialog (with simulated-payment warning); status chips include icons (not color-only); mobile login puts all three demo roles above the fold; mobile detail uses a short AppBar title.
 - **Security hardening (post adversarial review):** strict one-time bank-baseline lock, exact normalized PO matching (no fuzzy `PO-1001`≈`PO-1002` collision), prompt-injection screening across all structured fields + soft-hyphen/invisible-CSS/homoglyph normalization, fail-closed missing bank details on locked vendors, tiered waiver re-routing (waiver cannot bypass admin/dual approval), hold state guards, negative-tax/quantity/non-finite guards, near-duplicate detection, encrypted private keys at rest, and typed `ApiException(code, message)` errors for auth/RBAC/validation instead of generic HTTP 500s.
 

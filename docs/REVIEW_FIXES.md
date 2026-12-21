@@ -45,3 +45,4 @@ Three independent review agents (red-team security/crypto, hackathon judge score
 | Status color-only risk encoding | `StatusChip` now includes status-specific icon (check/warning/hourglass/block/error) | Desktop/mobile screenshots |
 | Mobile login pushed roles below fold | Narrow layout: compact brand header → Demo access (all 3 roles) → hero/disclosure | `audit_visible_no_scroll=true`; screenshot |
 | Mobile AppBar truncated long vendor title | Narrow AppBar shows invoice number only; full vendor in header card | Mobile detail screenshot |
+| F10 Auditor keys/export UX | Added one-click copy buttons for signing/KEM fingerprints and a real browser `.json` bundle download (`download_web.dart` via `package:web`) | Local Playwright: downloaded `invoice_8_evidence.json` (101,062 bytes, valid format), copy buttons present, 0 console errors |

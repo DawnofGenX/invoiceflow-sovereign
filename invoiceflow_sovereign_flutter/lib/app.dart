@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:invoiceflow_sovereign_client/invoiceflow_sovereign_client.dart';
 
+import 'download_web.dart';
 import 'state.dart';
 
 // ---------------------------------------------------------------------------
@@ -2716,7 +2717,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
             children: [
               AttestationCard(s.attestation),
               const SizedBox(height: 14),
-              _keysCard(s),
+              _keysCard(context, s),
             ],
           );
           return wide
@@ -2906,6 +2907,22 @@ class _AuditorScreenState extends State<AuditorScreen> {
                       },
                       icon: const Icon(Icons.copy, size: 16),
                       label: const Text('Copy bundle JSON'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        final json = const JsonEncoder.withIndent('  ')
+                            .convert(_lastExport!['bundle']);
+                        final name =
+                            (_lastExport!['file_name'] ?? 'evidence_bundle.json')
+                                .toString();
+                        downloadTextFile(
+                          name.endsWith('.json') ? name : '$name.json',
+                          json,
+                        );
+                        showSnack(context, 'Bundle JSON download started.');
+                      },
+                      icon: const Icon(Icons.download_outlined, size: 16),
+                      label: const Text('Download .json'),
                     ),
                     OutlinedButton.icon(
                       onPressed: () {
@@ -3103,8 +3120,32 @@ class _AuditorScreenState extends State<AuditorScreen> {
     }
   }
 
-  Widget _keysCard(AppState s) {
+  Widget _keysCard(BuildContext context, AppState s) {
     final k = s.keys;
+    Widget keyRow(String label, Map<String, dynamic>? key) {
+      if (key == null) return KV(label, '—', mono: true);
+      final fp = (key['fingerprint'] ?? '').toString();
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: KV(label, '${key['alg']}\n$fp', mono: true),
+          ),
+          IconButton(
+            tooltip: 'Copy $label fingerprint',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.copy, size: 16, color: _muted),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: fp));
+              if (context.mounted) {
+                showSnack(context, '$label fingerprint copied.');
+              }
+            },
+          ),
+        ],
+      );
+    }
+
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3118,8 +3159,8 @@ class _AuditorScreenState extends State<AuditorScreen> {
           if (k == null)
             const Text('Unavailable', style: TextStyle(color: _muted))
           else ...[
-            KV('Signing', '${k['signing']['alg']}\n${k['signing']['fingerprint']}', mono: true),
-            KV('KEM', '${k['kem']['alg']}\n${k['kem']['fingerprint']}', mono: true),
+            keyRow('Signing', Map<String, dynamic>.from(k['signing'] as Map)),
+            keyRow('KEM', Map<String, dynamic>.from(k['kem'] as Map)),
             const SizedBox(height: 6),
             const Text('Private keys are stored server-side only (never serialized to clients). KEM wrapping protects archived artifacts and export artifacts with X25519 + ML-KEM-768.',
                 style: TextStyle(color: _muted, fontSize: 11.5, height: 1.4)),
