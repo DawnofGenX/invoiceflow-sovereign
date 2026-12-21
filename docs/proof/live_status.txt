@@ -1,0 +1,11 @@
+
+  Status    ● Running
+  Podlets   1/1 ready
+  Serving   Deployed 19 minutes ago by Priyansh Kansara
+            ac76adb  chore: bundle canvaskit locally (no CDN), add scloud deploy config, live deploy evidence
+
+  api       https://invoiceflow-sovereign.api.serverpod.space/
+  insights  https://invoiceflow-sovereign.insights.serverpod.space/
+  web       https://invoiceflow-sovereign.serverpod.space/
+
+"{\"ok\":true,\"service\":\"invoiceflow-sovereign\",\"engine_id\":\"deterministic-rules-v1\",\"external_ai_calls\":0,\"hosting\":\"serverpod-cloud (eu-frankfurt)\",\"air_gapped_profile\":false,\"transport_tls\":\"platform-controlled\",\"ledger_head\":{\"seq\":90,\"entry_hash\":\"f6c7c5e05aa8ce489a3ba01d04e3a16f80aea7b3e06261738e6c1ed65bdf93ea\"}}"

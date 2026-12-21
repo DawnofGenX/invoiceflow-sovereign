@@ -1,5 +1,13 @@
 # CodeStorm live deployment — Serverpod Cloud
 
+## Status: DEPLOYED ✅
+- Web: https://invoiceflow-sovereign.serverpod.space/
+- API: https://invoiceflow-sovereign.api.serverpod.space/
+- Project: `invoiceflow-sovereign` (Starter, DB enabled, linked locally via `.scloud/scloud_server_dir`; commit `ac76adb`; Flutter web bundled with local CanvasKit `--no-web-resources-cdn`).
+- Last verified live: Auditor Console chain + checkpoint verify PASS, seeded state 13 invoices / 90 entries.
+- **Remaining user action:** register + submit on Unstop with the live URL before **20 Jan 2027, 23:59 IST**.
+
+
 ## Your two account actions
 1. **Register on Unstop** for the live CodeStorm listing: https://unstop.com/hackathons/codestorm-igdtuw-delhi-1854921
 2. **Claim the Serverpod voucher/free trial**: https://serverpod.dev/to/codestorm-console → sign in to Serverpod Cloud and redeem `CODESTORM-DEC12-26-STARTER`.

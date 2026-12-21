@@ -4,6 +4,12 @@
 
 CodeStorm: IGDTUW online solo hackathon on Unstop — submission deadline **20 Jan 2027, 23:59 IST**. This project is built Serverpod-native for the mandatory live deployment on **Serverpod Cloud**.
 
+## Live deployment (CodeStorm submission)
+- **Web app:** https://invoiceflow-sovereign.serverpod.space/
+- **API:** https://invoiceflow-sovereign.api.serverpod.space/
+- **Serverpod Cloud project:** `invoiceflow-sovereign` (Starter plan, Frankfurt EU)
+- Verified live: login screen, seeded 13 invoices / 90 ledger entries, Auditor Console chain + checkpoint verification **PASS**, truthful attestation visible. Evidence: `docs/proof/live_status.txt`, `docs/screenshots/06_live_login.png`–`08_live_auditor_verify_pass.png`.
+
 ## Honest positioning
 - **What is true:** no third-party AI processor or external AI API is called anywhere. Classification/extraction/validation/approval/prompt-injection screening/bank-drift detection run through pure-Dart deterministic rules (`engine_id: deterministic-rules-v1`). Hosted demo runs on Serverpod Cloud (Frankfurt, EU) as a single-tenant project. Evidence bundles verify offline; ledger + checkpoints are hash-chained and signed with **Ed25519 + ML-DSA-65**. Archived artifacts/exports use **AES-256-GCM** with DEKs wrapped under **X25519 + ML-KEM-768**.
 - **What is NOT claimed:** the hosted demo is **not air-gapped**, and transport TLS is platform-controlled (Serverpod Cloud terminates TLS). A true air-gap uses the self-hosted on-prem profile. The attestation displays this truthfully.
