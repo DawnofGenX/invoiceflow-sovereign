@@ -1,5 +1,9 @@
 # InvoiceFlow Sovereign — CodeStorm (IGDTUW) submission
 
+![InvoiceFlow Sovereign live dashboard](docs/screenshots/32_live_desktop_dashboard_final.png)
+
+**Live demo:** https://invoiceflow-sovereign.serverpod.space/ · **Serverpod Cloud API:** https://invoiceflow-sovereign.api.serverpod.space/
+
 **Zero-external-AI-egress accounts-payable triage with deterministic controls, a hash-chained audit ledger, and post-quantum-signature evidence that verifies offline.**
 
 CodeStorm: IGDTUW online solo hackathon on Unstop — submission deadline **20 Jan 2027, 23:59 IST**. This project is built Serverpod-native for the mandatory live deployment on **Serverpod Cloud**.
