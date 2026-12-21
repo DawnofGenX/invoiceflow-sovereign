@@ -2,7 +2,7 @@
   Status    ● Running
   Podlets   1/1 ready
   Serving   Deployed 6 minutes ago by Priyansh Kansara
-            b0e45fb  Harden security, verify keys pinned, encrypt keys at rest, UI judge path + accessibility
+            7df0acf  Visual QA fixes: mobile invoice list, bank diff header, full-width last KPI
 
   api       https://invoiceflow-sovereign.api.serverpod.space/
   insights  https://invoiceflow-sovereign.insights.serverpod.space/
@@ -21,3 +21,5 @@ offline CLI tampered exit=1 broken_entry_ref=seq=3 -> docs/proof/live_offline_ve
 Playwright live: title/meta/splash present; splash removed on first frame; judge path; bank diff card; auditor tamper demo PASS->FAIL; console errors=0
 screenshots: docs/screenshots/09..14_live_hardened_*.png
 full JSON: docs/proof/live_status.json
+
+Visual QA (mobile 390x844 live): no horizontal overflow on login/dashboard/detail; Recent invoices renders as stacked cards; bank baseline diff header stacks cleanly; console errors=0. Screenshots 25-28.
