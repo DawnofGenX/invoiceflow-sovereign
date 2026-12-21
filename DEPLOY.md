@@ -3,8 +3,8 @@
 ## Status: DEPLOYED ✅
 - Web: https://invoiceflow-sovereign.serverpod.space/
 - API: https://invoiceflow-sovereign.api.serverpod.space/
-- Project: `invoiceflow-sovereign` (Starter, DB enabled, linked locally via `.scloud/scloud_server_dir`; latest deploy commit `7df0acf`; Flutter web bundled with local CanvasKit `--no-web-resources-cdn`).
-- Last verified live: branded splash + judge path, 13 invoices / 90 seeded entries (93 after export checks), bank-drift diff card, Auditor Console chain + checkpoint PASS, offline-verifier PASS, tamper 1-char FAIL (`broken_entry_ref: seq=3`), truthful attestation incl. encrypted-at-rest private keys; mobile visual QA fixed (invoice cards, bank-diff header, KPI row). Proof: `docs/proof/live_status.txt`, `docs/proof/live_status.json`, `docs/screenshots/09`–`14`.
+- Project: `invoiceflow-sovereign` (Starter, DB enabled, linked locally via `.scloud/scloud_server_dir`; latest deploy commit `f9229db`; Flutter web bundled with local CanvasKit `--no-web-resources-cdn`).
+- Last verified live: branded splash + judge path, 13 invoices / 90 seeded entries (93 after export checks), bank-drift diff card, Auditor Console chain + checkpoint PASS, offline-verifier PASS, tamper 1-char FAIL (`broken_entry_ref: seq=3`), truthful attestation incl. encrypted-at-rest private keys; mobile visual QA fixed (invoice cards, bank-diff header, KPI row); mobile roles above fold, short detail AppBar, approve confirmation, status icons, digital PDF text-layer ingestion, system audit actor. Proof: `docs/proof/live_status.txt`, `docs/proof/live_status.json`, `docs/screenshots/09`–`14`.
 - **Remaining user action:** register + submit on Unstop with the live URL before **20 Jan 2027, 23:59 IST**.
 
 

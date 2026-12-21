@@ -1,25 +1,20 @@
 
   Status    ● Running
   Podlets   1/1 ready
-  Serving   Deployed 6 minutes ago by Priyansh Kansara
-            7df0acf  Visual QA fixes: mobile invoice list, bank diff header, full-width last KPI
+  Serving   Deployed 2 minutes ago by Priyansh Kansara
+            f9229db  Close remaining review issues: PDF text-layer ingestion, system audit actor, approve confirm, status icons, mobile login/appbar
 
   api       https://invoiceflow-sovereign.api.serverpod.space/
   insights  https://invoiceflow-sovereign.insights.serverpod.space/
   web       https://invoiceflow-sovereign.serverpod.space/
 
-=== Live API + offline verifier proof (2026-12-21T07:25Z) ===
+=== Final live proof (2026-12-21T08:39Z) ===
+deployed commit: f9229db
 web: https://invoiceflow-sovereign.serverpod.space/
 api: https://invoiceflow-sovereign.api.serverpod.space/
-signing_fp: 832e8983da0d82f574afcb4879e785eccd11fbc663781b5f6843f885275cf752
-verifyBundle(good): valid=true checks=parse,format,chain,manifest,signature,keys,attestation all true
-verifyBundle(tampered): valid=false broken_entry_ref=3 chain=false signature=false
-ledger verify: ok=true checkpoint_ok=true
-attestation: engine_id=deterministic-rules-v1 external_ai_calls=0 egress_policy=deny-external-ai hosting=serverpod-cloud (eu-frankfurt) air_gapped_profile=false transport_tls=platform-controlled private_key_storage=encrypted-at-rest
-offline CLI good exit=0 -> docs/proof/live_offline_verifier_good.txt
-offline CLI tampered exit=1 broken_entry_ref=seq=3 -> docs/proof/live_offline_verifier_tampered.txt
-Playwright live: title/meta/splash present; splash removed on first frame; judge path; bank diff card; auditor tamper demo PASS->FAIL; console errors=0
-screenshots: docs/screenshots/09..14_live_hardened_*.png
-full JSON: docs/proof/live_status.json
-
-Visual QA (mobile 390x844 live): no horizontal overflow on login/dashboard/detail; Recent invoices renders as stacked cards; bank baseline diff header stacks cleanly; console errors=0. Screenshots 25-28.
+ledger_ok=True checkpoint_ok=True head_seq=94 invoices=13
+attestation: {"engine_id": "deterministic-rules-v1", "external_ai_calls": 0, "egress_policy": "deny-external-ai", "hosting": "serverpod-cloud (eu-frankfurt)", "air_gapped_profile": false, "transport_tls": "platform-controlled", "private_key_storage": "encrypted-at-rest (AES-256-GCM; KEK derived from server-only secret)", "pqc_signature": "Ed25519+ML-DSA-65", "pqc_kem": "X25519+ML-KEM-768", "aead": "AES-256-GCM", "hash_chain": "SHA-256"}
+mobile: auditor_visible_no_scroll=true detail_no_overflow=true approve_dialog=true console_errors=0
+desktop: console_errors=0; screenshots 29-33
+unit tests: 28/28 (engine+security+pdf)
+PDF local proof: docs/proof/pdf_upload_local.txt; digital PDF fixture: docs/proof/sample_digital_invoice.pdf
