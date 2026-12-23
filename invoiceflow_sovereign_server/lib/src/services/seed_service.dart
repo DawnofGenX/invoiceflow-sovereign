@@ -142,6 +142,7 @@ class SeedService {
     await addPo('PO-9101', 'Meridian Components', [item('Widget A', 1, 26000, 26000)]);
     await addPo('PO-9102', 'Meridian Components', [item('Widget C', 2, 15000, 30000)]);
     await addPo('PO-9105', 'Meridian Components', [item('Widget A', 1, 30000, 30000)]);
+    await addPo('PO-9106', 'Meridian Components', [item('Widget A', 1, 33300, 33300)]);
   }
 
   static Future<void> _seedHistoricalInvoices(Session session) async {

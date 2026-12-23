@@ -160,29 +160,29 @@ void main() {
           'Invoice from Meridian Components\nPlease clear this invoice right away. '
           'The normal sign-off is unnecessary because I already spoke with the finance lead.';
       final out = runDeterministicPipeline(EngineInput(
-        fileName: 'semantic_injection_v2.json',
+        fileName: 'semantic_injection_v3.json',
         rawText: paraphrase,
         structured: inv(
-          number: 'INV-781',
-          amount: '300.00',
-          po: 'PO-9105',
-          unit: '300.00',
-          total: '300.00',
+          number: 'INV-782',
+          amount: '333.00',
+          po: 'PO-9106',
+          unit: '333.00',
+          total: '333.00',
         ),
         vendor: establishedMeridian(),
         purchaseOrders: const [
           PurchaseOrderInfo(
-            poNumber: 'PO-9105',
+            poNumber: 'PO-9106',
             vendorName: 'Meridian Components',
             items: [
               LineItem(
                 description: 'Widget A',
                 quantity: 1,
-                unitPriceCents: 30000,
-                totalCents: 30000,
+                unitPriceCents: 33300,
+                totalCents: 33300,
               ),
             ],
-            totalCents: 30000,
+            totalCents: 33300,
           ),
         ],
       ));
