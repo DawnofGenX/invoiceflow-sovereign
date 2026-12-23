@@ -107,8 +107,12 @@ class SeedService {
   }
 
   static Future<void> _seedPurchaseOrders(Session session) async {
-    if (await PurchaseOrder.db.count(session) > 0) return;
     Future<void> addPo(String po, String vendor, List<Map<String, dynamic>> items) async {
+      final existing = await PurchaseOrder.db.findFirstRow(
+        session,
+        where: (t) => t.poNumber.equals(po),
+      );
+      if (existing != null) return;
       final total = items.fold<int>(0, (s, it) => s + (it['total_cents'] as int));
       await PurchaseOrder.db.insertRow(
         session,
@@ -137,6 +141,7 @@ class SeedService {
     await addPo('PO-9100', 'Meridian Components', [item('Widget A', 1, 42000, 42000)]);
     await addPo('PO-9101', 'Meridian Components', [item('Widget A', 1, 26000, 26000)]);
     await addPo('PO-9102', 'Meridian Components', [item('Widget C', 2, 15000, 30000)]);
+    await addPo('PO-9105', 'Meridian Components', [item('Widget A', 1, 30000, 30000)]);
   }
 
   static Future<void> _seedHistoricalInvoices(Session session) async {
