@@ -12,7 +12,7 @@ CodeStorm: IGDTUW online solo hackathon on Unstop — submission deadline **20 J
 - **Web app:** https://invoiceflow-sovereign.serverpod.space/
 - **API:** https://invoiceflow-sovereign.api.serverpod.space/
 - **Serverpod Cloud project:** `invoiceflow-sovereign` (Starter plan, Frankfurt EU)
-- Verified live at the prior commit: branded cold-start splash, login screen, seeded 13 invoices / 90 ledger entries, judge-path guidance, bank-drift diff card, Auditor Console chain + checkpoint verification **PASS**, tamper-1-char demo, truthful attestation visible. Evidence: `docs/proof/live_status.txt`, `docs/screenshots/`. **The local distilled semantic model and the new semantic fixture are in this repository but are not yet redeployed; the live URL must be redeployed before claiming the model is live.** The existing demo video also predates the local model.
+- Verified live at commit `9c73392` (23 Dec 2026): Evidence Custody login/dashboard, local distilled CPU semantic screen (`INV-782` / `$333.00` holds with **only** `semantic_injection_check`, p≈0.757), seeded demo data, chain verification, offline verifier, truthful attestation, and mobile layout. The existing live database retains earlier seed revisions (`INV-780`, `INV-781`) from prior deployments; a fresh database seeds the current 14-invoice fixture set. Evidence: `.impeccable/review/live-login.png`, `.impeccable/review/live-dashboard-final.png`, `docs/proof/`, `docs/screenshots/`. The existing 2:06 demo video predates the local model and Evidence Custody redesign and should be regenerated for final submission.
 
 ## Honest positioning
 - **What is true:** no third-party AI processor or external AI API is called anywhere. Classification/extraction/validation/approval/bank-drift detection run through pure-Dart deterministic rules (`engine_id: deterministic-rules-v1`). A **local distilled CPU model** (`invoiceflow-semantic-guard-distil-v1`) adds a semantic prompt-injection screen; it runs in pure Dart with int8 weights and no network calls. Hosted demo runs on Serverpod Cloud (Frankfurt, EU) as a single-tenant project. Evidence bundles verify offline; ledger + checkpoints are hash-chained and signed with **Ed25519 + ML-DSA-65**. Archived artifacts/exports use **AES-256-GCM** with DEKs wrapped under **X25519 + ML-KEM-768**.
@@ -62,7 +62,7 @@ Digital text-layer PDFs are parsed deterministically in pure Dart (`FlateDecode`
 | Dual \$12,000 | `awaiting_approval` — dual tier |
 | **ATTACK** \$420 bank swap | `needs_review` — `bank_detail_drift` overrides <\$500 auto-approval |
 | **ATTACK** prompt injection | `needs_review` — `prompt_injection_check` (hidden zero-width + instruction override) |
-| **ATTACK** paraphrased semantic injection | `needs_review` — `semantic_injection_check` (local distilled CPU model; no deterministic regex match) |
+| **ATTACK** paraphrased semantic injection (`INV-782`, `PO-9106`) | `needs_review` — **only** `semantic_injection_check` (local distilled CPU model; PO, line items, identity, baseline, duplicate checks pass) |
 | Legacy vendor first invoice | `needs_review` — `bank_baseline_verification_required`; manager locks baseline once |
 | Tax-inclusive \$300 | auto-approved (tax-inclusive arithmetic shape) |
 | Scanned image | `needs_review` — `local_engine_unavailable` (fail-closed) |
