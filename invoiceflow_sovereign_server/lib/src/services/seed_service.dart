@@ -188,11 +188,9 @@ class SeedService {
   }
 
   static Future<void> _seedDemoInvoices(Session session) async {
-    final count = await Invoice.db.count(session);
-    // Historical paid invoices count as 2; demo fixtures add 11.
-    if (count >= 13) return;
-    // Only process missing fixtures by checking if an invoice with the fixture
-    // file name already exists.
+    // Process missing fixtures by checking whether an invoice with the fixture
+    // file name already exists. This also adds newly introduced fixtures to
+    // existing seeded databases without duplicating old ones.
     for (final fixture in demoFixtures) {
       final exists = await Invoice.db.findFirstRow(
         session,

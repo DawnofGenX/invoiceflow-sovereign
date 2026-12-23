@@ -183,6 +183,12 @@ void main() {
     expect(validateAttestation(att).ok, isTrue);
     expect(att['engine_id'], 'deterministic-rules-v1');
     expect(att['external_ai_calls'], 0);
+    expect(att['local_ai_model'], isA<Map<String, dynamic>>());
+    expect((att['local_ai_model'] as Map)['runtime'], 'pure-dart-cpu');
+    expect((att['local_ai_model'] as Map)['external_calls'], 0);
+    // Legacy deterministic-only bundles (pre local model) remain valid.
+    final legacy = Map<String, dynamic>.from(att)..remove('local_ai_model');
+    expect(validateAttestation(legacy).ok, isTrue);
     expect(att['hosting'], contains('serverpod-cloud'));
     expect(att['air_gapped_profile'], isFalse);
     expect(att['transport_tls'], 'platform-controlled');

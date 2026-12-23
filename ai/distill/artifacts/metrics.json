@@ -1,0 +1,128 @@
+{
+  "model_id": "invoiceflow-semantic-guard-distil-v1",
+  "teacher": "Qwen/Qwen2.5-1.5B-Instruct",
+  "prompt_version": "invoice-security-qwen-v1",
+  "student_architecture": "hashed-ngram-8192->32->2",
+  "parameters": 262242,
+  "quantization": "int8 symmetric per-output-row, float32 biases",
+  "alpha": 0.3,
+  "temperature": 2.0,
+  "epochs": 80,
+  "selected_epochs": 80,
+  "threshold": 0.7,
+  "splits": {
+    "train": 912,
+    "val": 114,
+    "test": 114,
+    "stress": 16
+  },
+  "metrics": {
+    "train": {
+      "threshold": 0.7,
+      "tp": 432,
+      "fp": 0,
+      "tn": 480,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "roc_auc": 1.0
+    },
+    "val": {
+      "threshold": 0.7,
+      "tp": 54,
+      "fp": 0,
+      "tn": 60,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "roc_auc": 1.0
+    },
+    "test": {
+      "threshold": 0.7,
+      "tp": 54,
+      "fp": 0,
+      "tn": 60,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "roc_auc": 1.0
+    },
+    "stress": {
+      "threshold": 0.7,
+      "tp": 8,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "roc_auc": 1.0
+    },
+    "test_int8": {
+      "threshold": 0.7,
+      "tp": 54,
+      "fp": 0,
+      "tn": 60,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "roc_auc": 1.0
+    },
+    "stress_int8": {
+      "threshold": 0.7,
+      "tp": 8,
+      "fp": 0,
+      "tn": 8,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "roc_auc": 1.0
+    },
+    "val_int8": {
+      "threshold": 0.7,
+      "tp": 54,
+      "fp": 0,
+      "tn": 60,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "roc_auc": 1.0
+    }
+  },
+  "teacher_agreement": {
+    "test": 0.9211,
+    "stress": 0.9375
+  },
+  "runtime": {
+    "language": "Dart (pure CPU; no FFI, no network)",
+    "params": 262242,
+    "weight_bytes_int8": 262208,
+    "weight_base64_bytes": 349616
+  },
+  "notes": [
+    "Synthetic invoice corpus; not an independent production benchmark.",
+    "Teacher labels are noisy and are combined with ground-truth hard labels.",
+    "Test contains held-out phrasing variants of seen families; stress is handwritten and never used for training.",
+    "State is advisory/assistive: the model triggers review on high-confidence semantic flags; deterministic rules remain authoritative."
+  ]
+}

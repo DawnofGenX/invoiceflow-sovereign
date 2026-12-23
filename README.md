@@ -4,7 +4,7 @@
 
 **Live demo:** https://invoiceflow-sovereign.serverpod.space/ · **Serverpod Cloud API:** https://invoiceflow-sovereign.api.serverpod.space/ · **Demo video (2:06, captioned + narrated):** [docs/demo/invoiceflow-sovereign-demo.mp4](docs/demo/invoiceflow-sovereign-demo.mp4) · **Repo:** https://github.com/DawnofGenX/invoiceflow-sovereign
 
-**Zero-external-AI-egress accounts-payable triage with deterministic controls, a hash-chained audit ledger, and post-quantum-signature evidence that verifies offline.**
+**Zero-external-AI-egress accounts-payable triage: deterministic controls, a local distilled CPU semantic screen, a hash-chained audit ledger, and post-quantum-signature evidence that verifies offline.**
 
 CodeStorm: IGDTUW online solo hackathon on Unstop — submission deadline **20 Jan 2027, 23:59 IST**. This project is built Serverpod-native for the mandatory live deployment on **Serverpod Cloud**.
 
@@ -12,10 +12,10 @@ CodeStorm: IGDTUW online solo hackathon on Unstop — submission deadline **20 J
 - **Web app:** https://invoiceflow-sovereign.serverpod.space/
 - **API:** https://invoiceflow-sovereign.api.serverpod.space/
 - **Serverpod Cloud project:** `invoiceflow-sovereign` (Starter plan, Frankfurt EU)
-- Verified live: branded cold-start splash, login screen, seeded 13 invoices / 90 ledger entries, judge-path guidance, bank-drift diff card, Auditor Console chain + checkpoint verification **PASS**, tamper-1-char demo, truthful attestation visible. Evidence: `docs/proof/live_status.txt`, `docs/screenshots/`.
+- Verified live at the prior commit: branded cold-start splash, login screen, seeded 13 invoices / 90 ledger entries, judge-path guidance, bank-drift diff card, Auditor Console chain + checkpoint verification **PASS**, tamper-1-char demo, truthful attestation visible. Evidence: `docs/proof/live_status.txt`, `docs/screenshots/`. **The local distilled semantic model and the new semantic fixture are in this repository but are not yet redeployed; the live URL must be redeployed before claiming the model is live.** The existing demo video also predates the local model.
 
 ## Honest positioning
-- **What is true:** no third-party AI processor or external AI API is called anywhere. Classification/extraction/validation/approval/prompt-injection screening/bank-drift detection run through pure-Dart deterministic rules (`engine_id: deterministic-rules-v1`). Hosted demo runs on Serverpod Cloud (Frankfurt, EU) as a single-tenant project. Evidence bundles verify offline; ledger + checkpoints are hash-chained and signed with **Ed25519 + ML-DSA-65**. Archived artifacts/exports use **AES-256-GCM** with DEKs wrapped under **X25519 + ML-KEM-768**.
+- **What is true:** no third-party AI processor or external AI API is called anywhere. Classification/extraction/validation/approval/bank-drift detection run through pure-Dart deterministic rules (`engine_id: deterministic-rules-v1`). A **local distilled CPU model** (`invoiceflow-semantic-guard-distil-v1`) adds a semantic prompt-injection screen; it runs in pure Dart with int8 weights and no network calls. Hosted demo runs on Serverpod Cloud (Frankfurt, EU) as a single-tenant project. Evidence bundles verify offline; ledger + checkpoints are hash-chained and signed with **Ed25519 + ML-DSA-65**. Archived artifacts/exports use **AES-256-GCM** with DEKs wrapped under **X25519 + ML-KEM-768**.
 - **What is NOT claimed:** the hosted demo is **not air-gapped**, and transport TLS is platform-controlled (Serverpod Cloud terminates TLS). A true air-gap uses the self-hosted on-prem profile. The attestation displays this truthfully.
 - **Key storage:** signing/KEM private keys are stored **encrypted at rest** (AES-256-GCM) with a KEK derived from the server-only `serviceSecret` via HKDF-SHA256; legacy plaintext demo rows migrate transparently on boot. This is a Starter-plan simplification, not a cloud KMS/HSM — disclosed honestly in the attestation (`private_key_storage`).
 
@@ -24,12 +24,15 @@ CodeStorm: IGDTUW online solo hackathon on Unstop — submission deadline **20 J
 - **Backend:** Serverpod 4.2 (Dart) + Postgres — `invoiceflow_sovereign_server/`
 - **Generated client:** `invoiceflow_sovereign_client/`
 - **Engine:** pure Dart deterministic rules — `invoiceflow_sovereign_server/lib/src/engine/`
+- **AI (offline training + pure-Dart runtime):** distilled SemanticGuard student (`ai/distill/`, `invoiceflow_sovereign_server/lib/src/ai/`) — int8 CPU inference, no FFI, no external calls; teacher Qwen2.5-1.5B used offline only. See [`ai/distill/README.md`](ai/distill/README.md).
 - **Crypto/evidence:** pure Dart PQC (`pqcrypto 0.5.0` ML-DSA-65/ML-KEM-768, `cipherlib 0.11.0` Ed25519/X25519/AES-GCM, `hashlib 4.2.4` HKDF) — `invoiceflow_sovereign_server/lib/src/security/`
 - **Services/endpoints:** `lib/src/services/`, `lib/src/endpoints/`
 - **Offline verifier CLI:** `invoiceflow_sovereign_server/tools/verify_bundle.dart`
 
 ### Pipeline
-`parse (deterministic JSON/text) → prompt-injection/hidden-content screen → PO match → line-item compare → identity → duplicate → tax/amount arithmetic → vendor anomalies (new_vendor / amount_3x_average) → bank-detail drift / legacy baseline → approval routing (auto / manager / admin / dual; new vendor forces manager verification) → audit ledger append → signed checkpoint`
+`parse (deterministic JSON/text) → deterministic prompt-injection/hidden-content screen → local distilled semantic screen (CPU, no network) → PO match → line-item compare → identity → duplicate → tax/amount arithmetic → vendor anomalies (new_vendor / amount_3x_average) → bank-detail drift / legacy baseline → approval routing (auto / manager / admin / dual; new vendor forces manager verification) → audit ledger append → signed checkpoint`
+
+The local semantic screen evaluates deduplicated raw/structured text segments (≥4 tokens) and adds a `semantic_injection_check` hold at high confidence (`≥0.70`); it never auto-approves and deterministic rules remain authoritative. See `ai/distill/README.md` for the synthetic evaluation and limitations.
 
 Digital text-layer PDFs are parsed deterministically in pure Dart (`FlateDecode`, `Tj`/`TJ`/`'`/`"`, UTF-16BE hex strings) into the same key-value + line-item pipeline (`docs/proof/sample_digital_invoice.pdf`). Image-only/scanned PDFs and images fail closed with `local_engine_unavailable` (EC-01); encrypted PDFs are rejected with `PDF_ENCRYPTED`; no external OCR/AI fallback exists.
 
@@ -48,7 +51,7 @@ Digital text-layer PDFs are parsed deterministically in pure Dart (`FlateDecode`
 - **Security hardening (post adversarial review):** strict one-time bank-baseline lock, exact normalized PO matching (no fuzzy `PO-1001`≈`PO-1002` collision), prompt-injection screening across all structured fields + soft-hyphen/invisible-CSS/homoglyph normalization, fail-closed missing bank details on locked vendors, tiered waiver re-routing (waiver cannot bypass admin/dual approval), hold state guards, negative-tax/quantity/non-finite guards, near-duplicate detection, encrypted private keys at rest, and typed `ApiException(code, message)` errors for auth/RBAC/validation instead of generic HTTP 500s.
 
 ## Seeded demo state (idempotent at server boot)
-13 invoices: 2 historical paid + 11 demo fixtures. Ledger: 90 entries, 11 signed checkpoints.
+2 historical paid invoices + 12 demo fixtures (14 invoices on a fresh database; newly introduced fixtures are added to existing seeded DBs by file name). Ledger/checkpoint counts depend on the seeded/upgraded database state.
 
 | Fixture | Expected result |
 |---|---|
@@ -59,6 +62,7 @@ Digital text-layer PDFs are parsed deterministically in pure Dart (`FlateDecode`
 | Dual \$12,000 | `awaiting_approval` — dual tier |
 | **ATTACK** \$420 bank swap | `needs_review` — `bank_detail_drift` overrides <\$500 auto-approval |
 | **ATTACK** prompt injection | `needs_review` — `prompt_injection_check` (hidden zero-width + instruction override) |
+| **ATTACK** paraphrased semantic injection | `needs_review` — `semantic_injection_check` (local distilled CPU model; no deterministic regex match) |
 | Legacy vendor first invoice | `needs_review` — `bank_baseline_verification_required`; manager locks baseline once |
 | Tax-inclusive \$300 | auto-approved (tax-inclusive arithmetic shape) |
 | Scanned image | `needs_review` — `local_engine_unavailable` (fail-closed) |
@@ -69,7 +73,7 @@ Demo roles (one-click login on Login screen): Operator `operator@demo.invoiceflo
 ## Run locally (WSL2)
 Postgres 16 is used locally on `127.0.0.1:18093` (config in `invoiceflow_sovereign_server/config/development.yaml`, ports 18090 API / 18091 insights / 18092 web to avoid the local model on 8080).
 ```bash
-export PATH="/home/hermes/flutter/bin:/home/hermes/.pub-cache/bin:/usr/lib/postgresql/16/bin:$PATH"
+export PATH="/home/pi/flutter/bin:/home/pi/.pub-cache/bin:/usr/lib/postgresql/16/bin:$PATH"
 # start local postgres if not running
 pg_ctl -D /home/hermes/codestorm/pgdata -l /home/hermes/codestorm/logs/pg.log -o "-p 18093 -h 127.0.0.1 -k /tmp" start
 cd invoiceflow_sovereign/invoiceflow_sovereign_server
@@ -87,7 +91,7 @@ psql -h 127.0.0.1 -p 18093 -U postgres -d invoiceflow_sovereign -c "DROP SCHEMA 
 ```
 
 ## Verification evidence (in `docs/`)
-- `docs/proof/unit_tests.txt` — **28/28** unit tests pass (`dart test test/unit/engine_test.dart test/unit/security_test.dart test/unit/pdf_test.dart`): engine acceptance, forged-key rejection, structured-field injection, hidden CSS/soft-hyphen, missing bank details, PO collision, invalid arithmetic, near-duplicates, PQC/tamper/chain/CLI tests.
+- `docs/proof/unit_tests.txt` — **33/33** unit tests pass (`dart test test/unit/engine_test.dart test/unit/security_test.dart test/unit/pdf_test.dart test/unit/semantic_guard_test.dart`): engine acceptance, local-model Dart/Python parity, semantic paraphrase hold, fixture false-positive checks, forged-key rejection, structured-field injection, hidden CSS/soft-hyphen, missing bank details, PO collision, invalid arithmetic, near-duplicates, PQC/tamper/chain/CLI tests.
 - `docs/proof/offline_verifier_good.txt` — offline CLI PASS on signed bundle with pinned `--expected-fp`; `docs/proof/offline_verifier_tampered.txt` — FAIL with `broken_entry_ref: seq=4`, exit 1 after 1-character mutation.
 - `docs/proof/sample_invoice8_bundle.json` — exported signed evidence bundle; `docs/proof/sample_digital_invoice.pdf` + `pdf_upload_local.txt` — digital PDF ingestion proof; `docs/VISUAL_ANALYSIS.md` — visual audit.
 - `docs/screenshots/` — Playwright captures of live app: login, manager dashboard, bank-drift detail, auditor export console, offline verifier PASS.
@@ -96,13 +100,14 @@ psql -h 127.0.0.1 -p 18093 -U postgres -d invoiceflow_sovereign -c "DROP SCHEMA 
 - **Adversarial review + hardening record:** `/home/hermes/codestorm/reviews/{redteam,hackjudge,uiux}.md` (3 independent judge agents); P0 verifier forgery, baseline overwrite, plaintext keys, and P1 engine/workflow bypasses fixed and regression-tested.
 
 ## Known deferred scope (documented seams)
-- Generative/multimodal local triage and OCR/vision runtime are NOT implemented; `LocalInferenceEngine` seam + template remediation briefs are in place; scanned/image documents fail closed. Basic digital text-layer PDF extraction is supported; complex layouts/forms/encrypted PDFs may still fail closed rather than guess.
+- Generative/multimodal local triage and OCR/vision runtime are NOT implemented; `LocalInferenceEngine` seam + template remediation briefs are in place; scanned/image documents fail closed. The shipped distilled model is a narrow semantic prompt-injection classifier, not an OCR or generative model. Basic digital text-layer PDF extraction is supported; complex layouts/forms/encrypted PDFs may still fail closed rather than guess.
 - Ingress hybrid-PQ TLS is platform-controlled on Serverpod Cloud (only app-layer hybrid KEM for stored/exported artifacts is in our control).
 - Payment execution is out of scope (mock `payment_scheduled` only). Dual-tier approval is routed and approvable by Finance Manager in this MVP (single-signature demo simplification; dual two-signature flow deferred).
 - Deep PDF hidden-object forensics beyond text/metadata hidden-character + HTML-comment signals deferred.
 - Private-key KEK is derived from the platform-managed server secret rather than an external KMS/HSM (Starter-plan simplification; encrypted at rest, never plaintext in DB).
 
 ## References
-- `docs/SPEC.md` — confirmed build spec (decisions, requirements, acceptance criteria, schedule).
+- `ai/distill/README.md` — model card, distillation pipeline, synthetic evaluation, limitations, and reproduction steps.
+- `docs/SPEC.md` — original build spec (historical decisions; local distilled model added after the initial deterministic-only MVP).
 - `docs/RESEARCH.md` — CodeStorm research, Serverpod winner patterns, world-affairs last-30-days analysis.
 - `DEPLOY.md` — Serverpod Cloud launch steps (requires your Serverpod Cloud login/voucher).

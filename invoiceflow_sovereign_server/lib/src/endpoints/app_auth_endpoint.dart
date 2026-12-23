@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:serverpod/serverpod.dart';
 
+import '../ai/semantic_guard.dart';
 import '../generated/protocol.dart';
 import '../services/auth_service.dart';
 import '../services/ledger_service.dart';
@@ -55,6 +56,7 @@ class AppAuthEndpoint extends Endpoint {
       'ok': true,
       'service': 'invoiceflow-sovereign',
       'engine_id': 'deterministic-rules-v1',
+      'local_ai_model': SemanticGuardEngine.metadata(),
       'external_ai_calls': 0,
       'hosting': 'serverpod-cloud (eu-frankfurt)',
       'air_gapped_profile': false,

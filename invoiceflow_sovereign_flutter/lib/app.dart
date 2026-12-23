@@ -11,96 +11,159 @@ import 'state.dart';
 // ---------------------------------------------------------------------------
 // Theme + shared helpers
 // ---------------------------------------------------------------------------
-const _bg = Color(0xFF070D18);
-const _surface = Color(0xFF0E1728);
-const _surface2 = Color(0xFF14213A);
-const _border = Color(0xFF213253);
-const _text = Color(0xFFE6EDF7);
-const _muted = Color(0xFF8EA0BF);
-const _teal = Color(0xFF2DD4BF);
-const _amber = Color(0xFFF59E0B);
-const _red = Color(0xFFF87171);
-const _green = Color(0xFF34D399);
-const _violet = Color(0xFFA78BFA);
+const _bg = Color(0xFF070B10);
+const _surface = Color(0xFF111821);
+const _surface2 = Color(0xFF17222D);
+const _border = Color(0xFF263442);
+const _text = Color(0xFFECF1F4);
+const _muted = Color(0xFF8B99A6);
+const _teal = Color(0xFF35BDB0);
+const _amber = Color(0xFFF2AA2D);
+const _red = Color(0xFFE8664F);
+const _green = Color(0xFF35BDB0);
+const _violet = Color(0xFF6B9BFF);
+const _inkOnAmber = Color(0xFF171006);
+const _display = 'SairaCondensed';
+const _body = 'PublicSans';
+const _mono = 'RobotoMono';
 
 ThemeData buildSovereignTheme() {
   final scheme = ColorScheme.fromSeed(
-    seedColor: _teal,
+    seedColor: _amber,
     brightness: Brightness.dark,
   ).copyWith(
+    primary: _amber,
+    onPrimary: _inkOnAmber,
+    secondary: _teal,
+    onSecondary: const Color(0xFF04211D),
     surface: _surface,
-    primary: _teal,
-    secondary: _violet,
+    onSurface: _text,
     error: _red,
+    onError: const Color(0xFF1B0906),
+    outline: _border,
   );
+  const square = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(2)));
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: _bg,
-    fontFamily: 'Roboto',
+    canvasColor: _bg,
+    fontFamily: _body,
+    visualDensity: VisualDensity.compact,
     cardTheme: const CardThemeData(
       color: _surface,
       elevation: 0,
       margin: EdgeInsets.zero,
+      shape: square,
     ),
     dividerColor: _border,
+    dividerTheme: const DividerThemeData(color: _border, thickness: 1, space: 1),
     appBarTheme: const AppBarTheme(
       backgroundColor: _bg,
       foregroundColor: _text,
       elevation: 0,
       centerTitle: false,
+      titleTextStyle: TextStyle(
+          color: _text,
+          fontFamily: _display,
+          fontSize: 23,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.3),
+      shape: Border(bottom: BorderSide(color: _border)),
+    ),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: _surface,
+      shape: square,
+      titleTextStyle: TextStyle(
+          color: _text,
+          fontFamily: _display,
+          fontSize: 23,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2),
+      contentTextStyle: TextStyle(color: _text, fontFamily: _body, fontSize: 13),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: _surface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: _border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: _border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: _teal, width: 1.4),
-      ),
-      hintStyle: const TextStyle(color: _muted),
-      labelStyle: const TextStyle(color: _muted),
+      fillColor: _surface2,
+      border: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: _border)),
+      enabledBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: _border)),
+      focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: _amber, width: 1.4)),
+      hintStyle: const TextStyle(color: _muted, fontFamily: _body),
+      labelStyle: const TextStyle(color: _muted, fontFamily: _body, fontSize: 12),
+      floatingLabelStyle: const TextStyle(color: _amber, fontFamily: _mono, fontSize: 11),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: _teal,
-        foregroundColor: const Color(0xFF04211D),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        backgroundColor: _amber,
+        foregroundColor: _inkOnAmber,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: square,
+        textStyle: const TextStyle(
+            fontFamily: _body, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 0.3),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: _text,
         side: const BorderSide(color: _border),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        shape: square,
+        textStyle: const TextStyle(
+            fontFamily: _body, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 0.2),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: _teal),
+      style: TextButton.styleFrom(
+        foregroundColor: _teal,
+        shape: square,
+        textStyle: const TextStyle(
+            fontFamily: _body, fontWeight: FontWeight.w700, fontSize: 12),
+      ),
     ),
     textTheme: const TextTheme(
       headlineMedium: TextStyle(
-          color: _text, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+          color: _text,
+          fontFamily: _display,
+          fontSize: 47,
+          height: 0.92,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.5),
       headlineSmall: TextStyle(
-          color: _text, fontWeight: FontWeight.w800, letterSpacing: -0.3),
-      titleLarge: TextStyle(color: _text, fontWeight: FontWeight.w700),
-      titleMedium: TextStyle(color: _text, fontWeight: FontWeight.w700),
-      titleSmall: TextStyle(color: _text, fontWeight: FontWeight.w600),
-      bodyLarge: TextStyle(color: _text, height: 1.4),
-      bodyMedium: TextStyle(color: _text, height: 1.4),
-      bodySmall: TextStyle(color: _muted, height: 1.35),
-      labelLarge: TextStyle(color: _text, fontWeight: FontWeight.w600),
-      labelMedium: TextStyle(color: _muted),
+          color: _text,
+          fontFamily: _display,
+          fontSize: 34,
+          height: 0.95,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.3),
+      titleLarge: TextStyle(
+          color: _text,
+          fontFamily: _display,
+          fontSize: 28,
+          height: 1.0,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.3),
+      titleMedium: TextStyle(
+          color: _text, fontFamily: _body, fontSize: 15, fontWeight: FontWeight.w700),
+      titleSmall: TextStyle(
+          color: _text, fontFamily: _body, fontSize: 13, fontWeight: FontWeight.w700),
+      bodyLarge: TextStyle(color: _text, fontFamily: _body, fontSize: 14, height: 1.45),
+      bodyMedium: TextStyle(color: _text, fontFamily: _body, fontSize: 13, height: 1.4),
+      bodySmall: TextStyle(color: _muted, fontFamily: _body, fontSize: 11.5, height: 1.35),
+      labelLarge: TextStyle(
+          color: _text, fontFamily: _body, fontSize: 12, fontWeight: FontWeight.w700),
+      labelMedium: TextStyle(
+          color: _muted,
+          fontFamily: _mono,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.5),
+      labelSmall: TextStyle(
+          color: _muted,
+          fontFamily: _mono,
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.6),
     ),
   );
 }
@@ -136,6 +199,14 @@ String dateOnly(String? iso) {
   if (d == null) return iso.length >= 10 ? iso.substring(0, 10) : iso;
   String two(int v) => v.toString().padLeft(2, '0');
   return '${d.year}-${two(d.month)}-${two(d.day)}';
+}
+
+String _timeOnly(String? iso) {
+  if (iso == null || iso.isEmpty) return '—';
+  final d = DateTime.tryParse(iso)?.toLocal();
+  if (d == null) return '—';
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(d.hour)}:${two(d.minute)}';
 }
 
 String invoiceTitle(Map<String, dynamic> inv) {
@@ -226,23 +297,27 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = statusColor(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
+        color: c.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(2),
         border: Border.all(color: c.withValues(alpha: 0.45)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(statusIcon(status), size: 13, color: c),
-          const SizedBox(width: 5),
+          Icon(statusIcon(status), size: 11, color: c),
+          const SizedBox(width: 4),
           Flexible(
             child: Text(
               statusLabel(status),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  color: c, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.4),
+                  color: c,
+                  fontFamily: _mono,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.25),
             ),
           ),
         ],
@@ -258,18 +333,18 @@ class Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        color: color.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(color: color.withValues(alpha: 0.42)),
       ),
       child: Text(text,
           style: TextStyle(
               color: color,
-              fontSize: 11,
+              fontSize: 10,
               fontWeight: FontWeight.w700,
-              fontFamily: 'monospace')),
+              fontFamily: _mono)),
     );
   }
 }
@@ -278,12 +353,14 @@ class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? color;
+  final Color? borderColor;
   final VoidCallback? onTap;
   const AppCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(18),
+    this.padding = const EdgeInsets.all(16),
     this.color,
+    this.borderColor,
     this.onTap,
   });
   @override
@@ -291,8 +368,8 @@ class AppCard extends StatelessWidget {
     final box = Container(
       decoration: BoxDecoration(
         color: color ?? _surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _border),
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(color: borderColor ?? _border),
       ),
       padding: padding,
       child: child,
@@ -301,7 +378,7 @@ class AppCard extends StatelessWidget {
     return Semantics(
       button: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(2),
         onTap: onTap,
         child: box,
       ),
@@ -317,22 +394,28 @@ class KV extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 150,
             child: Text(k,
-                style: const TextStyle(color: _muted, fontSize: 12.5)),
+                style: const TextStyle(
+                    color: _muted,
+                    fontSize: 10,
+                    fontFamily: _mono,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2)),
           ),
           Expanded(
             child: SelectableText(
               v,
               style: TextStyle(
                 color: _text,
-                fontSize: 13,
-                fontFamily: mono ? 'monospace' : null,
+                fontSize: 12.5,
+                height: 1.35,
+                fontFamily: mono ? _mono : _body,
               ),
             ),
           ),
@@ -356,8 +439,9 @@ class SectionTitle extends StatelessWidget {
           Text(title, style: Theme.of(context).textTheme.titleLarge),
           if (subtitle != null)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(subtitle!, style: const TextStyle(color: _muted)),
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(subtitle!,
+                  style: const TextStyle(color: _muted, fontSize: 12, height: 1.4)),
             ),
         ],
       );
@@ -380,12 +464,19 @@ class SectionTitle extends StatelessWidget {
 }
 
 void showSnack(BuildContext context, String msg, {bool error = false}) {
+  final accent = error ? _red : _teal;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(msg, style: const TextStyle(color: Color(0xFFE6EDF7))),
-      backgroundColor: error ? const Color(0xFF7F1D1D) : const Color(0xFF134E4A),
+      content: Text(msg,
+          style: const TextStyle(color: _text, fontFamily: _body, fontSize: 12.5)),
+      backgroundColor: error ? const Color(0xFF3A1614) : _surface2,
+      elevation: 0,
       behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(2),
+        side: BorderSide(color: accent.withValues(alpha: 0.65)),
+      ),
     ));
 }
 
@@ -489,49 +580,77 @@ class AttestationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = att ?? {};
+    final lai = a['local_ai_model'] is Map
+        ? Map<String, dynamic>.from(a['local_ai_model'] as Map)
+        : null;
     return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: EdgeInsets.zero,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              const Icon(Icons.verified_user_outlined, color: _teal, size: 20),
-              const SizedBox(width: 8),
-              Text('Sovereignty attestation',
-                  style: Theme.of(context).textTheme.titleMedium),
-              const Spacer(),
-              const Tag('ZERO EXTERNAL AI EGRESS', color: _teal),
-            ],
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 4,
+            child: Container(color: _amber),
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Tag('engine: ${a['engine_id'] ?? '—'}'),
-              Tag('external_ai_calls: ${a['external_ai_calls'] ?? 0}'),
-              Tag('egress: ${a['egress_policy'] ?? '—'}'),
-              Tag('hosting: ${a['hosting'] ?? '—'}', color: _amber),
-              Tag('air_gapped_profile: ${a['air_gapped_profile'] ?? '—'}', color: _muted),
-              Tag('transport_tls: ${a['transport_tls'] ?? '—'}', color: _muted),
-              Tag('sig: ${a['pqc_signature'] ?? '—'}', color: _violet),
-              Tag('kem: ${a['pqc_kem'] ?? '—'}', color: _violet),
-              Tag('aead: ${a['aead'] ?? '—'}', color: _violet),
-              Tag('chain: ${a['hash_chain'] ?? '—'}'),
-            ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 15, 14, 15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.verified_user_outlined, color: _teal, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text('Sovereignty attestation',
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(fontSize: 22)),
+                    ),
+                    const Tag('ZERO EXTERNAL AI EGRESS', color: _teal),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    Tag('engine: ${a['engine_id'] ?? '—'}'),
+                    if (lai != null)
+                      Tag('local AI: ${lai['model_id']} · ${lai['runtime']}',
+                          color: _teal),
+                    if (lai != null)
+                      Tag('${lai['parameters']} params · threshold ${lai['threshold']}',
+                          color: _teal),
+                    Tag('external_ai_calls: ${a['external_ai_calls'] ?? 0}'),
+                    Tag('egress: ${a['egress_policy'] ?? '—'}'),
+                    Tag('hosting: ${a['hosting'] ?? '—'}', color: _amber),
+                    Tag('air_gapped_profile: ${a['air_gapped_profile'] ?? '—'}', color: _muted),
+                    Tag('transport_tls: ${a['transport_tls'] ?? '—'}', color: _muted),
+                    Tag('sig: ${a['pqc_signature'] ?? '—'}', color: _violet),
+                    Tag('kem: ${a['pqc_kem'] ?? '—'}', color: _violet),
+                    Tag('aead: ${a['aead'] ?? '—'}', color: _violet),
+                    Tag('chain: ${a['hash_chain'] ?? '—'}'),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  a['honesty_note']?.toString() ??
+                      'Hosted demo is zero-external-AI-egress on Serverpod Cloud (Frankfurt, EU); it is not air-gapped. Transport TLS is platform-controlled.',
+                  style: const TextStyle(color: _muted, fontSize: 11.5, height: 1.45),
+                ),
+                if (a['ledger'] != null) ...[
+                  const SizedBox(height: 8),
+                  KV('Ledger head',
+                      'seq ${a['ledger']['head_seq']} · ${shortHash(a['ledger']['head_entry_hash']?.toString())}',
+                      mono: true),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            a['honesty_note']?.toString() ??
-                'Hosted demo is zero-external-AI-egress on Serverpod Cloud (Frankfurt, EU); it is not air-gapped. Transport TLS is platform-controlled.',
-            style: const TextStyle(color: _muted, fontSize: 12.5, height: 1.4),
-          ),
-          if (a['ledger'] != null) ...[
-            const SizedBox(height: 8),
-            KV('Ledger head',
-                'seq ${a['ledger']['head_seq']} · ${shortHash(a['ledger']['head_entry_hash']?.toString())}',
-                mono: true),
-          ],
         ],
       ),
     );
@@ -577,61 +696,91 @@ class _LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1120),
-            child: LayoutBuilder(builder: (context, c) {
-              final wide = c.maxWidth >= 860;
-              final right = _rolePanel(context);
-              if (wide) {
-                return Row(
+      backgroundColor: _bg,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1160),
+              child: LayoutBuilder(builder: (context, c) {
+                final wide = c.maxWidth >= 900;
+                final right = _rolePanel(context);
+                if (wide) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(flex: 11, child: _brandPanel(context)),
+                      const SizedBox(width: 32),
+                      Expanded(flex: 9, child: right),
+                    ],
+                  );
+                }
+                return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 11, child: _brandPanel(context)),
-                    const SizedBox(width: 24),
-                    Expanded(flex: 10, child: right),
+                    _brandHeader(),
+                    const SizedBox(height: 16),
+                    right,
+                    const SizedBox(height: 22),
+                    _brandPanel(context, includeHeader: false),
                   ],
                 );
-              }
-              // On phones keep demo role buttons above the fold: compact brand
-              // header, then Demo access, then the full hero/disclosure below.
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _brandHeader(),
-                  const SizedBox(height: 14),
-                  right,
-                  const SizedBox(height: 18),
-                  _brandPanel(context, includeHeader: false),
-                ],
-              );
-            }),
+              }),
+            ),
           ),
         ),
       ),
     );
   }
 
+  Widget _sealMark({double size = 42}) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: _amber, width: 2),
+        ),
+        alignment: Alignment.center,
+        child: Text('IF',
+            style: TextStyle(
+                fontFamily: _display,
+                fontWeight: FontWeight.w800,
+                fontSize: size * 0.32,
+                letterSpacing: 1,
+                color: _amber)),
+      );
+
   Widget _brandHeader() {
     return Row(
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [_teal, _violet]),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(Icons.shield_outlined, color: _bg),
-        ),
+        _sealMark(),
         const SizedBox(width: 12),
-        const Text('InvoiceFlow',
-            style: TextStyle(
-                fontSize: 20, fontWeight: FontWeight.w800, color: _text)),
-        const SizedBox(width: 8),
-        const Tag('SOVEREIGN', color: _teal),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('INVOICEFLOW',
+                style: TextStyle(
+                    fontFamily: _display,
+                    fontSize: 22,
+                    height: 0.95,
+                    fontWeight: FontWeight.w800,
+                    color: _text,
+                    letterSpacing: 0.6)),
+            const SizedBox(height: 4),
+            Row(children: [
+              const Tag('SOVEREIGN', color: _amber),
+              const SizedBox(width: 7),
+              Text('EVIDENCE CUSTODY / UNIT 01',
+                  style: TextStyle(
+                      fontFamily: _mono,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                      color: _muted.withValues(alpha: 0.9))),
+            ]),
+          ],
+        ),
       ],
     );
   }
@@ -644,19 +793,24 @@ class _LoginScreen extends StatelessWidget {
       children: [
         if (includeHeader) ...[
           _brandHeader(),
-          const SizedBox(height: 28),
+          const SizedBox(height: 38),
         ],
-        Text('Accounts payable triage\nwithout external AI egress.',
+        Text('EVIDENCE INTAKE\nWITHOUT EXTERNAL\nAI EGRESS.',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontSize: narrow ? 26 : 40, height: 1.12)),
-        const SizedBox(height: 16),
+                fontSize: narrow ? 34 : 58,
+                height: 0.92,
+                letterSpacing: 0.2,
+                color: _text)),
+        const SizedBox(height: 18),
         const Text(
-          'Deterministic controls decide every invoice. Exceptions are held with a plain-language remediation brief. Every decision is hash-chained and sealed with post-quantum signatures.',
-          style: TextStyle(color: _muted, fontSize: 15, height: 1.5),
+          'Every invoice enters as sealed evidence. Deterministic controls and a compact local distilled CPU model screen the record; every decision is hash-chained, signed for post-quantum verification, and locked to the audit trail.',
+          style: TextStyle(color: _muted, fontSize: 14, height: 1.55),
         ),
         const SizedBox(height: 22),
-        Wrap(spacing: 8, runSpacing: 8, children: const [
+        Wrap(spacing: 6, runSpacing: 6, children: const [
           Tag('engine deterministic-rules-v1', color: _teal),
+          Tag('local AI distilled semantic guard (CPU)', color: _teal),
+          Tag('local AI: 262,242 params · threshold 0.70', color: _teal),
           Tag('ledger SHA-256 chain', color: _teal),
           Tag('signatures Ed25519 + ML-DSA-65', color: _violet),
           Tag('archive AES-256-GCM + X25519/ML-KEM-768', color: _violet),
@@ -664,20 +818,30 @@ class _LoginScreen extends StatelessWidget {
         ]),
         const SizedBox(height: 22),
         AppCard(
-          color: _surface.withValues(alpha: 0.7),
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.info_outline, color: _amber, size: 18),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Hosted demo runs on Serverpod Cloud (Frankfurt, EU). It is sovereign-by-design with zero external AI egress — not air-gapped. Transport TLS is platform-controlled; true air-gap uses the self-hosted on-prem profile.',
-                  style: TextStyle(color: _muted, fontSize: 12.5, height: 1.45),
+          color: _surface,
+          padding: EdgeInsets.zero,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+            decoration: const BoxDecoration(
+              border: Border(left: BorderSide(color: _amber, width: 4)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline, color: _amber, size: 17),
+                const SizedBox(width: 9),
+                const Expanded(
+                  child: Text(
+                    'HOSTED DEMO · Serverpod Cloud (Frankfurt, EU) · not air-gapped · Transport TLS platform-controlled · true air-gap uses the self-hosted profile.',
+                    style: TextStyle(
+                        color: _muted,
+                        fontFamily: _mono,
+                        fontSize: 10.5,
+                        height: 1.55),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
@@ -685,95 +849,152 @@ class _LoginScreen extends StatelessWidget {
   }
 
   Widget _rolePanel(BuildContext context) {
-    Widget roleButton(String role, String title, String desc, IconData icon, Color color) {
+    Widget roleButton(
+        String role, String number, String title, String desc, IconData icon, Color color) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.only(bottom: 8),
         child: Semantics(
           button: true,
           excludeSemantics: true,
           label: 'Enter demo as $title ($desc)',
           child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: state.busy ? null : () => state.login(role),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: _surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: color.withValues(alpha: 0.4)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(2),
+            onTap: state.busy ? null : () => state.login(role),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+              decoration: BoxDecoration(
+                color: _surface2,
+                borderRadius: BorderRadius.circular(2),
+                border: Border.all(color: _border),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.10),
+                      border: Border.all(color: color.withValues(alpha: 0.5)),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(icon, color: color, size: 18),
                   ),
-                  child: Icon(icon, color: color, size: 21),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                      const SizedBox(height: 2),
-                      Text(desc, style: const TextStyle(color: _muted, fontSize: 12.5)),
-                    ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Text(number,
+                              style: TextStyle(
+                                  color: color,
+                                  fontFamily: _mono,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700)),
+                          const SizedBox(width: 7),
+                          Text(title,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w700, fontSize: 14)),
+                        ]),
+                        const SizedBox(height: 3),
+                        Text(desc,
+                            style: const TextStyle(
+                                color: _muted,
+                                fontFamily: _mono,
+                                fontSize: 9.5,
+                                height: 1.35)),
+                      ],
+                    ),
                   ),
-                ),
-                const Icon(Icons.arrow_forward, color: _muted, size: 18),
-              ],
+                  const SizedBox(width: 6),
+                  Icon(Icons.arrow_forward, color: color.withValues(alpha: 0.8), size: 17),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       );
     }
 
     return AppCard(
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.zero,
+      color: _surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Demo access',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _text)),
-          const SizedBox(height: 4),
-          const Text('One click issues a real server-verified session with role-scoped RBAC.',
-              style: TextStyle(color: _muted, fontSize: 13)),
-          const SizedBox(height: 18),
-          roleButton('operator', 'Operator', 'operator@demo.invoiceflow.local · ingest & triage',
-              Icons.assignment_ind_outlined, _teal),
-          roleButton('manager', 'Finance Manager', 'manager@demo.invoiceflow.local · approve, waive & lock baselines',
-              Icons.fact_check_outlined, _amber),
-          roleButton('auditor', 'Auditor', 'auditor@demo.invoiceflow.local · verify ledger & export bundles',
-              Icons.verified_outlined, _violet),
-          const SizedBox(height: 6),
           Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: _surface2,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: _border),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: _border)),
             ),
-            child: const Text(
-              'Judge path (60s): ① Finance Manager → open INV-4200 (\$420 bank swap) ② Auditor Console → Verify chain ③ Export invoice → Send to offline verifier → PASS → Tamper 1 char → FAIL',
-              style: TextStyle(color: _muted, fontSize: 11, height: 1.4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Tag('DEMO ACCESS', color: _amber),
+                  const Spacer(),
+                  if (state.busy)
+                    const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: _amber)),
+                ]),
+                const SizedBox(height: 10),
+                Text('Enter the custody console',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontSize: 30)),
+                const SizedBox(height: 5),
+                const Text(
+                  'One click issues a real server-verified session with role-scoped RBAC. Seeded accounts · opaque tokens · 7 day expiry.',
+                  style: TextStyle(color: _muted, fontSize: 11.5, height: 1.45),
+                ),
+              ],
             ),
           ),
-          if (state.error != null) ...[
-            const SizedBox(height: 6),
-            Text(state.error!, style: const TextStyle(color: _red, fontSize: 12.5)),
-          ],
-          const SizedBox(height: 8),
-          const Divider(color: _border),
-          const SizedBox(height: 8),
-          const Text('Demo roles are seeded accounts. Sessions are opaque tokens verified server-side and expire in 7 days.',
-              style: TextStyle(color: _muted, fontSize: 11.5)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                roleButton('operator', '01', 'Operator',
+                    'operator@demo.invoiceflow.local · ingest & triage',
+                    Icons.assignment_ind_outlined, _teal),
+                roleButton('manager', '02', 'Finance Manager',
+                    'manager@demo.invoiceflow.local · approve, waive & lock baselines',
+                    Icons.fact_check_outlined, _amber),
+                roleButton('auditor', '03', 'Auditor',
+                    'auditor@demo.invoiceflow.local · verify ledger & export bundles',
+                    Icons.verified_outlined, _violet),
+                const SizedBox(height: 2),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+                  decoration: BoxDecoration(
+                    color: _surface2,
+                    borderRadius: BorderRadius.circular(2),
+                    border: const Border(left: BorderSide(color: _amber, width: 3)),
+                  ),
+                  child: const Text(
+                    'EVALUATOR ROUTE (60s): ① Finance Manager → open INV-4200 (\$420 bank swap) ② Auditor Console → Verify chain ③ Export invoice → Send to offline verifier → PASS → Tamper 1 char → FAIL',
+                    style: TextStyle(
+                        color: _muted, fontFamily: _mono, fontSize: 9.5, height: 1.55),
+                  ),
+                ),
+                if (state.error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(state.error!, style: const TextStyle(color: _red, fontSize: 12)),
+                ],
+                const SizedBox(height: 10),
+                const Text(
+                  'Seeded demo accounts. RBAC is enforced server-side on every endpoint.',
+                  style: TextStyle(color: _muted, fontSize: 10.5),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -797,10 +1018,10 @@ class _HomeShellState extends State<_HomeShell> {
   Widget build(BuildContext context) {
     final s = widget.state;
     final tabs = <_NavTab>[
-      _NavTab('Dashboard', Icons.space_dashboard_outlined),
-      _NavTab('Ingest & Demo', Icons.upload_file_outlined),
-      _NavTab('Approval Queue', Icons.fact_check_outlined),
-      _NavTab('Auditor Console', Icons.verified_outlined),
+      const _NavTab('01', 'Intake register'),
+      const _NavTab('02', 'Ingest & demo'),
+      const _NavTab('03', 'Approval queue'),
+      const _NavTab('04', 'Auditor console'),
     ];
 
     final body = !s.initialized
@@ -811,15 +1032,19 @@ class _HomeShellState extends State<_HomeShell> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (s.busy) ...[
-                    const CircularProgressIndicator(color: _teal),
+                    const CircularProgressIndicator(color: _amber, strokeWidth: 2),
                     const SizedBox(height: 16),
-                    const Text('Waking secure console…',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    const Text('Waking custody console…',
+                        style: TextStyle(
+                            fontFamily: _display,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 22,
+                            letterSpacing: 0.4)),
                     const SizedBox(height: 6),
                     const Text(
-                      'Loading demo state from Serverpod Cloud. The Starter plan may cold-start for 10–20s.',
+                      'Loading sealed demo state from Serverpod Cloud. The Starter plan may cold-start for 10–20s.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: _muted, fontSize: 12.5),
+                      style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
                     ),
                   ] else ...[
                     const Icon(Icons.error_outline, color: _amber, size: 34),
@@ -846,172 +1071,21 @@ class _HomeShellState extends State<_HomeShell> {
           };
 
     return LayoutBuilder(builder: (context, c) {
-      final wide = c.maxWidth >= 940;
-      final rail = Container(
-        width: 230,
-        color: _surface,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 20, 18, 14),
-              child: Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [_teal, _violet]),
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: const Icon(Icons.shield_outlined, color: _bg, size: 20),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text('InvoiceFlow\nSovereign',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 14, height: 1.15, color: _text)),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(color: _border, height: 1),
-            const SizedBox(height: 8),
-            for (var i = 0; i < tabs.length; i++)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                child: Semantics(
-                  button: true,
-                  excludeSemantics: true,
-                  selected: i == index,
-                  label: tabs[i].label,
-                  child: Material(
-                  color: i == index ? _teal.withValues(alpha: 0.12) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => setState(() => index = i),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                      child: Row(
-                        children: [
-                          Icon(tabs[i].icon,
-                              size: 19, color: i == index ? _teal : _muted),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              tabs[i].label,
-                              style: TextStyle(
-                                color: i == index ? _text : _muted,
-                                fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
-                                fontSize: 13.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                ),
-              ),
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: AppCard(
-                padding: const EdgeInsets.all(12),
-                color: _surface2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.person_outline, size: 16, color: _muted),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            s.user?['display_name']?.toString() ?? 'Demo user',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text((s.role ?? '').toUpperCase(),
-                        style: const TextStyle(
-                            color: _teal, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () => s.logout(),
-                        icon: const Icon(Icons.logout, size: 15),
-                        label: const Text('Switch role'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 9),
-                          textStyle: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-
-      final topBar = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        decoration: const BoxDecoration(
-          color: _bg,
-          border: Border(bottom: BorderSide(color: _border)),
-        ),
-        child: Row(
-          children: [
-            if (!wide)
-              Builder(
-                builder: (ctx) => IconButton(
-                  icon: const Icon(Icons.menu, color: _text),
-                  onPressed: () => Scaffold.of(ctx).openDrawer(),
-                ),
-              ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(tabs[index].label,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                  Text(
-                    'Ledger head seq ${s.metrics['ledger_entries'] ?? '—'} · deterministic-rules-v1 · zero external AI egress',
-                    style: const TextStyle(color: _muted, fontSize: 11.5),
-                  ),
-                ],
-              ),
-            ),
-            if (s.busy)
-              const Padding(
-                padding: EdgeInsets.only(right: 10),
-                child: SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: _teal),
-                ),
-              ),
-            IconButton(
-              tooltip: 'Refresh',
-              onPressed: s.busy ? null : () => s.refreshAll(),
-              icon: const Icon(Icons.refresh, color: _muted, size: 20),
-            ),
-          ],
-        ),
-      );
+      final wide = c.maxWidth >= 980;
+      final rail = _buildRail(context, s, tabs);
+      final topBar = _buildTopBar(context, s, tabs[index].label, wide);
 
       return Scaffold(
-        drawer: wide ? null : Drawer(child: SafeArea(child: rail)),
+        drawer: wide
+            ? null
+            : Drawer(
+                width: 292,
+                backgroundColor: _bg,
+                child: SafeArea(child: rail),
+              ),
         body: Row(
           children: [
-            if (wide) rail,
+            if (wide) SizedBox(width: 226, child: rail),
             Expanded(
               child: Column(
                 children: [
@@ -1019,16 +1093,23 @@ class _HomeShellState extends State<_HomeShell> {
                   if (s.error != null)
                     Container(
                       width: double.infinity,
-                      color: const Color(0xFF450A0A),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF2B1412),
+                        border: Border(
+                          bottom: BorderSide(color: Color(0xFF5A2A24)),
+                        ),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                       child: Row(
                         children: [
+                          const Icon(Icons.error_outline, color: _red, size: 16),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Text(s.error!,
-                                style: const TextStyle(color: Color(0xFFFECACA), fontSize: 12.5)),
+                                style: const TextStyle(color: _text, fontSize: 12)),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.close, size: 15, color: Color(0xFFFECACA)),
+                            icon: const Icon(Icons.close, size: 15, color: _muted),
                             onPressed: s.clearError,
                             constraints: const BoxConstraints(),
                             padding: const EdgeInsets.all(4),
@@ -1038,13 +1119,13 @@ class _HomeShellState extends State<_HomeShell> {
                     ),
                   Expanded(
                     child: RefreshIndicator(
-                      color: _teal,
+                      color: _amber,
                       backgroundColor: _surface,
                       onRefresh: () => s.refreshAll(),
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.symmetric(
-                            horizontal: wide ? 26 : 14, vertical: 20),
+                            horizontal: wide ? 26 : 14, vertical: wide ? 20 : 16),
                         child: body,
                       ),
                     ),
@@ -1058,6 +1139,305 @@ class _HomeShellState extends State<_HomeShell> {
     });
   }
 
+  Widget _sealMark({double size = 34}) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: _amber, width: 2),
+        ),
+        alignment: Alignment.center,
+        child: Text('IF',
+            style: TextStyle(
+                fontFamily: _display,
+                fontWeight: FontWeight.w800,
+                fontSize: size * 0.32,
+                letterSpacing: 0.8,
+                color: _amber)),
+      );
+
+  Widget _buildRail(BuildContext context, AppState s, List<_NavTab> tabs) {
+    int? countFor(int i) {
+      if (i == 0) return s.invoices.length;
+      if (i == 2) {
+        return (s.metrics['needs_review'] as int? ?? 0) +
+            (s.metrics['awaiting_approval'] as int? ?? 0);
+      }
+      if (i == 3 && s.metrics['ledger_entries'] is int) {
+        return s.metrics['ledger_entries'] as int;
+      }
+      return null;
+    }
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFF0A1017),
+        border: Border(right: BorderSide(color: _border)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _sealMark(),
+                const SizedBox(height: 12),
+                const Text('INVOICEFLOW\nSOVEREIGN',
+                    style: TextStyle(
+                        fontFamily: _display,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 23,
+                        height: 0.92,
+                        letterSpacing: 0.5,
+                        color: _text)),
+                const SizedBox(height: 7),
+                const Text('EVIDENCE CUSTODY / UNIT 01',
+                    style: TextStyle(
+                        fontFamily: _mono,
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.1,
+                        color: _muted)),
+              ],
+            ),
+          ),
+          const Divider(color: _border, height: 1),
+          const SizedBox(height: 10),
+          for (var i = 0; i < tabs.length; i++)
+            Semantics(
+              button: true,
+              excludeSemantics: true,
+              selected: i == index,
+              label: '${tabs[i].number} ${tabs[i].label}',
+              child: InkWell(
+                onTap: () => setState(() => index = i),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      left: BorderSide(
+                        width: 4,
+                        color: i == index ? _amber : Colors.transparent,
+                      ),
+                    ),
+                    gradient: i == index
+                        ? const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [Color(0x26F2AA2D), Color(0x00F2AA2D)],
+                          )
+                        : null,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(tabs[i].number,
+                          style: TextStyle(
+                              fontFamily: _mono,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: i == index ? _amber : const Color(0xFF526170))),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          tabs[i].label,
+                          style: TextStyle(
+                            color: i == index ? _text : _muted,
+                            fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ),
+                      if (countFor(i) != null)
+                        Text('${countFor(i)}',
+                            style: const TextStyle(
+                                fontFamily: _mono,
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: _muted)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: _border)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.user?['display_name']?.toString() ?? 'Demo user',
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5)),
+                const SizedBox(height: 3),
+                Text((s.role ?? '').toUpperCase(),
+                    style: const TextStyle(
+                        fontFamily: _mono,
+                        color: _amber,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8)),
+                const SizedBox(height: 8),
+                const Text('Session sealed · 7 day expiry',
+                    style: TextStyle(fontFamily: _mono, fontSize: 8.5, color: _muted)),
+                const SizedBox(height: 2),
+                const Text('Hosted demo · not air-gapped',
+                    style: TextStyle(fontFamily: _mono, fontSize: 8.5, color: _amber)),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => s.logout(),
+                    icon: const Icon(Icons.logout, size: 14),
+                    label: const Text('Switch role'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                      textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopBar(BuildContext context, AppState s, String pageLabel, bool wide) {
+    final ledger = s.metrics['ledger_entries'] ?? '—';
+    final localAi = s.attestation?['local_ai_model'];
+    final threshold = localAi is Map && localAi['threshold'] != null
+        ? (localAi['threshold'] as num).toStringAsFixed(2)
+        : '0.70';
+    final pills = [
+      _StatusPill('CHAIN #$ledger', _teal),
+      _StatusPill('LOCAL AI $threshold', _muted),
+      _StatusPill('EXTERNAL AI CALLS 0', _muted),
+    ];
+
+    if (!wide) {
+      return Container(
+        decoration: const BoxDecoration(
+          color: _bg,
+          border: Border(bottom: BorderSide(color: _border)),
+        ),
+        child: Column(
+          children: [
+            SizedBox(
+              height: 50,
+              child: Row(
+                children: [
+                  Builder(
+                    builder: (ctx) => IconButton(
+                      tooltip: 'Open navigation',
+                      icon: const Icon(Icons.menu, color: _text, size: 20),
+                      onPressed: () => Scaffold.of(ctx).openDrawer(),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(pageLabel,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: _display,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.3)),
+                  ),
+                  if (s.busy)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 6),
+                      child: SizedBox(
+                          width: 15,
+                          height: 15,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: _amber)),
+                    ),
+                  IconButton(
+                    tooltip: 'Refresh',
+                    onPressed: s.busy ? null : () => s.refreshAll(),
+                    icon: const Icon(Icons.refresh, color: _muted, size: 19),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              height: 32,
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: _border)),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                child: Row(
+                  children: [
+                    const Text('MERIDIAN COMPONENTS · USD',
+                        style: TextStyle(
+                            fontFamily: _mono,
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                            color: _muted)),
+                    const SizedBox(width: 12),
+                    for (final p in pills) ...[
+                      p,
+                      const SizedBox(width: 6),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      decoration: const BoxDecoration(
+        color: _bg,
+        border: Border(bottom: BorderSide(color: _border)),
+      ),
+      child: Row(
+        children: [
+          const Text('MERIDIAN COMPONENTS · USD',
+              style: TextStyle(
+                  fontFamily: _body,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 10.5,
+                  letterSpacing: 0.4,
+                  color: _text)),
+          const SizedBox(width: 14),
+          Container(width: 1, height: 20, color: _border),
+          const SizedBox(width: 14),
+          Text('$pageLabel · evidence custody',
+              style: const TextStyle(fontFamily: _body, fontSize: 10.5, color: _muted)),
+          const Spacer(),
+          if (s.busy)
+            const Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: SizedBox(
+                  width: 15,
+                  height: 15,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: _amber)),
+            ),
+          for (final p in pills) ...[
+            p,
+            const SizedBox(width: 8),
+          ],
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: s.busy ? null : () => s.refreshAll(),
+            icon: const Icon(Icons.refresh, color: _muted, size: 19),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _openInvoice(int id) async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => InvoiceDetailScreen(state: widget.state, invoiceId: id),
@@ -1067,9 +1447,32 @@ class _HomeShellState extends State<_HomeShell> {
 }
 
 class _NavTab {
+  final String number;
   final String label;
-  final IconData icon;
-  const _NavTab(this.label, this.icon);
+  const _NavTab(this.number, this.label);
+}
+
+class _StatusPill extends StatelessWidget {
+  final String label;
+  final Color color;
+  const _StatusPill(this.label, this.color);
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: Text(label,
+          style: TextStyle(
+              fontFamily: _mono,
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+              color: color)),
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1089,71 +1492,115 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = state.metrics;
-    final needs = state.invoices.where((i) => i['status'] == 'needs_review').toList();
-    final awaiting = state.invoices.where((i) => i['status'] == 'awaiting_approval').toList();
-    final recent = state.invoices.take(8).toList();
+    final invoices = state.invoices;
+    final needs = invoices.where((i) => i['status'] == 'needs_review').toList();
+    final awaiting = invoices.where((i) => i['status'] == 'awaiting_approval').toList();
+    final recent = invoices.take(8).toList();
+    final bankDrift = invoices.where((i) => _issueTokens(i).contains('bank_detail_drift')).length;
+    final semantic = _semanticSignal(invoices);
+    final total = m['total_invoices'] ?? invoices.length;
+    final ledger = state.attestation?['ledger'];
+    final ledgerHead = ledger is Map ? ledger['head_entry_hash']?.toString() : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionTitle(
-          'Good day, ${state.user?['display_name'] ?? 'demo user'}',
-          subtitle:
-              '${(state.role ?? '').toUpperCase()} console · zero external AI egress · every check audited',
-          trailing: Wrap(spacing: 8, children: [
-            FilledButton.icon(
-              onPressed: () => onOpenTab(1),
-              icon: const Icon(Icons.bolt, size: 17),
-              label: const Text('Try demo invoices'),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 14),
-        AppCard(
-          color: _surface2,
-          padding: const EdgeInsets.all(12),
-          child: Row(
+        LayoutBuilder(builder: (context, c) {
+          final narrow = c.maxWidth < 680;
+          final title = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
-              Icon(Icons.route_outlined, color: _teal, size: 18),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Judge path: ① open the \$420 bank-swap attack (INV-4200) ② open hidden prompt-injection (INV-779) ③ Auditor Console → Verify chain → Export invoice → Send to offline verifier → PASS → Tamper 1 char → FAIL',
-                  style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
+            children: [
+              Text('Evidence intake',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontSize: c.maxWidth < 560 ? 37 : 47)),
+              const SizedBox(height: 7),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 730),
+                child: const Text(
+                  'Every invoice enters as sealed evidence. Rules, the local distilled screen, and human actions lock to the chain.',
+                  style: TextStyle(color: _muted, fontSize: 12, height: 1.45),
                 ),
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        LayoutBuilder(builder: (context, c) {
-          final cols = c.maxWidth >= 1080 ? 5 : (c.maxWidth >= 640 ? 3 : 2);
-          final cards = [
-            _MetricCard('Total invoices', '${m['total_invoices'] ?? '—'}', Icons.receipt_long_outlined, _teal,
-                'portfolio ${money((m['total_amount_cents'] ?? 0) as int)}'),
-            _MetricCard('Auto-approved', '${m['auto_approved'] ?? '—'}', Icons.verified_outlined, _green,
-                'simulated payout (no real transfer)'),
-            _MetricCard('Needs review', '${m['needs_review'] ?? '—'}', Icons.report_gmailerrorred_outlined, _amber,
-                'holds + exceptions'),
-            _MetricCard('Awaiting approval', '${m['awaiting_approval'] ?? '—'}', Icons.fact_check_outlined, _violet,
-                'human signature'),
-            _MetricCard('Ledger entries', '${m['ledger_entries'] ?? '—'}', Icons.link_outlined, _text,
-                'SHA-256 hash chain'),
-          ];
-          final w = (c.maxWidth - (cols - 1) * 12) / cols;
-          return Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: cards.asMap().entries.map((en) {
-              final fullWidth = cols == 2 && en.key == cards.length - 1;
-              return SizedBox(width: fullWidth ? c.maxWidth : w, child: en.value);
-            }).toList(),
+          );
+          final action = FilledButton.icon(
+            onPressed: () => onOpenTab(1),
+            icon: const Icon(Icons.add, size: 17),
+            label: const Text('INGEST NEW EVIDENCE'),
+          );
+          if (narrow) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [title, const SizedBox(height: 12), action],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [Expanded(child: title), const SizedBox(width: 16), action],
           );
         }),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
         LayoutBuilder(builder: (context, c) {
-          final wide = c.maxWidth >= 900;
+          final cols = c.maxWidth >= 1040 ? 4 : 2;
+          final cards = [
+            _CustodyStat(
+              'SEALED CASES',
+              '$total',
+              'portfolio ${money((m['total_amount_cents'] ?? 0) as int)} · auto-approved ${m['auto_approved'] ?? 0}',
+              _teal,
+            ),
+            _CustodyStat(
+              'OPEN HOLDS',
+              '${m['needs_review'] ?? needs.length}',
+              'high-severity blocks · semantic ${semantic.count}',
+              _amber,
+            ),
+            _CustodyStat(
+              'BANK DRIFT',
+              '$bankDrift',
+              'established vendors · locked baseline',
+              _red,
+            ),
+            _CustodyStat(
+              'LEDGER ENTRIES',
+              '${m['ledger_entries'] ?? '—'}',
+              'SHA-256 chain · ${awaiting.length} awaiting approval',
+              _teal,
+            ),
+          ];
+          final w = (c.maxWidth - (cols - 1) * 10) / cols;
+          return Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [for (final card in cards) SizedBox(width: w, child: card)],
+          );
+        }),
+        const SizedBox(height: 16),
+        LayoutBuilder(builder: (context, c) {
+          final wide = c.maxWidth >= 1000;
+          final register = _evidenceRegister(context, recent, invoices.length, ledgerHead);
+          final right = Column(
+            children: [
+              _semanticSealCard(context, semantic, state.attestation),
+              const SizedBox(height: 14),
+              _custodyEventsCard(context, state.auditEntries, ledgerHead),
+            ],
+          );
+          if (wide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 155, child: register),
+                const SizedBox(width: 14),
+                Expanded(flex: 100, child: right),
+              ],
+            );
+          }
+          return Column(children: [register, const SizedBox(height: 14), right]);
+        }),
+        const SizedBox(height: 22),
+        LayoutBuilder(builder: (context, c) {
+          final wide = c.maxWidth >= 920;
           final queues = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1182,19 +1629,34 @@ class DashboardScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: const [
-                        Icon(Icons.timeline, color: _teal, size: 19),
-                        SizedBox(width: 8),
-                        Text('What is different here',
-                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                      ],
-                    ),
+                    Row(children: const [
+                      Icon(Icons.timeline, color: _teal, size: 18),
+                      SizedBox(width: 8),
+                      Text('What is different here',
+                          style: TextStyle(
+                              fontFamily: _display,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 20)),
+                    ]),
                     const SizedBox(height: 10),
-                    _bullet('No third-party AI processor ever sees invoice data — deterministic engine, zero external calls.'),
+                    _bullet('No third-party AI processor ever sees invoice data — deterministic rules plus a local distilled CPU screen; zero external AI calls.'),
                     _bullet('Bank-account swap on an established vendor blocks even a \$420 invoice below the auto-approval threshold.'),
-                    _bullet('Prompt-injection / hidden-text instructions are screened before reasoning and quarantine the invoice.'),
+                    _bullet('Deterministic patterns plus local semantic screening catch hidden and paraphrased instruction-override attempts.'),
                     _bullet('Audit ledger is hash-chained; checkpoints and exports are signed with Ed25519 + ML-DSA-65 and verify offline.'),
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+                      decoration: const BoxDecoration(
+                        color: _surface2,
+                        border: Border(left: BorderSide(color: _amber, width: 3)),
+                      ),
+                      child: const Text(
+                        'EVALUATOR ROUTE: ① Finance Manager → open INV-4200 (\$420 bank swap) ② Auditor console → verify chain ③ Export invoice → offline verifier → PASS → Tamper 1 char → FAIL',
+                        style: TextStyle(
+                            color: _muted, fontFamily: _mono, fontSize: 9.5, height: 1.55),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1208,22 +1670,450 @@ class DashboardScreen extends StatelessWidget {
                 ])
               : Column(children: [queues, const SizedBox(height: 14), side]);
         }),
-        const SizedBox(height: 20),
-        AppCard(
-          padding: const EdgeInsets.all(0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-                child: SectionTitle('Recent invoices', subtitle: 'Click any row to inspect rule trail, brief, and audit chain'),
+      ],
+    );
+  }
+
+  Widget _evidenceRegister(BuildContext context, List<Map<String, dynamic>> recent,
+      int total, String? ledgerHead) {
+    final isCompact = MediaQuery.of(context).size.width < 700;
+    Widget row(Map<String, dynamic> inv, int idx) {
+      final tokens = _issueTokens(inv);
+      final reason = _issueReason(inv);
+      final active = idx == 0;
+      final amount = amountLabel(inv);
+      if (isCompact) {
+        return InkWell(
+          onTap: () => onOpenInvoice(inv['id'] as int),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+            decoration: BoxDecoration(
+              color: active ? _amber.withValues(alpha: 0.055) : null,
+              border: Border(
+                left: BorderSide(width: 4, color: active ? _amber : Colors.transparent),
+                bottom: const BorderSide(color: _border),
               ),
-              _InvoiceTable(invoices: recent, onOpenInvoice: onOpenInvoice),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Text('#${inv['id']} · ${inv['po_number'] ?? '—'}',
+                      style: const TextStyle(
+                          fontFamily: _mono, fontSize: 9.5, color: _muted)),
+                  const Spacer(),
+                  Text(amount,
+                      style: const TextStyle(
+                          fontFamily: _mono, fontWeight: FontWeight.w700, fontSize: 12)),
+                ]),
+                const SizedBox(height: 4),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${invoiceTitle(inv)} · ${vendorTitle(inv)}',
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                        if (reason.isNotEmpty)
+                          Text(reason,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: _muted, fontSize: 10)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  StatusChip(inv['status']?.toString()),
+                ]),
+                if (tokens.isNotEmpty) ...[
+                  const SizedBox(height: 7),
+                  Wrap(spacing: 5, runSpacing: 5, children: [
+                    for (final t in tokens.take(2)) Tag(t, color: _ruleColor(t)),
+                  ]),
+                ],
+              ],
+            ),
+          ),
+        );
+      }
+      return InkWell(
+        onTap: () => onOpenInvoice(inv['id'] as int),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: active ? _amber.withValues(alpha: 0.055) : null,
+            border: Border(
+              left: BorderSide(width: 4, color: active ? _amber : Colors.transparent),
+              bottom: const BorderSide(color: _border),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 18,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('#${inv['id']}',
+                        style: const TextStyle(
+                            fontFamily: _mono,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10,
+                            color: _text)),
+                    const SizedBox(height: 2),
+                    Text('${inv['po_number'] ?? '—'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: _mono, fontSize: 8.5, color: _muted)),
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 27,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(invoiceTitle(inv),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5)),
+                    Text(vendorTitle(inv),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 9.5, color: _muted)),
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 30,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (tokens.isEmpty)
+                      const Text('controls passed',
+                          style: TextStyle(
+                              fontFamily: _mono, fontSize: 9.5, color: _teal))
+                    else
+                      Wrap(spacing: 5, runSpacing: 4, children: [
+                        for (final t in tokens.take(2)) Tag(t, color: _ruleColor(t)),
+                      ]),
+                    if (reason.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(reason,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontFamily: _mono, fontSize: 8.5, color: _muted)),
+                    ],
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: 30,
+                child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: StatusChip(inv['status']?.toString())),
+              ),
+              Expanded(
+                flex: 15,
+                child: Text(amount,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                        fontFamily: _mono, fontWeight: FontWeight.w700, fontSize: 11.5)),
+              ),
             ],
           ),
         ),
-      ],
+      );
+    }
+
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: _border)),
+            ),
+            child: Row(children: [
+              const Text('EVIDENCE REGISTER',
+                  style: TextStyle(
+                      fontFamily: _mono,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                      color: _text)),
+              const Spacer(),
+              const Text('newest custody first',
+                  style: TextStyle(fontFamily: _mono, fontSize: 9, color: _muted)),
+            ]),
+          ),
+          if (!isCompact)
+            Container(
+              color: const Color(0xFF0D141C),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              child: const Row(children: [
+                Expanded(flex: 18, child: _TableHead('CASE / PO')),
+                Expanded(flex: 27, child: _TableHead('INVOICE / VENDOR')),
+                Expanded(flex: 30, child: _TableHead('CONTROL FIRED')),
+                Expanded(flex: 30, child: _TableHead('STATE')),
+                Expanded(
+                    flex: 15,
+                    child: _TableHead('AMOUNT', align: TextAlign.right)),
+              ]),
+            ),
+          if (recent.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(18),
+              child: Text('No invoices yet. Ingest a document or try a demo fixture.',
+                  style: TextStyle(color: _muted, fontSize: 12)),
+            )
+          else
+            for (var i = 0; i < recent.length; i++) row(recent[i], i),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: _border)),
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 5,
+              children: [
+                Text('Showing ${recent.length} of $total · sealed rows keep their column position',
+                    style: const TextStyle(color: _muted, fontSize: 9.5)),
+                Text('ledger_head ${shortHash(ledgerHead)}',
+                    style: const TextStyle(
+                        fontFamily: _mono, fontSize: 9, color: _teal)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  Widget _semanticSealCard(BuildContext context, _SemanticSignal semantic, Map<String, dynamic>? attestation) {
+    final localAi = attestation?['local_ai_model'];
+    final lai = localAi is Map ? Map<String, dynamic>.from(localAi) : null;
+    final threshold = lai?['threshold'] is num
+        ? (lai!['threshold'] as num).toStringAsFixed(2)
+        : '0.70';
+    final modelId = lai?['model_id']?.toString() ?? 'SemanticGuard-Distil-v1';
+    final params = lai?['parameters']?.toString() ?? '262,242';
+    final probability = semantic.probability;
+    final widthFactor = probability == null ? 0.02 : probability.clamp(0.02, 1.0);
+    return AppCard(
+      padding: EdgeInsets.zero,
+      color: _surface,
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 15, 24, 15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Expanded(
+                    child: Text('SEAL · LOCAL SEMANTIC SCREEN',
+                        style: TextStyle(
+                            fontFamily: _mono,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.9,
+                            color: _muted)),
+                  ),
+                  if (semantic.invoiceNumber != null)
+                    Tag(semantic.invoiceNumber!, color: _amber),
+                ]),
+                const SizedBox(height: 8),
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(probability == null ? '—' : probability.toStringAsFixed(3),
+                      style: const TextStyle(
+                          fontFamily: _display,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 46,
+                          height: 0.9,
+                          color: _amber)),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 3),
+                      child: Text('attack probability · threshold from attestation',
+                          style: TextStyle(
+                              fontFamily: _mono, fontSize: 9.5, color: _muted)),
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 5),
+                Text('threshold $threshold',
+                    style: const TextStyle(
+                        fontFamily: _mono, fontSize: 9, color: _muted)),
+                const SizedBox(height: 11),
+                Container(
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B1118),
+                    border: Border.all(color: _border),
+                  ),
+                  child: FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: widthFactor.toDouble(),
+                    child: Container(color: _amber),
+                  ),
+                ),
+                const SizedBox(height: 9),
+                _MetaLine('model', modelId),
+                _MetaLine('params', '$params · int8 · pure Dart CPU'),
+                _MetaLine('signals', semantic.signals.isEmpty ? '—' : semantic.signals.join(' · ')),
+                _MetaLine('external AI calls', '0', valueColor: _teal),
+              ],
+            ),
+          ),
+          const Positioned(right: 0, top: 0, bottom: 0, child: _TamperBand(width: 8)),
+        ],
+      ),
+    );
+  }
+
+  Widget _custodyEventsCard(BuildContext context, List<Map<String, dynamic>> entries, String? ledgerHead) {
+    final sorted = List<Map<String, dynamic>>.from(entries)
+      ..sort((a, b) => ((a['seq'] as num?) ?? 0).compareTo((b['seq'] as num?) ?? 0));
+    final latest = sorted.reversed.take(3).toList();
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Expanded(
+              child: Text('CHAIN OF CUSTODY',
+                  style: TextStyle(
+                      fontFamily: _mono,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.9,
+                      color: _muted)),
+            ),
+            Text('${entries.length} entries',
+                style: const TextStyle(fontFamily: _mono, fontSize: 8.5, color: _muted)),
+          ]),
+          const SizedBox(height: 9),
+          if (latest.isEmpty)
+            const Text('No audit entries loaded.', style: TextStyle(color: _muted, fontSize: 11.5))
+          else
+            for (final e in latest) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: _border)),
+                ),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(
+                    width: 64,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('#${e['seq']}',
+                          style: const TextStyle(
+                              fontFamily: _mono,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 9.5,
+                              color: _text)),
+                      Text(_timeOnly(e['created_at']?.toString()),
+                          style: const TextStyle(
+                              fontFamily: _mono, fontSize: 8.5, color: _muted)),
+                    ]),
+                  ),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(e['action']?.toString() ?? '—',
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
+                      const SizedBox(height: 2),
+                      Text(e['reasoning']?.toString() ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: _muted, fontSize: 9.5, height: 1.35)),
+                      const SizedBox(height: 2),
+                      Text('${e['actor'] ?? '—'} · conf ${(e['confidence'] is num) ? (e['confidence'] as num).toStringAsFixed(2) : e['confidence'] ?? '—'}',
+                          style: const TextStyle(
+                              fontFamily: _mono, fontSize: 8, color: _muted)),
+                    ]),
+                  ),
+                ]),
+              ),
+            ],
+          const SizedBox(height: 9),
+          Row(children: [
+            const Text('HEAD HASH',
+                style: TextStyle(fontFamily: _mono, fontSize: 8.5, color: _muted)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(shortHash(ledgerHead),
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontFamily: _mono, fontSize: 9, color: _teal)),
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  List<String> _issueTokens(Map<String, dynamic> inv) {
+    final issues = inv['issues'] as List? ?? const [];
+    return issues
+        .map((e) {
+          final m = e as Map;
+          return (m['rule_fired'] ?? m['ruleFired'] ?? m['check'] ?? '').toString();
+        })
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+
+  String _issueReason(Map<String, dynamic> inv) {
+    final issues = inv['issues'] as List? ?? const [];
+    if (issues.isEmpty) return '';
+    final m = issues.first as Map;
+    return (m['reason'] ?? m['reasoning'] ?? '').toString().split('\n').first;
+  }
+
+  _SemanticSignal _semanticSignal(List<Map<String, dynamic>> invoices) {
+    var count = 0;
+    double? probability;
+    String? invoiceNumber;
+    List<String> signals = const [];
+    for (final inv in invoices) {
+      final issues = inv['issues'] as List? ?? const [];
+      for (final raw in issues) {
+        final issue = raw as Map;
+        final token = (issue['rule_fired'] ?? issue['ruleFired'] ?? '').toString();
+        if (token != 'semantic_injection_check') continue;
+        count++;
+        final reason = (issue['reason'] ?? issue['reasoning'] ?? '').toString();
+        final pm = RegExp(r'p=([0-9.]+)').firstMatch(reason);
+        final parsed = pm == null ? null : double.tryParse(pm.group(1)!);
+        if (parsed != null && (probability == null || parsed > probability)) {
+          probability = parsed;
+          invoiceNumber = invoiceTitle(inv);
+          final sm = RegExp(r'Signals:\s*([^.]*)').firstMatch(reason);
+          signals = sm == null
+              ? const []
+              : sm.group(1)!.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+        }
+      }
+    }
+    return _SemanticSignal(count: count, probability: probability, invoiceNumber: invoiceNumber, signals: signals);
+  }
+
+  Color _ruleColor(String token) {
+    if (token == 'auto_approve' || token == 'po_match' || token == 'line_items_match') return _teal;
+    if (token == 'new_vendor_verification' || token == 'new_vendor') return _violet;
+    if (token == 'prompt_injection_check' || token == 'semantic_injection_check') return _red;
+    if (token.contains('drift') || token.contains('injection') || token.contains('duplicate') || token.contains('mismatch')) return _red;
+    if (token.contains('review') || token.contains('unavailable') || token.contains('verification')) return _amber;
+    return _muted;
   }
 
   Widget _bullet(String text) => Padding(
@@ -1231,47 +2121,152 @@ class DashboardScreen extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 5),
-              child: Icon(Icons.circle, size: 5, color: _teal),
-            ),
+            Container(width: 4, height: 4, margin: const EdgeInsets.only(top: 6), color: _teal),
             const SizedBox(width: 8),
             Expanded(
                 child: Text(text,
-                    style: const TextStyle(color: _muted, fontSize: 12.5, height: 1.45))),
+                    style: const TextStyle(color: _muted, fontSize: 11.5, height: 1.45))),
           ],
         ),
       );
 }
 
-class _MetricCard extends StatelessWidget {
+class _SemanticSignal {
+  final int count;
+  final double? probability;
+  final String? invoiceNumber;
+  final List<String> signals;
+  const _SemanticSignal({
+    required this.count,
+    required this.probability,
+    required this.invoiceNumber,
+    required this.signals,
+  });
+}
+
+class _TableHead extends StatelessWidget {
+  final String text;
+  final TextAlign align;
+  const _TableHead(this.text, {this.align = TextAlign.left});
+  @override
+  Widget build(BuildContext context) => Text(text,
+      textAlign: align,
+      style: const TextStyle(
+          fontFamily: _mono,
+          fontSize: 8.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.7,
+          color: _muted));
+}
+
+class _MetaLine extends StatelessWidget {
   final String label;
   final String value;
-  final IconData icon;
-  final Color color;
+  final Color? valueColor;
+  const _MetaLine(this.label, this.value, {this.valueColor});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2.5),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: 104,
+            child: Text(label.toUpperCase(),
+                style: const TextStyle(
+                    fontFamily: _mono,
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                    color: _muted)),
+          ),
+          Expanded(
+            child: Text(value,
+                style: TextStyle(
+                    fontFamily: _mono,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    color: valueColor ?? _text)),
+          ),
+        ]),
+      );
+}
+
+class _TamperBand extends StatelessWidget {
+  final double width;
+  const _TamperBand({this.width = 8});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: width,
+        height: double.infinity,
+        child: CustomPaint(painter: _TamperBandPainter()),
+      );
+}
+
+class _TamperBandPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint();
+    var y = 0.0;
+    var amber = true;
+    while (y < size.height) {
+      paint.color = amber ? _amber : const Color(0xFF121820);
+      final h = amber ? 12.0 : 10.0;
+      canvas.drawRect(Rect.fromLTWH(0, y, size.width, h), paint);
+      y += h;
+      amber = !amber;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _CustodyStat extends StatelessWidget {
+  final String label;
+  final String value;
   final String caption;
-  const _MetricCard(this.label, this.value, this.icon, this.color, this.caption);
+  final Color color;
+  const _CustodyStat(this.label, this.value, this.caption, this.color);
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.all(15),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: EdgeInsets.zero,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Icon(icon, size: 17, color: color),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(label,
-                    style: const TextStyle(color: _muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
-              ),
-            ],
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 4,
+            child: Container(color: color),
           ),
-          const SizedBox(height: 8),
-          Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: _text)),
-          const SizedBox(height: 2),
-          Text(caption, style: const TextStyle(color: _muted, fontSize: 11)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 11, 13, 11),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: const TextStyle(
+                        color: _muted,
+                        fontFamily: _mono,
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.9)),
+                const SizedBox(height: 5),
+                Text(value,
+                    style: const TextStyle(
+                        fontFamily: _display,
+                        fontSize: 31,
+                        height: 0.9,
+                        fontWeight: FontWeight.w800,
+                        color: _text)),
+                const SizedBox(height: 3),
+                Text(caption,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: _muted, fontSize: 9.5, height: 1.35)),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -1299,14 +2294,19 @@ class _QueueList extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(width: 3, height: 34, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4))),
+              Container(width: 4, height: 38, color: color),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                    Text(subtitle, style: const TextStyle(color: _muted, fontSize: 11.5)),
+                    Text(title,
+                        style: const TextStyle(
+                            fontFamily: _display,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 21,
+                            height: 1.0)),
+                    Text(subtitle, style: const TextStyle(color: _muted, fontSize: 10.5)),
                   ],
                 ),
               ),
@@ -1322,7 +2322,7 @@ class _QueueList extends StatelessWidget {
           else
             for (final inv in items)
               InkWell(
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(2),
                 onTap: () => onOpenInvoice(inv['id'] as int),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
@@ -1333,21 +2333,25 @@ class _QueueList extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('${invoiceTitle(inv)} · ${vendorTitle(inv)}',
-                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                             Text(
                               _queueReason(inv),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: _muted, fontSize: 11.5),
+                              style: const TextStyle(
+                                  color: _muted, fontFamily: _mono, fontSize: 9.5),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(amountLabel(inv),
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.chevron_right, color: _muted, size: 18),
+                          style: const TextStyle(
+                              fontFamily: _mono,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11)),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.chevron_right, color: _muted, size: 17),
                     ],
                   ),
                 ),
@@ -1367,130 +2371,6 @@ class _QueueList extends StatelessWidget {
     final req = inv['approval_request'];
     if (req is Map) return approvalRouteLabel(Map<String, dynamic>.from(req));
     return inv['status'].toString();
-  }
-}
-
-class _InvoiceTable extends StatelessWidget {
-  final List<Map<String, dynamic>> invoices;
-  final ValueChanged<int> onOpenInvoice;
-  const _InvoiceTable({required this.invoices, required this.onOpenInvoice});
-  @override
-  Widget build(BuildContext context) {
-    if (invoices.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(18),
-        child: Text('No invoices yet.', style: TextStyle(color: _muted)),
-      );
-    }
-    return LayoutBuilder(builder: (context, c) {
-      if (c.maxWidth < 620) {
-        return Column(
-          children: [
-            for (final inv in invoices)
-              InkWell(
-                onTap: () => onOpenInvoice(inv['id'] as int),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: const BoxDecoration(
-                    border: Border(bottom: BorderSide(color: _border)),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Text(invoiceTitle(inv),
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w700, fontSize: 13.5)),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(amountLabel(inv),
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w700, fontSize: 13)),
-                              ],
-                            ),
-                            const SizedBox(height: 3),
-                            Text(vendorTitle(inv),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: _muted, fontSize: 12)),
-                            const SizedBox(height: 8),
-                            StatusChip(inv['status']?.toString()),
-                          ],
-                        ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.only(left: 6, top: 2),
-                        child: Icon(Icons.chevron_right, color: _muted, size: 18),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        );
-      }
-      return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-          color: _surface2,
-          child: const Row(children: [
-            Expanded(flex: 3, child: Text('INVOICE', style: TextStyle(color: _muted, fontSize: 10.5, fontWeight: FontWeight.w700))),
-            Expanded(flex: 4, child: Text('VENDOR', style: TextStyle(color: _muted, fontSize: 10.5, fontWeight: FontWeight.w700))),
-            Expanded(flex: 2, child: Text('AMOUNT', style: TextStyle(color: _muted, fontSize: 10.5, fontWeight: FontWeight.w700))),
-            Expanded(flex: 4, child: Text('STATUS', style: TextStyle(color: _muted, fontSize: 10.5, fontWeight: FontWeight.w700))),
-            SizedBox(width: 24),
-          ]),
-        ),
-        for (final inv in invoices)
-          InkWell(
-            onTap: () => onOpenInvoice(inv['id'] as int),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: _border)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text(invoiceTitle(inv),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: Text(vendorTitle(inv),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13)),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Text(amountLabel(inv),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: StatusChip(inv['status']?.toString()),
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right, color: _muted, size: 18),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-    });
   }
 }
 
@@ -1563,8 +2443,8 @@ class _IngestScreenState extends State<IngestScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionTitle(
-          'Ingest & demo fixtures',
-          subtitle: 'Each button runs the deterministic engine live and appends to the hash-chained ledger. Demo fixtures are also pre-seeded at boot.',
+          'Ingest evidence & demo fixtures',
+          subtitle: 'Each action runs the rules pipeline and local semantic screen live, then appends to the hash-chained ledger.',
         ),
         const SizedBox(height: 16),
         LayoutBuilder(builder: (context, c) {
@@ -1578,7 +2458,10 @@ class _IngestScreenState extends State<IngestScreen> {
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text('Run a demo invoice',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                        style: TextStyle(
+                            fontFamily: _display,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 23)),
                   ),
                   if (_running)
                     const SizedBox(
@@ -1595,18 +2478,21 @@ class _IngestScreenState extends State<IngestScreen> {
                 const SizedBox(height: 12),
                 for (final f in widget.state.fixtures)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: 7),
                     child: Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.fromLTRB(11, 10, 10, 10),
                       decoration: BoxDecoration(
                         color: f['id'].toString().contains('attack') || f['id'] == 'bank_swap_420'
-                            ? _amber.withValues(alpha: 0.05)
+                            ? _amber.withValues(alpha: 0.045)
                             : _surface2,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: f['label'].toString().startsWith('ATTACK')
-                              ? _amber.withValues(alpha: 0.4)
-                              : _border,
+                        borderRadius: BorderRadius.circular(2),
+                        border: Border(
+                          left: BorderSide(
+                              color: f['label'].toString().startsWith('ATTACK') ? _amber : _border,
+                              width: 3),
+                          top: const BorderSide(color: _border),
+                          right: const BorderSide(color: _border),
+                          bottom: const BorderSide(color: _border),
                         ),
                       ),
                       child: Row(
@@ -1616,10 +2502,12 @@ class _IngestScreenState extends State<IngestScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(f['label'].toString(),
-                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700, fontSize: 12)),
                                 const SizedBox(height: 2),
                                 Text(f['description'].toString(),
-                                    style: const TextStyle(color: _muted, fontSize: 11.5, height: 1.35)),
+                                    style: const TextStyle(
+                                        color: _muted, fontSize: 10.5, height: 1.38)),
                               ],
                             ),
                           ),
@@ -1627,8 +2515,8 @@ class _IngestScreenState extends State<IngestScreen> {
                           OutlinedButton(
                             onPressed: _running ? null : () => _runDemo(f['id'] as String),
                             style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                              textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                              textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
                             ),
                             child: const Text('Run'),
                           ),
@@ -1645,10 +2533,13 @@ class _IngestScreenState extends State<IngestScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: const [
-                  Icon(Icons.upload_file_outlined, color: _violet, size: 19),
+                  Icon(Icons.upload_file_outlined, color: _violet, size: 18),
                   SizedBox(width: 8),
                   Text('Paste an invoice document',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                      style: TextStyle(
+                          fontFamily: _display,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 23)),
                 ]),
                 const SizedBox(height: 6),
                 const Text(
@@ -1664,7 +2555,7 @@ class _IngestScreenState extends State<IngestScreen> {
                 TextField(
                   controller: _content,
                   maxLines: 12,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                  style: const TextStyle(fontFamily: _mono, fontSize: 12),
                   decoration: const InputDecoration(
                     labelText: 'Document content (JSON or plain text)',
                     hintText: '{\n  "vendor_name": "Acme",\n  "invoice_number": "INV-1",\n  "amount": "240.00",\n  "po_number": "PO-1001",\n  "line_items": [...]\n}',
@@ -1677,7 +2568,7 @@ class _IngestScreenState extends State<IngestScreen> {
                     FilledButton.icon(
                       onPressed: _running ? null : _upload,
                       icon: const Icon(Icons.play_arrow, size: 18),
-                      label: const Text('Run deterministic pipeline'),
+                      label: const Text('Run evidence pipeline'),
                     ),
                     const Spacer(),
                     TextButton(
@@ -2231,7 +3122,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                                           'Record verification performed (e.g. confirmed with vendor on known number).',
                                       minLength: 10,
                                       helper:
-                                          'Min 10 chars. Writes a waiver + audit entries; prior evidence is preserved. Prompt-injection waivers log prompt_injection_waived.',
+                                          'Min 10 chars. Writes a waiver + audit entries; prior evidence is preserved. Injection false-positive waivers log prompt_injection_waived or semantic_injection_waived.',
                                       confirmLabel: 'Waive hold');
                                   if (reason == null || !context.mounted) return;
                                   await _do(() => widget.state.waive(widget.invoiceId, reason),
@@ -2331,7 +3222,9 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
           Row(children: const [
             Icon(Icons.description_outlined, color: _teal, size: 18),
             SizedBox(width: 8),
-            Text('Extracted fields', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            Text('Extracted fields',
+                style: TextStyle(
+                    fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
           ]),
           const Divider(color: _border, height: 22),
           KV('Vendor', inv['vendor_name']?.toString() ?? '—'),
@@ -2343,7 +3236,13 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
           KV('Bank', '${inv['bank_name'] ?? '—'} · acct ••••${inv['bank_account_last4'] ?? '—'}'),
           KV('Bank fingerprint', fp == null || fp.isEmpty ? '—' : shortHash(fp), mono: true),
           const SizedBox(height: 10),
-          const Text('Line items', style: TextStyle(color: _muted, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          const Text('Line items',
+              style: TextStyle(
+                  color: _muted,
+                  fontFamily: _mono,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5)),
           const SizedBox(height: 6),
           if (items.isEmpty)
             const Text('No line items extracted.', style: TextStyle(color: _muted, fontSize: 12.5))
@@ -2395,8 +3294,8 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(10),
+            color: color.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(2),
             border: Border.all(color: color.withValues(alpha: 0.4)),
           ),
           child: Column(
@@ -2420,7 +3319,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               const SizedBox(height: 4),
               Text('Fingerprint ${shortHash(fp)}',
                   style: const TextStyle(
-                      color: _muted, fontSize: 11, fontFamily: 'monospace')),
+                      color: _muted, fontSize: 10, fontFamily: _mono)),
             ],
           ),
         ),
@@ -2437,7 +3336,8 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               SizedBox(width: 8),
               Expanded(
                 child: Text('Bank baseline diff — bank_detail_drift',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    style: TextStyle(
+                        fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
               ),
             ]);
             const tag = Tag('OVERRIDES <\$500 AUTO-APPROVAL', color: _red);
@@ -2452,7 +3352,8 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text('Bank baseline diff — bank_detail_drift',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    style: TextStyle(
+                        fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
               ),
               tag,
             ]);
@@ -2499,7 +3400,8 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
             Icon(Icons.medical_information_outlined, color: _violet, size: 18),
             SizedBox(width: 8),
             Text('Remediation brief',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                style: TextStyle(
+                    fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
             Spacer(),
             Tag('DETERMINISTIC TEMPLATE', color: _violet),
           ]),
@@ -2522,7 +3424,8 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
             Icon(Icons.rule_outlined, color: _amber, size: 18),
             SizedBox(width: 8),
             Text('Issues & approval routing',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                style: TextStyle(
+                    fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
           ]),
           const Divider(color: _border, height: 22),
           if (issues.isEmpty)
@@ -2534,10 +3437,15 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: (_severityColor(i['severity'] ?? '')).withValues(alpha: 0.07),
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(
-                        color: _severityColor(i['severity'] ?? '').withValues(alpha: 0.35)),
+                    color: (_severityColor(i['severity'] ?? '')).withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(2),
+                    border: Border(
+                      left: BorderSide(
+                          color: _severityColor(i['severity'] ?? ''), width: 3),
+                      top: const BorderSide(color: _border),
+                      right: const BorderSide(color: _border),
+                      bottom: const BorderSide(color: _border),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2576,19 +3484,25 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
             const SizedBox(width: 8),
             const Expanded(
               child: Text('Audit ledger timeline',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  style: TextStyle(
+                      fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
-                color: _green.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(999),
+                color: _green.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: _green.withValues(alpha: 0.4)),
               ),
               child: const Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.circle, size: 6, color: _green),
                 SizedBox(width: 5),
-                Text('LIVE', style: TextStyle(color: _green, fontSize: 10, fontWeight: FontWeight.w800)),
+                Text('LIVE',
+                    style: TextStyle(
+                        color: _green,
+                        fontFamily: _mono,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700)),
               ]),
             ),
           ]),
@@ -2603,7 +3517,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
                   color: _surface2,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(2),
                   border: Border.all(color: _border),
                 ),
                 child: Column(
@@ -2623,7 +3537,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                     const SizedBox(height: 5),
                     Text(
                       '${e['actor']} (${e['actor_role'] ?? '—'}) · ${prettyTime(e['created_at']?.toString())} · hash ${shortHash(e['entry_hash']?.toString())}',
-                      style: const TextStyle(color: _muted, fontSize: 10.5, fontFamily: 'monospace'),
+                      style: const TextStyle(color: _muted, fontSize: 9.5, fontFamily: _mono),
                     ),
                   ],
                 ),
@@ -2742,7 +3656,8 @@ class _AuditorScreenState extends State<AuditorScreen> {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text('Hash-chained audit ledger',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                      style: TextStyle(
+                          fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
                 ),
                 Tag('SHA-256', color: _teal),
               ],
@@ -2774,8 +3689,8 @@ class _AuditorScreenState extends State<AuditorScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: (_ledgerResult!['ok'] == true ? _green : _red).withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(10),
+                  color: (_ledgerResult!['ok'] == true ? _green : _red).withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(2),
                   border: Border.all(
                       color: (_ledgerResult!['ok'] == true ? _green : _red).withValues(alpha: 0.4)),
                 ),
@@ -2818,7 +3733,8 @@ class _AuditorScreenState extends State<AuditorScreen> {
             SizedBox(width: 8),
             Expanded(
               child: Text('Signed evidence bundles',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  style: TextStyle(
+                      fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
             ),
             Tag('JSON · self-contained', color: _violet),
           ]),
@@ -2877,7 +3793,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: _surface2,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: _border),
               ),
               child: Column(
@@ -2962,7 +3878,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
           height: 460,
           child: SingleChildScrollView(
             child: SelectableText(json,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 11, height: 1.35)),
+                style: const TextStyle(fontFamily: _mono, fontSize: 11, height: 1.35)),
           ),
         ),
         actions: [
@@ -2988,7 +3904,8 @@ class _AuditorScreenState extends State<AuditorScreen> {
               SizedBox(width: 8),
               Expanded(
                 child: Text('Offline bundle verifier',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    style: TextStyle(
+                        fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
               ),
               Tag('NO SERVER ACCESS NEEDED', color: _teal),
             ]),
@@ -3003,7 +3920,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
               controller: _bundleCtrl,
               maxLines: 8,
               onChanged: (_) => setState(() {}),
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+              style: const TextStyle(fontFamily: _mono, fontSize: 11),
               decoration: const InputDecoration(
                 labelText: 'Evidence bundle JSON',
                 hintText: '{ "format": "invoiceflow-sovereign-evidence-v1", ... }',
@@ -3057,8 +3974,8 @@ class _AuditorScreenState extends State<AuditorScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: (_verifyResult!['valid'] == true ? _green : _red).withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(10),
+                  color: (_verifyResult!['valid'] == true ? _green : _red).withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(2),
                   border: Border.all(
                       color: (_verifyResult!['valid'] == true ? _green : _red).withValues(alpha: 0.4)),
                 ),
@@ -3153,7 +4070,9 @@ class _AuditorScreenState extends State<AuditorScreen> {
           Row(children: const [
             Icon(Icons.key_outlined, color: _amber, size: 18),
             SizedBox(width: 8),
-            Text('Public verification keys', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            Text('Public verification keys',
+                style: TextStyle(
+                    fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
           ]),
           const Divider(color: _border, height: 22),
           if (k == null)

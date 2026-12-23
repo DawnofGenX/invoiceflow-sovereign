@@ -1,5 +1,6 @@
 /// Pure deterministic engine types for InvoiceFlow Sovereign.
-/// No network, no LLM, no external AI calls live in this engine.
+/// No network, no external AI calls, and no dependencies live here. Local
+/// pure-Dart semantic inference is invoked separately by the pipeline.
 library;
 
 class LineItem {

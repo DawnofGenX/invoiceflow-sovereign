@@ -153,9 +153,10 @@ class InvoiceService {
         _ => InvoiceStatus.error,
       };
 
-  /// Ingest an invoice document through the deterministic pipeline, persist it,
-  /// write every rule trace to the hash-chained audit ledger, and sign a
-  /// checkpoint. No external AI calls are possible in this path.
+  /// Ingest an invoice document through the rules pipeline (including the
+  /// local pure-CPU semantic screen), persist it, write every rule trace to the
+  /// hash-chained audit ledger, and sign a checkpoint. No external AI calls are
+  /// possible in this path.
   static Future<Invoice> processInvoice(
     Session session, {
     required String fileName,
@@ -471,7 +472,9 @@ class InvoiceService {
         reason: trimmed,
         ruleToken: tokens.contains('prompt_injection_check')
             ? 'prompt_injection_check'
-            : (tokens.isEmpty ? 'manual_review' : tokens.first),
+            : (tokens.contains('semantic_injection_check')
+                ? 'semantic_injection_check'
+                : (tokens.isEmpty ? 'manual_review' : tokens.first)),
         createdAt: now,
       ),
     );
@@ -502,6 +505,25 @@ class InvoiceService {
         confidence: 1.0,
         ruleFired: 'prompt_injection_waived',
         inputSnapshot: jsonEncode({'invoice_id': invoiceId}),
+        outputSnapshot: jsonEncode({'waiver_reason': trimmed}),
+      );
+    }
+
+    if (tokens.contains('semantic_injection_check')) {
+      await LedgerService.appendAudit(
+        session,
+        invoiceId: invoiceId,
+        actor: ctx.user.email,
+        actorRole: ctx.role,
+        action: 'waiver_decision',
+        reasoning:
+            'Semantic-injection hold waived by manager ${ctx.user.email} with recorded reason: $trimmed. Prior audit entries and local-model score are preserved unaltered.',
+        confidence: 1.0,
+        ruleFired: 'semantic_injection_waived',
+        inputSnapshot: jsonEncode({
+          'invoice_id': invoiceId,
+          'model_id': 'invoiceflow-semantic-guard-distil-v1',
+        }),
         outputSnapshot: jsonEncode({'waiver_reason': trimmed}),
       );
     }

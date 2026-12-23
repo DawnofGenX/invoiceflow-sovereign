@@ -1,3 +1,5 @@
+import '../ai/semantic_guard.dart';
+
 /// Truthful sovereignty attestation builder/validator.
 /// Hosted demo runs on Serverpod Cloud (Frankfurt, EU) — it is NEVER described
 /// as air-gapped. It is zero-external-AI-egress / sovereign-by-design.
@@ -11,6 +13,7 @@ Map<String, dynamic> buildAttestation({
 }) {
   return {
     'engine_id': engineId,
+    'local_ai_model': SemanticGuardEngine.metadata(),
     'external_ai_calls': 0,
     'egress_policy': 'deny-external-ai',
     'hosting': 'serverpod-cloud (eu-frankfurt)',
@@ -64,6 +67,16 @@ AttestationValidation validateAttestation(dynamic attestation) {
   }
   if (a['external_ai_calls'] != 0) {
     errors.add('external_ai_calls must be 0 (zero external AI egress)');
+  }
+  final localAi = a['local_ai_model'];
+  if (localAi != null) {
+    if (localAi is! Map ||
+        localAi['model_id'] != SemanticGuardEngine.modelId ||
+        localAi['runtime'] != 'pure-dart-cpu' ||
+        localAi['external_calls'] != 0) {
+      errors.add(
+          'local_ai_model must disclose the pure-Dart distilled model with zero external calls');
+    }
   }
   if (a['egress_policy'] != 'deny-external-ai') {
     errors.add('egress_policy must be deny-external-ai');

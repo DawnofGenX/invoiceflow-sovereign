@@ -1,5 +1,6 @@
 # InvoiceFlow Sovereign — CodeStorm Build Spec (v1.0)
-Status: SPECIFIED (all grill decisions CONFIRMED) · Date: 2026-12-19 IST
+Status: HISTORICAL SPECIFIED v1.0 (all grill decisions CONFIRMED) · Date: 2026-12-19 IST
+Update 2026-12-23: local distilled CPU semantic screen was added after the initial deterministic-only MVP; it is assistive, deterministic rules remain authoritative, and no external AI calls occur. See `ai/distill/README.md`.
 Owner: Priyansh (solo) · Target: CodeStorm (IGDTUW, Unstop id 1854921) · Deadline: 20 Jan 2027, 23:59 IST
 Deployment gate: live app MUST be on Serverpod Cloud (voucher CODESTORM-DEC12-26-STARTER) and submitted with its working URL.
 

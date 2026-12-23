@@ -45,6 +45,8 @@ String _actionFor(String token) {
       return 'Manager must verify the bank details once; after verification, lock the vendor bank fingerprint baseline.';
     case 'prompt_injection_check':
       return 'Quarantine document; inspect hidden/override content. A manager may waive only with a recorded reason if the text is a legitimate footnote.';
+    case 'semantic_injection_check':
+      return 'Review the quoted paraphrase and local-model score. A manager may waive only with a recorded reason if the flagged language is legitimate invoice wording.';
     case 'duplicate_detected':
       return 'Investigate potential duplicate; reject or merge with the existing invoice before any payment.';
     case 'po_mismatch':

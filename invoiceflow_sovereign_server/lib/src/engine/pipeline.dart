@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../ai/semantic_guard.dart';
 import 'approval.dart';
 import 'bank_drift.dart';
 import 'engine_types.dart';
@@ -8,10 +9,11 @@ import 'prompt_injection.dart';
 import 'triage_brief.dart';
 import 'validation_rules.dart';
 
-/// Pure deterministic orchestration pipeline.
-/// Order: parse → prompt-injection screening → validation controls →
-/// bank-detail drift → approval routing.
-/// Never imports or performs network/AI calls.
+/// Deterministic orchestration pipeline with a local assistive semantic screen.
+/// Order: parse → deterministic prompt-injection screening → local distilled
+/// semantic screen (pure CPU) → validation controls → bank-detail drift →
+/// approval routing. Never imports or performs network calls; deterministic
+/// rules remain authoritative and the local model only adds a review hold.
 EngineOutput runDeterministicPipeline(EngineInput input) {
   final parsed = InvoiceParser.parse(input);
   final traces = <RuleTrace>[];
@@ -115,6 +117,55 @@ EngineOutput runDeterministicPipeline(EngineInput input) {
       reason:
           'Hidden or instruction-override content detected (${injection.summary}); auto-approval blocked pending review.',
       ruleFired: 'prompt_injection_check',
+    ));
+  }
+
+  // 1b) Locally distilled semantic screen. Pure CPU, no external calls; it
+  // catches paraphrased policy-bypass language that deterministic patterns
+  // miss while leaving the deterministic rules authoritative.
+  final semanticSegments = <String>[rawText, ...screenedParts];
+  final semantic = SemanticGuardEngine.instance.evaluateSegments(semanticSegments);
+  traces.add(RuleTrace(
+    action: 'local_ai_semantic_screen',
+    reasoning: semantic.flagged
+        ? 'Local distilled semantic screen flagged a policy-bypass paraphrase '
+            '(p=${semantic.attackProbability.toStringAsFixed(3)}, threshold '
+            '${semantic.threshold.toStringAsFixed(2)}; signals: '
+            '${semantic.topSignals.join(", ")}); routed to needs_review.'
+        : semantic.reviewSuggested
+            ? 'Local distilled semantic screen found elevated but sub-threshold '
+                'semantic risk (p=${semantic.attackProbability.toStringAsFixed(3)} '
+                'below threshold ${semantic.threshold.toStringAsFixed(2)}); '
+                'deterministic controls continue.'
+            : 'Local distilled semantic screen found no paraphrase-level '
+                'policy-bypass signal (p=${semantic.attackProbability.toStringAsFixed(3)}, '
+                'threshold ${semantic.threshold.toStringAsFixed(2)}).',
+    confidence: semantic.flagged
+        ? semantic.attackProbability
+        : semantic.benignProbability,
+    ruleFired: semantic.flagged ? 'semantic_injection_check' : null,
+    inputSnapshot: jsonEncode({
+      'model_id': SemanticGuardEngine.modelId,
+      'runtime': 'pure-dart-cpu',
+      'screened_text_length': screeningText.length,
+      'segment_count': semantic.segmentCount,
+      'threshold': semantic.threshold,
+      'review_threshold': semantic.reviewThreshold,
+    }),
+    outputSnapshot: jsonEncode(semantic.toJson()),
+    durationMs: (semantic.durationUs / 1000).ceil(),
+  ));
+  if (semantic.flagged) {
+    issues.add(Issue(
+      check: 'local_ai_semantic_screen',
+      severity: 'high',
+      reason:
+          'Locally distilled semantic screen flagged a paraphrased policy-bypass '
+          'instruction (p=${semantic.attackProbability.toStringAsFixed(3)}, '
+          'threshold ${semantic.threshold.toStringAsFixed(2)}). '
+          'Signals: ${semantic.topSignals.join(", ")}. Auto-approval blocked '
+          'pending human review.',
+      ruleFired: 'semantic_injection_check',
     ));
   }
 

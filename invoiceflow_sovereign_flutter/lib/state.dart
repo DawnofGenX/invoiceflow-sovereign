@@ -17,6 +17,7 @@ class AppState extends ChangeNotifier {
   String? role;
   Map<String, dynamic> metrics = {};
   List<Map<String, dynamic>> invoices = [];
+  List<Map<String, dynamic>> auditEntries = [];
   List<Map<String, dynamic>> fixtures = [];
   List<Map<String, dynamic>> vendors = [];
   Map<String, dynamic>? attestation;
@@ -72,6 +73,7 @@ class AppState extends ChangeNotifier {
     role = null;
     metrics = {};
     invoices = [];
+    auditEntries = [];
     fixtures = [];
     vendors = [];
     attestation = null;
@@ -105,6 +107,7 @@ class AppState extends ChangeNotifier {
       client.invoice.listVendors(t),
       client.attestation.getAttestation(t),
       client.export.getPublicKeys(t),
+      client.audit.listEntries(t),
     ]);
     metrics = _asMap(results[0]);
     invoices = _asList(results[1]);
@@ -112,6 +115,7 @@ class AppState extends ChangeNotifier {
     vendors = _asList(results[3]);
     attestation = _asMap(results[4]);
     keys = _asMap(results[5]);
+    auditEntries = _asList(results[6]);
   }
 
   Future<Map<String, dynamic>> detail(int id) async {
