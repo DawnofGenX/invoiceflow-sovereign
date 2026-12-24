@@ -4,16 +4,16 @@
 - Web: https://invoiceflow-sovereign.serverpod.space/
 - API: https://invoiceflow-sovereign.api.serverpod.space/
 - Project: `invoiceflow-sovereign` (Starter, DB enabled, linked locally via `.scloud/scloud_server_dir`; Flutter web bundled with local CanvasKit `--no-web-resources-cdn`).
-- Deployed 24 Dec 2026 with the auth/workspace/browser-OCR release. Serverpod Cloud runs the pending migration (`20261224191240107`: workspace tables, `workspaceId` defaults, workspace-scoped indexes, `authUserId`, `AuthSession.workspaceId`) during deploy.
+- Deployed 24 Dec 2026 at commit `cf89364` with the auth/workspace/browser-OCR release. Serverpod Cloud ran migration `20261224191240107` (workspace tables, `workspaceId` defaults, workspace-scoped indexes, `authUserId`, `AuthSession.workspaceId`) during deploy.
 - **Verified live:**
   - Health endpoint truthful: `external_ai_calls: 0`, `air_gapped_profile: false`, local distilled model metadata, platform TLS, per-workspace ledger head.
   - Real email/password sign-in through Serverpod's email IDP; session restored after full page reload; sign-out clears both the app session and the Serverpod device session; invalid password shows a clear error.
   - Meridian Components seeded workspace loads with scoped invoices, ledger, attestation, keys; new workspaces start empty.
   - Manager-only Members & Settings: member list, role controls, rename, leave/remove safeguards; single-use 7-day invite created (shown once), listed, and revocable.
-  - Browser-local OCR upload: scanned PDF parsed to `INV-DEMO-336` / `$333.00` / `PO-9106` with `LOCAL BROWSER OCR` source card and audit trace; blank PNG failed closed to `needs_review` with `ocr_diagnostics` and `local_engine_unavailable`.
+  - Browser-local OCR upload: scanned PDF and JPG both parsed to `INV-DEMO-336` / `$333.00` / `PO-9106` with `LOCAL BROWSER OCR` source card and audit trace; structured JSON upload parsed `INV-DEMO-334`; blank PNG failed closed to `needs_review` with `ocr_diagnostics` and `local_engine_unavailable`; OTP passwordless endpoints removed.
   - Auditor Console: chain + latest checkpoint PASS; invoice bundle export; offline verifier PASS; 1-character tamper FAIL with broken entry reference; key fingerprints copy.
   - Dark default + optional light Evidence Custody on desktop/mobile; mobile drawer navigation and stacked evidence cards.
-  - Captures: `.impeccable/review/live2/`.
+  - Captures: `.impeccable/review/live2/` (15 curated final desktop/mobile dark+light screenshots).
 - **Remaining user action:** register + submit on Unstop with the live URL before **20 Jan 2027, 23:59 IST**.
 
 ## Your two account actions

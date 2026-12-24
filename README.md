@@ -11,7 +11,7 @@ CodeStorm: IGDTUW online solo hackathon on Unstop — submission deadline **20 J
 - **Web app:** https://invoiceflow-sovereign.serverpod.space/
 - **API:** https://invoiceflow-sovereign.api.serverpod.space/
 - **Serverpod Cloud project:** `invoiceflow-sovereign` (Starter plan, Frankfurt EU)
-- **Verified live 24 Dec 2026:** real email/password auth via Serverpod's email IDP; Meridian Components seeded workspace; live OCR upload (`sample_scanned_invoice.pdf` → `INV-DEMO-336`, `$333.00`, `PO-9106`); empty-OCR fail-closed to `needs_review` with visible diagnostics; Manager Members & Settings with single-use 7-day invite creation/revocation; session persistence across reload; Auditor chain verification PASS, evidence export, offline verifier PASS and 1-character tamper FAIL; dark/light desktop and mobile layouts. Captures: `.impeccable/review/live2/` and `docs/screenshots/`.
+- **Verified live 24 Dec 2026 (final build `cf89364`):** real email/password auth via Serverpod's email IDP (OTP endpoints removed); Meridian Components seeded workspace; browser-local OCR uploads from scanned PDF **and JPG** (`sample_scanned_invoice.pdf`/`.jpg` → `INV-DEMO-336`, `$333.00`, `PO-9106`) plus structured JSON upload (`INV-DEMO-334`); empty-OCR PNG fail-closed to `needs_review` with visible OCR diagnostics; Manager Members & Settings with single-use 7-day invite creation/revocation; session persistence across reload; Auditor chain verification PASS, evidence export, offline verifier PASS and 1-character tamper FAIL; dark/light desktop and mobile layouts (15 curated captures in `.impeccable/review/live2/`).
 
 ## Honest positioning
 
@@ -116,7 +116,7 @@ The browser OCR bundle is ~9.3 MB (required only on first OCR use, cached by the
 - **Static analysis:** `dart analyze lib` (server + client) and `flutter analyze` — clean (only pre-existing informational lints in untouched engine files).
 - **Web build:** `flutter build web --base-href / --no-web-resources-cdn --no-wasm-dry-run` succeeds with `assets/assets/ocr/**` included.
 - **Browser OCR smoke (standalone):** text PDF, scanned PDF, mixed PDF, PNG, JPG, short-text PDF; assets fetched only from app origin; zero external requests; caller buffers intact.
-- **Live browser verification:** `.impeccable/review/live2/` (login dark/light, manager dashboard dark/light, Members & Settings, invite creation, reload session restore, scanned-PDF OCR detail, OCR-fail-closed diagnostics, Auditor chain PASS/export/offline verify, mobile login/error/light, mobile dashboard, mobile auditor). Additional captures in `.impeccable/review/` and `docs/screenshots/`.
+- **Live browser verification:** `.impeccable/review/live2/` — 15 curated final captures: desktop login dark/light, dashboard dark/light, Members & Settings, Auditor console with chain/attestation/export, JPG-OCR detail, JSON detail, OCR-fail-closed diagnostics; mobile login light/dark/error, dashboard dark/light, mobile Auditor console. Historical captures remain in `docs/screenshots/`.
 - `docs/proof/` — earlier unit/offline-verifier/PDF proof artifacts (historical).
 - `invoiceflow_sovereign_client/tool/smoke.dart` — authenticated RPC smoke check (set `INVOICE_TOKEN`; health works without a token).
 - `invoiceflow_sovereign_client/tool/make_bundle.dart` — fresh export + 1-character tamper check (requires `INVOICE_TOKEN`).
