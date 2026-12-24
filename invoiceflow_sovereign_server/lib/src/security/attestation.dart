@@ -41,7 +41,7 @@ Map<String, dynamic> buildAttestation({
       'head_entry_hash': ledgerHeadHash,
     },
     'honesty_note':
-        'Hosted demo is zero-external-AI-egress and single-tenant on Serverpod Cloud (Frankfurt EU); it is not air-gapped. True air-gap requires the self-hosted on-prem profile. Transport TLS is platform-controlled.',
+        'Hosted service is zero-external-AI-egress and isolates each workspace on Serverpod Cloud (Frankfurt EU); it is not air-gapped. True air-gap requires the self-hosted on-prem profile. Transport TLS is platform-controlled. Each workspace has its own invoices, ledger, PQC keys, and memberships.',
     'generated_at': (generatedAt ?? DateTime.now()).toUtc().toIso8601String(),
   };
 }

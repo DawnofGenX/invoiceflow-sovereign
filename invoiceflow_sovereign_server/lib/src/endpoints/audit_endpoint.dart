@@ -9,28 +9,54 @@ import '../services/ledger_service.dart';
 import '../services/serialization.dart';
 
 class AuditEndpoint extends Endpoint {
+  static Future<Invoice> _requireInvoice(
+    Session session,
+    int workspaceId,
+    int invoiceId,
+  ) async {
+    final invoice = await Invoice.db.findFirstRow(
+      session,
+      where: (t) => t.id.equals(invoiceId) & t.workspaceId.equals(workspaceId),
+    );
+    if (invoice == null) {
+      throw ApiException(
+        code: 'NOT_FOUND',
+        message: 'Invoice $invoiceId not found.',
+      );
+    }
+    return invoice;
+  }
+
   Future<String> listEntries(
     Session session,
     String token, {
     int? invoiceId,
   }) async {
-    await AuthService.require(session, token);
+    final ctx = await AuthService.require(session, token);
+    if (invoiceId != null) {
+      await _requireInvoice(session, ctx.workspaceId, invoiceId);
+    }
     final entries = await AuditEntry.db.find(
       session,
-      where: invoiceId == null ? null : (t) => t.invoiceId.equals(invoiceId),
+      where: invoiceId == null
+          ? (t) => t.workspaceId.equals(ctx.workspaceId)
+          : (t) =>
+                t.workspaceId.equals(ctx.workspaceId) &
+                t.invoiceId.equals(invoiceId),
       orderBy: (t) => t.seq.asc(),
     );
     return jsonEncode(entries.map(auditEntryMap).toList());
   }
 
   Future<String> verifyLedger(Session session, String token) async {
-    await AuthService.require(session, token);
-    final entries = await LedgerService.allEntries(session);
+    final ctx = await AuthService.require(session, token);
+    final entries = await LedgerService.allEntries(session, ctx.workspaceId);
     final report = verifyChain(
       entries.map(LedgerService.auditEntryToChainMap).toList(),
     );
     final cps = await LedgerCheckpoint.db.find(
       session,
+      where: (t) => t.workspaceId.equals(ctx.workspaceId),
       orderBy: (t) => t.id.desc(),
       limit: 1,
     );
@@ -38,9 +64,12 @@ class AuditEndpoint extends Endpoint {
     String? checkpointError;
     if (cps.isNotEmpty) {
       try {
-        final decoded = jsonDecode(cps.first.signatureJson) as Map<String, dynamic>;
+        final decoded =
+            jsonDecode(cps.first.signatureJson) as Map<String, dynamic>;
         checkpointOk = verifyCheckpoint(decoded);
-        if (!checkpointOk) checkpointError = 'latest checkpoint signature invalid';
+        if (!checkpointOk) {
+          checkpointError = 'latest checkpoint signature invalid';
+        }
       } catch (e) {
         checkpointOk = false;
         checkpointError = 'checkpoint parse error: $e';
@@ -58,8 +87,11 @@ class AuditEndpoint extends Endpoint {
   }
 
   Future<String> metrics(Session session, String token) async {
-    await AuthService.require(session, token);
-    final invoices = await Invoice.db.find(session);
+    final ctx = await AuthService.require(session, token);
+    final invoices = await Invoice.db.find(
+      session,
+      where: (t) => t.workspaceId.equals(ctx.workspaceId),
+    );
     final byStatus = <String, int>{};
     var totalAmount = 0;
     for (final i in invoices) {
@@ -67,12 +99,16 @@ class AuditEndpoint extends Endpoint {
       byStatus[s] = (byStatus[s] ?? 0) + 1;
       totalAmount += i.amountCents;
     }
-    final ledgerEntries = await AuditEntry.db.count(session);
+    final ledgerEntries = await AuditEntry.db.count(
+      session,
+      where: (t) => t.workspaceId.equals(ctx.workspaceId),
+    );
     return jsonEncode({
       'total_invoices': invoices.length,
       'by_status': byStatus,
       'total_amount_cents': totalAmount,
-      'auto_approved': (byStatus['payment_scheduled'] ?? 0) + (byStatus['approved'] ?? 0),
+      'auto_approved':
+          (byStatus['payment_scheduled'] ?? 0) + (byStatus['approved'] ?? 0),
       'needs_review': byStatus['needs_review'] ?? 0,
       'awaiting_approval': byStatus['awaiting_approval'] ?? 0,
       'ledger_entries': ledgerEntries,
@@ -86,11 +122,18 @@ class AuditEndpoint extends Endpoint {
     String token, {
     int? invoiceId,
   }) async* {
-    await AuthService.require(session, token);
+    final ctx = await AuthService.require(session, token);
+    if (invoiceId != null) {
+      await _requireInvoice(session, ctx.workspaceId, invoiceId);
+    }
     final live = session.messages.createStream<AuditEntry>(liveAuditChannel);
     final recent = await AuditEntry.db.find(
       session,
-      where: invoiceId == null ? null : (t) => t.invoiceId.equals(invoiceId),
+      where: invoiceId == null
+          ? (t) => t.workspaceId.equals(ctx.workspaceId)
+          : (t) =>
+                t.workspaceId.equals(ctx.workspaceId) &
+                t.invoiceId.equals(invoiceId),
       orderBy: (t) => t.seq.desc(),
       limit: 60,
     );
@@ -98,7 +141,10 @@ class AuditEndpoint extends Endpoint {
       yield e;
     }
     await for (final e in live) {
-      if (invoiceId == null || e.invoiceId == invoiceId) yield e;
+      if (e.workspaceId == ctx.workspaceId &&
+          (invoiceId == null || e.invoiceId == invoiceId)) {
+        yield e;
+      }
     }
   }
 }

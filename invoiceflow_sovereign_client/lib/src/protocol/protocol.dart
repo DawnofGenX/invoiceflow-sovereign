@@ -35,6 +35,9 @@ import 'ledger_checkpoint.dart' as _ijuybtp4;
 import 'purchase_order.dart' as _i4elpxu0;
 import 'vendor.dart' as _ibixnps0;
 import 'waiver.dart' as _i1hmh36u;
+import 'workspace.dart' as _io6eoug6;
+import 'workspace_invite.dart' as _iikji7re;
+import 'workspace_member.dart' as _iidcmvkk;
 export 'api_exception.dart';
 export 'app_role.dart';
 export 'app_user.dart';
@@ -54,6 +57,9 @@ export 'ledger_checkpoint.dart';
 export 'purchase_order.dart';
 export 'vendor.dart';
 export 'waiver.dart';
+export 'workspace.dart';
+export 'workspace_invite.dart';
+export 'workspace_member.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -88,6 +94,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i4elpxu0.PurchaseOrder>,
           _isc.getType<_ibixnps0.Vendor>,
           _isc.getType<_i1hmh36u.Waiver>,
+          _isc.getType<_io6eoug6.Workspace>,
+          _isc.getType<_iikji7re.WorkspaceInvite>,
+          _isc.getType<_iidcmvkk.WorkspaceMember>,
           _isc.getType<_iozummgq.ApiException?>,
           _isc.getType<_iiuiw5y4.AppRole?>,
           _isc.getType<_i2j2xfrn.AppUser?>,
@@ -107,6 +116,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i4elpxu0.PurchaseOrder?>,
           _isc.getType<_ibixnps0.Vendor?>,
           _isc.getType<_i1hmh36u.Waiver?>,
+          _isc.getType<_io6eoug6.Workspace?>,
+          _isc.getType<_iikji7re.WorkspaceInvite?>,
+          _isc.getType<_iidcmvkk.WorkspaceMember?>,
         ],
         modules: const [
           _iaic.Protocol.new,
@@ -132,6 +144,9 @@ class Protocol extends _isc.SerializationManager
           'PurchaseOrder',
           'Vendor',
           'Waiver',
+          'Workspace',
+          'WorkspaceInvite',
+          'WorkspaceMember',
         ],
       );
 
@@ -216,6 +231,15 @@ class Protocol extends _isc.SerializationManager
     if (t == _i1hmh36u.Waiver) {
       return _i1hmh36u.Waiver.fromJson(data) as T;
     }
+    if (t == _io6eoug6.Workspace) {
+      return _io6eoug6.Workspace.fromJson(data) as T;
+    }
+    if (t == _iikji7re.WorkspaceInvite) {
+      return _iikji7re.WorkspaceInvite.fromJson(data) as T;
+    }
+    if (t == _iidcmvkk.WorkspaceMember) {
+      return _iidcmvkk.WorkspaceMember.fromJson(data) as T;
+    }
     if (t == _isc.getType<_iozummgq.ApiException?>()) {
       return (data != null ? _iozummgq.ApiException.fromJson(data) : null) as T;
     }
@@ -279,6 +303,17 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_i1hmh36u.Waiver?>()) {
       return (data != null ? _i1hmh36u.Waiver.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_io6eoug6.Workspace?>()) {
+      return (data != null ? _io6eoug6.Workspace.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iikji7re.WorkspaceInvite?>()) {
+      return (data != null ? _iikji7re.WorkspaceInvite.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iidcmvkk.WorkspaceMember?>()) {
+      return (data != null ? _iidcmvkk.WorkspaceMember.fromJson(data) : null)
+          as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
       className: rawDataClassName,
@@ -313,6 +348,9 @@ class Protocol extends _isc.SerializationManager
       _i4elpxu0.PurchaseOrder => 'PurchaseOrder',
       _ibixnps0.Vendor => 'Vendor',
       _i1hmh36u.Waiver => 'Waiver',
+      _io6eoug6.Workspace => 'Workspace',
+      _iikji7re.WorkspaceInvite => 'WorkspaceInvite',
+      _iidcmvkk.WorkspaceMember => 'WorkspaceMember',
       _ => null,
     };
   }
@@ -368,6 +406,12 @@ class Protocol extends _isc.SerializationManager
         return 'Vendor';
       case _i1hmh36u.Waiver():
         return 'Waiver';
+      case _io6eoug6.Workspace():
+        return 'Workspace';
+      case _iikji7re.WorkspaceInvite():
+        return 'WorkspaceInvite';
+      case _iidcmvkk.WorkspaceMember():
+        return 'WorkspaceMember';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -446,6 +490,15 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'Waiver') {
       return deserialize<_i1hmh36u.Waiver>(data['data']);
+    }
+    if (dataClassName == 'Workspace') {
+      return deserialize<_io6eoug6.Workspace>(data['data']);
+    }
+    if (dataClassName == 'WorkspaceInvite') {
+      return deserialize<_iikji7re.WorkspaceInvite>(data['data']);
+    }
+    if (dataClassName == 'WorkspaceMember') {
+      return deserialize<_iidcmvkk.WorkspaceMember>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iaic.Protocol().deserializeByClassName({

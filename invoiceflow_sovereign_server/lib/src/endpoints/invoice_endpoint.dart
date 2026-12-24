@@ -6,43 +6,12 @@ import '../engine/engine_types.dart';
 import '../engine/pdf_text.dart';
 import '../generated/protocol.dart';
 import '../services/auth_service.dart';
-import '../services/demo_fixtures.dart';
 import '../services/invoice_service.dart';
 import '../services/ledger_service.dart';
 import '../services/seed_service.dart';
 import '../services/serialization.dart';
 
 class InvoiceEndpoint extends Endpoint {
-  Future<String> demoFixturesList(Session session, String token) async {
-    await AuthService.require(session, token);
-    return jsonEncode(demoFixtures.map((f) => f.toMap()).toList());
-  }
-
-  /// Ingest a demo fixture server-side (used by Upload screen "try demo").
-  Future<String> ingestDemo(
-    Session session,
-    String token,
-    String demoId,
-  ) async {
-    final ctx = await AuthService.require(
-      session,
-      token,
-      allowedRoles: const {'operator', 'manager'},
-    );
-    await SeedService.ensureSeeded(session);
-    final f = fixtureById(demoId);
-    if (f == null) throw ApiException(code: 'UNKNOWN_FIXTURE', message: 'Unknown demo fixture: $demoId');
-    final inv = await InvoiceService.processInvoice(
-      session,
-      fileName: f.fileName,
-      rawText: f.rawText,
-      structured: f.structured,
-      actor: ctx.user.email,
-      actorRole: ctx.role,
-    );
-    return _detailPayload(session, inv.id!);
-  }
-
   /// Ingest an uploaded JSON or plain-text file (base64 content).
   /// Binary/scanned documents fail closed with local_engine_unavailable.
   Future<String> uploadInvoice(
@@ -99,6 +68,8 @@ class InvoiceEndpoint extends Endpoint {
       } else {
         rawText = utf8.decode(bytes, allowMalformed: true);
       }
+    } on ApiException {
+      rethrow;
     } on FormatException {
       throw ApiException(code: 'INVALID_FILE_ENCODING', message: 'Upload content must be valid base64-encoded JSON or UTF-8 text.');
     } catch (_) {
@@ -106,13 +77,48 @@ class InvoiceEndpoint extends Endpoint {
     }
     final inv = await InvoiceService.processInvoice(
       session,
+      workspaceId: ctx.workspaceId,
       fileName: fileName,
       rawText: rawText,
       structured: structured,
       actor: ctx.user.email,
       actorRole: ctx.role,
     );
-    return _detailPayload(session, inv.id!);
+    return _detailPayload(session, ctx.workspaceId, inv.id!);
+  }
+
+  /// Ingest text produced by local browser OCR for a scanned PDF or image.
+  Future<String> uploadOcrText(
+    Session session,
+    String token,
+    String fileName,
+    String ocrText, {
+    String? ocrDiagnostics,
+  }) async {
+    final ctx = await AuthService.require(
+      session,
+      token,
+      allowedRoles: const {'operator', 'manager'},
+    );
+    await SeedService.ensureSeeded(session);
+    final trimmed = ocrText.trim();
+    final diagnostics = <String, dynamic>{
+      'source': 'browser_ocr',
+      'engine': 'pdf.js + tesseract.js (local, English)',
+      'ocr_text_chars': trimmed.length,
+      if (ocrDiagnostics != null && ocrDiagnostics.trim().isNotEmpty)
+        'ocr_diagnostics': ocrDiagnostics.trim(),
+    };
+    final inv = await InvoiceService.processInvoice(
+      session,
+      workspaceId: ctx.workspaceId,
+      fileName: fileName,
+      rawText: trimmed,
+      ingestDiagnostics: diagnostics,
+      actor: ctx.user.email,
+      actorRole: ctx.role,
+    );
+    return _detailPayload(session, ctx.workspaceId, inv.id!);
   }
 
   Future<String> listInvoices(
@@ -120,9 +126,10 @@ class InvoiceEndpoint extends Endpoint {
     String token, {
     String? status,
   }) async {
-    await AuthService.require(session, token);
+    final ctx = await AuthService.require(session, token);
     final rows = await Invoice.db.find(
       session,
+      where: (t) => t.workspaceId.equals(ctx.workspaceId),
       orderBy: (t) => t.id.desc(),
     );
     final out = <Map<String, dynamic>>[];
@@ -131,7 +138,8 @@ class InvoiceEndpoint extends Endpoint {
       if (status != null && status.isNotEmpty && m['status'] != status) continue;
       final req = await ApprovalRequest.db.findFirstRow(
         session,
-        where: (t) => t.invoiceId.equals(inv.id),
+        where: (t) =>
+            t.workspaceId.equals(ctx.workspaceId) & t.invoiceId.equals(inv.id),
         orderBy: (t) => t.id.desc(),
       );
       if (req != null) m['approval_request'] = approvalRequestMap(req);
@@ -141,8 +149,8 @@ class InvoiceEndpoint extends Endpoint {
   }
 
   Future<String> getInvoice(Session session, String token, int id) async {
-    await AuthService.require(session, token);
-    return _detailPayload(session, id);
+    final ctx = await AuthService.require(session, token);
+    return _detailPayload(session, ctx.workspaceId, id);
   }
 
   Future<String> approve(Session session, String token, int id) async {
@@ -152,7 +160,7 @@ class InvoiceEndpoint extends Endpoint {
       allowedRoles: const {'manager'},
     );
     await InvoiceService.approve(session, ctx, id);
-    return _detailPayload(session, id);
+    return _detailPayload(session, ctx.workspaceId, id);
   }
 
   Future<String> reject(
@@ -167,7 +175,7 @@ class InvoiceEndpoint extends Endpoint {
       allowedRoles: const {'manager'},
     );
     await InvoiceService.reject(session, ctx, id, reason);
-    return _detailPayload(session, id);
+    return _detailPayload(session, ctx.workspaceId, id);
   }
 
   Future<String> hold(
@@ -182,7 +190,7 @@ class InvoiceEndpoint extends Endpoint {
       allowedRoles: const {'operator', 'manager'},
     );
     await InvoiceService.hold(session, ctx, id, reason);
-    return _detailPayload(session, id);
+    return _detailPayload(session, ctx.workspaceId, id);
   }
 
   Future<String> waive(
@@ -197,7 +205,7 @@ class InvoiceEndpoint extends Endpoint {
       allowedRoles: const {'manager'},
     );
     await InvoiceService.waive(session, ctx, id, reason);
-    return _detailPayload(session, id);
+    return _detailPayload(session, ctx.workspaceId, id);
   }
 
   Future<String> verifyBankBaseline(
@@ -215,34 +223,48 @@ class InvoiceEndpoint extends Endpoint {
   }
 
   Future<String> listVendors(Session session, String token) async {
-    await AuthService.require(session, token);
-    final vendors = await Vendor.db.find(session, orderBy: (t) => t.id.asc());
+    final ctx = await AuthService.require(session, token);
+    final vendors = await Vendor.db.find(
+      session,
+      where: (t) => t.workspaceId.equals(ctx.workspaceId),
+      orderBy: (t) => t.id.asc(),
+    );
     return jsonEncode(vendors.map(vendorMap).toList());
   }
 
-  Future<String> _detailPayload(Session session, int id) async {
-    final inv = await Invoice.db.findById(session, id);
+  Future<String> _detailPayload(
+    Session session,
+    int workspaceId,
+    int id,
+  ) async {
+    final inv = await Invoice.db.findFirstRow(
+      session,
+      where: (t) => t.id.equals(id) & t.workspaceId.equals(workspaceId),
+    );
     if (inv == null) throw ApiException(code: 'NOT_FOUND', message: 'Invoice $id not found.');
     final entries = await AuditEntry.db.find(
       session,
-      where: (t) => t.invoiceId.equals(id),
+      where: (t) => t.workspaceId.equals(workspaceId) & t.invoiceId.equals(id),
       orderBy: (t) => t.seq.asc(),
     );
     final req = await ApprovalRequest.db.findFirstRow(
       session,
-      where: (t) => t.invoiceId.equals(id),
+      where: (t) => t.workspaceId.equals(workspaceId) & t.invoiceId.equals(id),
       orderBy: (t) => t.id.desc(),
     );
     final vendor = await Vendor.db.findFirstRow(
       session,
-      where: (t) => t.normalizedName.equals(normAlnum(inv.vendorName)),
+      where: (t) =>
+          t.workspaceId.equals(workspaceId) &
+          t.normalizedName.equals(normAlnum(inv.vendorName)),
     );
     final lastCheckpoint = await LedgerCheckpoint.db.findFirstRow(
       session,
-      where: (t) => t.scope.equals('invoice:$id'),
+      where: (t) =>
+          t.workspaceId.equals(workspaceId) & t.scope.equals('invoice:$id'),
       orderBy: (t) => t.id.desc(),
     );
-    final attestation = await LedgerService.buildCurrentAttestation(session);
+    final attestation = await LedgerService.buildCurrentAttestation(session, workspaceId);
     return jsonEncode({
       'invoice': invoiceMap(inv),
       'issues': InvoiceService.decodeIssues(inv.issuesJson),

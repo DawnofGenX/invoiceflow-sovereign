@@ -1,0 +1,6 @@
+class: Workspace
+table: workspace
+fields:
+  id: int?, defaultPersist=serial
+  name: String
+  createdAt: DateTime, default=now

@@ -17,6 +17,7 @@ abstract class Artifact
     implements _is.TableRow<int?>, _is.ProtocolSerialization {
   Artifact._({
     this.id,
+    int? workspaceId,
     this.invoiceId,
     this.exportId,
     required this.kind,
@@ -26,11 +27,13 @@ abstract class Artifact
     required this.ciphertextBase64,
     required this.wrappedDekJson,
     DateTime? createdAt,
-  }) : aeadAlg = aeadAlg ?? 'AES-256-GCM',
+  }) : workspaceId = workspaceId ?? 1,
+       aeadAlg = aeadAlg ?? 'AES-256-GCM',
        createdAt = createdAt ?? DateTime.now();
 
   factory Artifact({
     int? id,
+    int? workspaceId,
     int? invoiceId,
     int? exportId,
     required String kind,
@@ -45,6 +48,7 @@ abstract class Artifact
   factory Artifact.fromJson(Map<String, dynamic> jsonSerialization) {
     return Artifact(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       invoiceId: jsonSerialization['invoiceId'] as int?,
       exportId: jsonSerialization['exportId'] as int?,
       kind: jsonSerialization['kind'] as String,
@@ -65,6 +69,8 @@ abstract class Artifact
 
   @override
   int? id;
+
+  int workspaceId;
 
   int? invoiceId;
 
@@ -92,6 +98,7 @@ abstract class Artifact
   @_is.useResult
   Artifact copyWith({
     int? id,
+    int? workspaceId,
     int? invoiceId,
     int? exportId,
     String? kind,
@@ -107,6 +114,7 @@ abstract class Artifact
     return {
       '__className__': 'Artifact',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       if (invoiceId != null) 'invoiceId': invoiceId,
       if (exportId != null) 'exportId': exportId,
       'kind': kind,
@@ -124,6 +132,7 @@ abstract class Artifact
     return {
       '__className__': 'Artifact',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       if (invoiceId != null) 'invoiceId': invoiceId,
       if (exportId != null) 'exportId': exportId,
       'kind': kind,
@@ -169,6 +178,7 @@ class _Undefined {}
 class _ArtifactImpl extends Artifact {
   _ArtifactImpl({
     int? id,
+    int? workspaceId,
     int? invoiceId,
     int? exportId,
     required String kind,
@@ -180,6 +190,7 @@ class _ArtifactImpl extends Artifact {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          invoiceId: invoiceId,
          exportId: exportId,
          kind: kind,
@@ -197,6 +208,7 @@ class _ArtifactImpl extends Artifact {
   @override
   Artifact copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     Object? invoiceId = _Undefined,
     Object? exportId = _Undefined,
     String? kind,
@@ -209,6 +221,7 @@ class _ArtifactImpl extends Artifact {
   }) {
     return Artifact(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       invoiceId: invoiceId is int? ? invoiceId : this.invoiceId,
       exportId: exportId is int? ? exportId : this.exportId,
       kind: kind ?? this.kind,
@@ -224,6 +237,11 @@ class _ArtifactImpl extends Artifact {
 
 class ArtifactUpdateTable extends _is.UpdateTable<ArtifactTable> {
   ArtifactUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<int, int> invoiceId(int? value) => _is.ColumnValue(
     table.invoiceId,
@@ -277,6 +295,11 @@ class ArtifactUpdateTable extends _is.UpdateTable<ArtifactTable> {
 class ArtifactTable extends _is.Table<int?> {
   ArtifactTable({super.tableRelation}) : super(tableName: 'artifact') {
     updateTable = ArtifactUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     invoiceId = _is.ColumnInt(
       'invoiceId',
       this,
@@ -319,6 +342,8 @@ class ArtifactTable extends _is.Table<int?> {
 
   late final ArtifactUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnInt invoiceId;
 
   late final _is.ColumnInt exportId;
@@ -340,6 +365,7 @@ class ArtifactTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     invoiceId,
     exportId,
     kind,

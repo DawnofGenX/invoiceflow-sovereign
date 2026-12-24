@@ -16,15 +16,18 @@ abstract class KeyRegistry
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   KeyRegistry._({
     this.id,
+    int? workspaceId,
     required this.purpose,
     required this.algIds,
     required this.publicKeyBase64,
     required this.keyFingerprint,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : workspaceId = workspaceId ?? 1,
+       createdAt = createdAt ?? DateTime.now();
 
   factory KeyRegistry({
     int? id,
+    int? workspaceId,
     required String purpose,
     required String algIds,
     required String publicKeyBase64,
@@ -35,6 +38,7 @@ abstract class KeyRegistry
   factory KeyRegistry.fromJson(Map<String, dynamic> jsonSerialization) {
     return KeyRegistry(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       purpose: jsonSerialization['purpose'] as String,
       algIds: jsonSerialization['algIds'] as String,
       publicKeyBase64: jsonSerialization['publicKeyBase64'] as String,
@@ -49,6 +53,8 @@ abstract class KeyRegistry
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   int? id;
+
+  int workspaceId;
 
   String purpose;
 
@@ -65,6 +71,7 @@ abstract class KeyRegistry
   @_isc.useResult
   KeyRegistry copyWith({
     int? id,
+    int? workspaceId,
     String? purpose,
     String? algIds,
     String? publicKeyBase64,
@@ -76,6 +83,7 @@ abstract class KeyRegistry
     return {
       '__className__': 'KeyRegistry',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'purpose': purpose,
       'algIds': algIds,
       'publicKeyBase64': publicKeyBase64,
@@ -89,6 +97,7 @@ abstract class KeyRegistry
     return {
       '__className__': 'KeyRegistry',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'purpose': purpose,
       'algIds': algIds,
       'publicKeyBase64': publicKeyBase64,
@@ -108,6 +117,7 @@ class _Undefined {}
 class _KeyRegistryImpl extends KeyRegistry {
   _KeyRegistryImpl({
     int? id,
+    int? workspaceId,
     required String purpose,
     required String algIds,
     required String publicKeyBase64,
@@ -115,6 +125,7 @@ class _KeyRegistryImpl extends KeyRegistry {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          purpose: purpose,
          algIds: algIds,
          publicKeyBase64: publicKeyBase64,
@@ -128,6 +139,7 @@ class _KeyRegistryImpl extends KeyRegistry {
   @override
   KeyRegistry copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? purpose,
     String? algIds,
     String? publicKeyBase64,
@@ -136,6 +148,7 @@ class _KeyRegistryImpl extends KeyRegistry {
   }) {
     return KeyRegistry(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       purpose: purpose ?? this.purpose,
       algIds: algIds ?? this.algIds,
       publicKeyBase64: publicKeyBase64 ?? this.publicKeyBase64,

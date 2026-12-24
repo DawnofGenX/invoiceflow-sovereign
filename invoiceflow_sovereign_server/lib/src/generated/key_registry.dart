@@ -17,16 +17,19 @@ abstract class KeyRegistry
     implements _is.TableRow<int?>, _is.ProtocolSerialization {
   KeyRegistry._({
     this.id,
+    int? workspaceId,
     required this.purpose,
     required this.algIds,
     required this.publicKeyBase64,
     required this.keyFingerprint,
     this.privateKeyBase64,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : workspaceId = workspaceId ?? 1,
+       createdAt = createdAt ?? DateTime.now();
 
   factory KeyRegistry({
     int? id,
+    int? workspaceId,
     required String purpose,
     required String algIds,
     required String publicKeyBase64,
@@ -38,6 +41,7 @@ abstract class KeyRegistry
   factory KeyRegistry.fromJson(Map<String, dynamic> jsonSerialization) {
     return KeyRegistry(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       purpose: jsonSerialization['purpose'] as String,
       algIds: jsonSerialization['algIds'] as String,
       publicKeyBase64: jsonSerialization['publicKeyBase64'] as String,
@@ -55,6 +59,8 @@ abstract class KeyRegistry
 
   @override
   int? id;
+
+  int workspaceId;
 
   String purpose;
 
@@ -76,6 +82,7 @@ abstract class KeyRegistry
   @_is.useResult
   KeyRegistry copyWith({
     int? id,
+    int? workspaceId,
     String? purpose,
     String? algIds,
     String? publicKeyBase64,
@@ -88,6 +95,7 @@ abstract class KeyRegistry
     return {
       '__className__': 'KeyRegistry',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'purpose': purpose,
       'algIds': algIds,
       'publicKeyBase64': publicKeyBase64,
@@ -102,6 +110,7 @@ abstract class KeyRegistry
     return {
       '__className__': 'KeyRegistry',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'purpose': purpose,
       'algIds': algIds,
       'publicKeyBase64': publicKeyBase64,
@@ -143,6 +152,7 @@ class _Undefined {}
 class _KeyRegistryImpl extends KeyRegistry {
   _KeyRegistryImpl({
     int? id,
+    int? workspaceId,
     required String purpose,
     required String algIds,
     required String publicKeyBase64,
@@ -151,6 +161,7 @@ class _KeyRegistryImpl extends KeyRegistry {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          purpose: purpose,
          algIds: algIds,
          publicKeyBase64: publicKeyBase64,
@@ -165,6 +176,7 @@ class _KeyRegistryImpl extends KeyRegistry {
   @override
   KeyRegistry copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? purpose,
     String? algIds,
     String? publicKeyBase64,
@@ -174,6 +186,7 @@ class _KeyRegistryImpl extends KeyRegistry {
   }) {
     return KeyRegistry(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       purpose: purpose ?? this.purpose,
       algIds: algIds ?? this.algIds,
       publicKeyBase64: publicKeyBase64 ?? this.publicKeyBase64,
@@ -188,6 +201,11 @@ class _KeyRegistryImpl extends KeyRegistry {
 
 class KeyRegistryUpdateTable extends _is.UpdateTable<KeyRegistryTable> {
   KeyRegistryUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<String, String> purpose(String value) => _is.ColumnValue(
     table.purpose,
@@ -227,6 +245,11 @@ class KeyRegistryUpdateTable extends _is.UpdateTable<KeyRegistryTable> {
 class KeyRegistryTable extends _is.Table<int?> {
   KeyRegistryTable({super.tableRelation}) : super(tableName: 'key_registry') {
     updateTable = KeyRegistryUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     purpose = _is.ColumnString(
       'purpose',
       this,
@@ -256,6 +279,8 @@ class KeyRegistryTable extends _is.Table<int?> {
 
   late final KeyRegistryUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnString purpose;
 
   late final _is.ColumnString algIds;
@@ -271,6 +296,7 @@ class KeyRegistryTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     purpose,
     algIds,
     publicKeyBase64,

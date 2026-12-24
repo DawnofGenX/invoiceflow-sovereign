@@ -3,10 +3,18 @@
 ## Status: DEPLOYED ✅
 - Web: https://invoiceflow-sovereign.serverpod.space/
 - API: https://invoiceflow-sovereign.api.serverpod.space/
-- Project: `invoiceflow-sovereign` (Starter, DB enabled, linked locally via `.scloud/scloud_server_dir`; latest deploy commit `e582353`; Flutter web bundled with local CanvasKit `--no-web-resources-cdn`).
-- Last verified live: branded splash + judge path, 13 invoices / 90 seeded entries (93 after export checks), bank-drift diff card, Auditor Console chain + checkpoint PASS, offline-verifier PASS, tamper 1-char FAIL (`broken_entry_ref: seq=3`), truthful attestation incl. encrypted-at-rest private keys; mobile visual QA fixed (invoice cards, bank-diff header, KPI row); mobile roles above fold, short detail AppBar, approve confirmation, status icons, digital PDF text-layer ingestion, system audit actor, fingerprint copy + real `.json` bundle download. Proof: `docs/proof/live_status.txt`, `docs/proof/live_status.json`, `docs/screenshots/09`–`14`.
+- Project: `invoiceflow-sovereign` (Starter, DB enabled, linked locally via `.scloud/scloud_server_dir`; Flutter web bundled with local CanvasKit `--no-web-resources-cdn`).
+- Deployed 24 Dec 2026 with the auth/workspace/browser-OCR release. Serverpod Cloud runs the pending migration (`20261224191240107`: workspace tables, `workspaceId` defaults, workspace-scoped indexes, `authUserId`, `AuthSession.workspaceId`) during deploy.
+- **Verified live:**
+  - Health endpoint truthful: `external_ai_calls: 0`, `air_gapped_profile: false`, local distilled model metadata, platform TLS, per-workspace ledger head.
+  - Real email/password sign-in through Serverpod's email IDP; session restored after full page reload; sign-out clears both the app session and the Serverpod device session; invalid password shows a clear error.
+  - Meridian Components seeded workspace loads with scoped invoices, ledger, attestation, keys; new workspaces start empty.
+  - Manager-only Members & Settings: member list, role controls, rename, leave/remove safeguards; single-use 7-day invite created (shown once), listed, and revocable.
+  - Browser-local OCR upload: scanned PDF parsed to `INV-DEMO-336` / `$333.00` / `PO-9106` with `LOCAL BROWSER OCR` source card and audit trace; blank PNG failed closed to `needs_review` with `ocr_diagnostics` and `local_engine_unavailable`.
+  - Auditor Console: chain + latest checkpoint PASS; invoice bundle export; offline verifier PASS; 1-character tamper FAIL with broken entry reference; key fingerprints copy.
+  - Dark default + optional light Evidence Custody on desktop/mobile; mobile drawer navigation and stacked evidence cards.
+  - Captures: `.impeccable/review/live2/`.
 - **Remaining user action:** register + submit on Unstop with the live URL before **20 Jan 2027, 23:59 IST**.
-
 
 ## Your two account actions
 1. **Register on Unstop** for the live CodeStorm listing: https://unstop.com/hackathons/codestorm-igdtuw-delhi-1854921
@@ -14,19 +22,18 @@
 
 ## Deploy from this machine (after login)
 ```bash
-export PATH="/home/hermes/flutter/bin:/home/hermes/.pub-cache/bin:/home/hermes/.local/state/Dart/install/bin:$PATH"
-cd /home/hermes/codestorm/invoiceflow_sovereign/invoiceflow_sovereign_server
+export PATH="/home/pi/flutter/bin:/home/pi/flutter/bin/cache/dart-sdk/bin:/home/pi/.pub-cache/bin:/home/pi/.local/state/Dart/install/bin:$PATH"
+cd /home/pi/codestorm/invoiceflow_sovereign/invoiceflow_sovereign_server
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY
 
 # 1. Authenticate (interactive browser/device login; creates session)
 scloud auth login
 
-# 2. Create + link a free Starter project with a managed Postgres (choose a unique project id,
-#    e.g. invoiceflow-sovereign-<yourname>; this becomes https://<project-id>.serverpod.space)
+# 2. Create + link a free Starter project with a managed Postgres
 scloud project create invoiceflow-sovereign --enable-db
 scloud project link invoiceflow-sovereign
 
-# 3. Ensure scloud.yaml has the pre-deploy build (or let `scloud launch` create it):
+# 3. Ensure scloud.yaml has the pre-deploy build:
 cat > scloud.yaml <<'YAML'
 project:
   projectId: "invoiceflow-sovereign"
@@ -38,17 +45,16 @@ project:
     post_deploy: []
 YAML
 
-# 4. Inspect package + dry-run, then deploy live
+# 4. Inspect package + dry-run, then deploy live (migrations apply automatically)
 scloud deploy --wet-run --show-files
 scloud deploy
-# or the combined wizard: scloud launch --project invoiceflow-sovereign
 ```
 After deploy:
 - Web app: `https://<project-id>.serverpod.space/`
 - API: `https://<project-id>.api.serverpod.space/`
 - Verify: `scloud status live`, `scloud status deployment show`, `scloud log`.
 
-The server seeds the demo state automatically on first boot (13 invoices, ledger chain, signed keys/checkpoints). Confirm `https://<project-id>.serverpod.space/` loads the login screen, click **Finance Manager**, and run the demo path.
+On first boot (and idempotently on later boots), the server ensures the Meridian Components demo workspace, its ledger/keys/default rules/fixtures, and the seeded email-IDP accounts. **Demo credentials are kept only in the private handoff package; they are not shown on the site or published in README.** Sign up with a real email address to receive a Serverpod Cloud verification code and create a new workspace or join with an invite code. In local development, verification/reset codes are logged to the server console instead of emailed.
 
 ## Submit on Unstop (before 20 Jan 2027, 23:59 IST — target 1–2 Jan)
-Submit the live `https://<project-id>.serverpod.space/` URL, repo link/description, and demo video. Attach `docs/proof/` evidence and `docs/screenshots/` captures. Remember to include the mandatory Serverpod Cloud deployment link.
+Submit the live `https://<project-id>.serverpod.space/` URL, repo link/description, and demo video. Attach the private handoff credentials/sample files, `docs/proof/` artifacts, and `.impeccable/review/live2/` captures. Remember to include the mandatory Serverpod Cloud deployment link.

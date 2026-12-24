@@ -17,6 +17,7 @@ abstract class ExportBundle
     implements _is.TableRow<int?>, _is.ProtocolSerialization {
   ExportBundle._({
     this.id,
+    int? workspaceId,
     required this.scope,
     this.invoiceId,
     required this.manifestJson,
@@ -25,10 +26,12 @@ abstract class ExportBundle
     required this.checksum,
     required this.createdBy,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : workspaceId = workspaceId ?? 1,
+       createdAt = createdAt ?? DateTime.now();
 
   factory ExportBundle({
     int? id,
+    int? workspaceId,
     required String scope,
     int? invoiceId,
     required String manifestJson,
@@ -42,6 +45,7 @@ abstract class ExportBundle
   factory ExportBundle.fromJson(Map<String, dynamic> jsonSerialization) {
     return ExportBundle(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       scope: jsonSerialization['scope'] as String,
       invoiceId: jsonSerialization['invoiceId'] as int?,
       manifestJson: jsonSerialization['manifestJson'] as String,
@@ -61,6 +65,8 @@ abstract class ExportBundle
 
   @override
   int? id;
+
+  int workspaceId;
 
   String scope;
 
@@ -86,6 +92,7 @@ abstract class ExportBundle
   @_is.useResult
   ExportBundle copyWith({
     int? id,
+    int? workspaceId,
     String? scope,
     int? invoiceId,
     String? manifestJson,
@@ -100,6 +107,7 @@ abstract class ExportBundle
     return {
       '__className__': 'ExportBundle',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'scope': scope,
       if (invoiceId != null) 'invoiceId': invoiceId,
       'manifestJson': manifestJson,
@@ -116,6 +124,7 @@ abstract class ExportBundle
     return {
       '__className__': 'ExportBundle',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'scope': scope,
       if (invoiceId != null) 'invoiceId': invoiceId,
       'manifestJson': manifestJson,
@@ -160,6 +169,7 @@ class _Undefined {}
 class _ExportBundleImpl extends ExportBundle {
   _ExportBundleImpl({
     int? id,
+    int? workspaceId,
     required String scope,
     int? invoiceId,
     required String manifestJson,
@@ -170,6 +180,7 @@ class _ExportBundleImpl extends ExportBundle {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          scope: scope,
          invoiceId: invoiceId,
          manifestJson: manifestJson,
@@ -186,6 +197,7 @@ class _ExportBundleImpl extends ExportBundle {
   @override
   ExportBundle copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? scope,
     Object? invoiceId = _Undefined,
     String? manifestJson,
@@ -197,6 +209,7 @@ class _ExportBundleImpl extends ExportBundle {
   }) {
     return ExportBundle(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       scope: scope ?? this.scope,
       invoiceId: invoiceId is int? ? invoiceId : this.invoiceId,
       manifestJson: manifestJson ?? this.manifestJson,
@@ -211,6 +224,11 @@ class _ExportBundleImpl extends ExportBundle {
 
 class ExportBundleUpdateTable extends _is.UpdateTable<ExportBundleTable> {
   ExportBundleUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<String, String> scope(String value) => _is.ColumnValue(
     table.scope,
@@ -259,6 +277,11 @@ class ExportBundleUpdateTable extends _is.UpdateTable<ExportBundleTable> {
 class ExportBundleTable extends _is.Table<int?> {
   ExportBundleTable({super.tableRelation}) : super(tableName: 'export_bundle') {
     updateTable = ExportBundleUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     scope = _is.ColumnString(
       'scope',
       this,
@@ -296,6 +319,8 @@ class ExportBundleTable extends _is.Table<int?> {
 
   late final ExportBundleUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnString scope;
 
   late final _is.ColumnInt invoiceId;
@@ -315,6 +340,7 @@ class ExportBundleTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     scope,
     invoiceId,
     manifestJson,

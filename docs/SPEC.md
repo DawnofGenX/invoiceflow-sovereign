@@ -112,3 +112,10 @@ Total ~15 days elapsed, submitted ~18 days early.
 
 ## 12. Existing repo reuse
 `~/invoiceflow` (Python FastAPI/Next.js/LangGraph) is reference only: port rule semantics/tokens/approval thresholds, demo fixtures patterns, UX patterns, and parity tests; do NOT deploy Python or call it from the Serverpod app. `~/invoiceflow` live demo is on a Tailscale URL — not CodeStorm-eligible.
+## Addendum — 24 Dec 2026 expanded product scope
+
+- **Authentication:** Serverpod built-in email/password IDP with email verification code, password reset, Argon2-based hashing, persistent sessions, and app-layer workspace-scoped sessions. Password policy 12–128 chars, no leading/trailing spaces, common passwords rejected. Removed `demoLogin`, `listDemoUsers`, one-click role cards, evaluator/judge routes, “Switch role,” and in-app sample-document controls.
+- **Multitenancy:** `Workspace`, `WorkspaceMember`, `WorkspaceInvite`; per-workspace isolation of all invoices, vendors, POs, approval rules/requests, waiver records, audit entries, checkpoints, PQC keys, artifacts, exports, and evidence bundles. Sign-up creates an empty workspace (creator = Manager) or joins a Manager-created role-scoped single-use 7-day revocable invite. Users can switch active workspace; last-Manager safeguard enforced.
+- **Upload/OCR:** real file picker/dropzone primary for `.pdf`, `.json`, `.txt`, `.png`, `.jpg`/`.jpeg`; collapsed paste fallback. Digital text-layer PDFs extracted via local PDF.js; scanned PDFs and images OCR'd locally in browser with bundled Tesseract.js + PDF.js (English only, no CDN/API). OCR text feeds the same deterministic pipeline; OCR failure/missing fields fail closed to `needs_review` with OCR text and diagnostics visible.
+- **UI:** Evidence Custody retained; dark default + optional cool evidence-paper light; aligned panels, manual keyboard-accessible paging only on overflow, product-grade auth/workspace/members/upload states; verified desktop/mobile both themes.
+- **Handoff:** private gitignored `demo-handoff/` folder with credentials, demo script, and sample digital PDF, scanned PDF/JPG/PNG, blank OCR-failure PNG, JSON, and TXT.

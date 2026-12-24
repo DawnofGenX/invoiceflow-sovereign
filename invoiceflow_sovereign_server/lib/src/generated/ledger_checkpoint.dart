@@ -17,16 +17,19 @@ abstract class LedgerCheckpoint
     implements _is.TableRow<int?>, _is.ProtocolSerialization {
   LedgerCheckpoint._({
     this.id,
+    int? workspaceId,
     required this.headSeq,
     required this.headEntryHash,
     required this.scope,
     required this.signatureJson,
     required this.publicKeyIdsJson,
     DateTime? signedAt,
-  }) : signedAt = signedAt ?? DateTime.now();
+  }) : workspaceId = workspaceId ?? 1,
+       signedAt = signedAt ?? DateTime.now();
 
   factory LedgerCheckpoint({
     int? id,
+    int? workspaceId,
     required int headSeq,
     required String headEntryHash,
     required String scope,
@@ -38,6 +41,7 @@ abstract class LedgerCheckpoint
   factory LedgerCheckpoint.fromJson(Map<String, dynamic> jsonSerialization) {
     return LedgerCheckpoint(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       headSeq: jsonSerialization['headSeq'] as int,
       headEntryHash: jsonSerialization['headEntryHash'] as String,
       scope: jsonSerialization['scope'] as String,
@@ -55,6 +59,8 @@ abstract class LedgerCheckpoint
 
   @override
   int? id;
+
+  int workspaceId;
 
   int headSeq;
 
@@ -76,6 +82,7 @@ abstract class LedgerCheckpoint
   @_is.useResult
   LedgerCheckpoint copyWith({
     int? id,
+    int? workspaceId,
     int? headSeq,
     String? headEntryHash,
     String? scope,
@@ -88,6 +95,7 @@ abstract class LedgerCheckpoint
     return {
       '__className__': 'LedgerCheckpoint',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'headSeq': headSeq,
       'headEntryHash': headEntryHash,
       'scope': scope,
@@ -102,6 +110,7 @@ abstract class LedgerCheckpoint
     return {
       '__className__': 'LedgerCheckpoint',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'headSeq': headSeq,
       'headEntryHash': headEntryHash,
       'scope': scope,
@@ -144,6 +153,7 @@ class _Undefined {}
 class _LedgerCheckpointImpl extends LedgerCheckpoint {
   _LedgerCheckpointImpl({
     int? id,
+    int? workspaceId,
     required int headSeq,
     required String headEntryHash,
     required String scope,
@@ -152,6 +162,7 @@ class _LedgerCheckpointImpl extends LedgerCheckpoint {
     DateTime? signedAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          headSeq: headSeq,
          headEntryHash: headEntryHash,
          scope: scope,
@@ -166,6 +177,7 @@ class _LedgerCheckpointImpl extends LedgerCheckpoint {
   @override
   LedgerCheckpoint copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     int? headSeq,
     String? headEntryHash,
     String? scope,
@@ -175,6 +187,7 @@ class _LedgerCheckpointImpl extends LedgerCheckpoint {
   }) {
     return LedgerCheckpoint(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       headSeq: headSeq ?? this.headSeq,
       headEntryHash: headEntryHash ?? this.headEntryHash,
       scope: scope ?? this.scope,
@@ -188,6 +201,11 @@ class _LedgerCheckpointImpl extends LedgerCheckpoint {
 class LedgerCheckpointUpdateTable
     extends _is.UpdateTable<LedgerCheckpointTable> {
   LedgerCheckpointUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<int, int> headSeq(int value) => _is.ColumnValue(
     table.headSeq,
@@ -228,6 +246,11 @@ class LedgerCheckpointTable extends _is.Table<int?> {
   LedgerCheckpointTable({super.tableRelation})
     : super(tableName: 'ledger_checkpoint') {
     updateTable = LedgerCheckpointUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     headSeq = _is.ColumnInt(
       'headSeq',
       this,
@@ -257,6 +280,8 @@ class LedgerCheckpointTable extends _is.Table<int?> {
 
   late final LedgerCheckpointUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnInt headSeq;
 
   late final _is.ColumnString headEntryHash;
@@ -272,6 +297,7 @@ class LedgerCheckpointTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     headSeq,
     headEntryHash,
     scope,

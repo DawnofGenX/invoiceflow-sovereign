@@ -31,7 +31,7 @@ void run(List<String> args) async {
       // service. If you want to use a custom provider for sending emails, use
       // `EmailIdpConfigFromPasswords`.
       ServerpodCloudEmailIdpConfig(
-        appDisplayName: 'invoiceflow_sovereign',
+        appDisplayName: 'InvoiceFlow Sovereign',
       ),
     ],
   );

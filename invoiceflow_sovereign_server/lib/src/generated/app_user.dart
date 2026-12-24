@@ -20,6 +20,7 @@ abstract class AppUser
     this.id,
     required this.email,
     required this.displayName,
+    this.authUserId,
     _iiuiw5y4.AppRole? role,
     bool? active,
     DateTime? createdAt,
@@ -31,6 +32,7 @@ abstract class AppUser
     int? id,
     required String email,
     required String displayName,
+    String? authUserId,
     _iiuiw5y4.AppRole? role,
     bool? active,
     DateTime? createdAt,
@@ -41,6 +43,7 @@ abstract class AppUser
       id: jsonSerialization['id'] as int?,
       email: jsonSerialization['email'] as String,
       displayName: jsonSerialization['displayName'] as String,
+      authUserId: jsonSerialization['authUserId'] as String?,
       role: jsonSerialization['role'] == null
           ? null
           : _iiuiw5y4.AppRole.fromJson((jsonSerialization['role'] as String)),
@@ -64,6 +67,8 @@ abstract class AppUser
 
   String displayName;
 
+  String? authUserId;
+
   _iiuiw5y4.AppRole role;
 
   bool active;
@@ -80,6 +85,7 @@ abstract class AppUser
     int? id,
     String? email,
     String? displayName,
+    String? authUserId,
     _iiuiw5y4.AppRole? role,
     bool? active,
     DateTime? createdAt,
@@ -91,6 +97,7 @@ abstract class AppUser
       if (id != null) 'id': id,
       'email': email,
       'displayName': displayName,
+      if (authUserId != null) 'authUserId': authUserId,
       'role': role.toJson(),
       'active': active,
       'createdAt': createdAt.toJson(),
@@ -104,6 +111,7 @@ abstract class AppUser
       if (id != null) 'id': id,
       'email': email,
       'displayName': displayName,
+      if (authUserId != null) 'authUserId': authUserId,
       'role': role.toJson(),
       'active': active,
       'createdAt': createdAt.toJson(),
@@ -145,6 +153,7 @@ class _AppUserImpl extends AppUser {
     int? id,
     required String email,
     required String displayName,
+    String? authUserId,
     _iiuiw5y4.AppRole? role,
     bool? active,
     DateTime? createdAt,
@@ -152,6 +161,7 @@ class _AppUserImpl extends AppUser {
          id: id,
          email: email,
          displayName: displayName,
+         authUserId: authUserId,
          role: role,
          active: active,
          createdAt: createdAt,
@@ -165,6 +175,7 @@ class _AppUserImpl extends AppUser {
     Object? id = _Undefined,
     String? email,
     String? displayName,
+    Object? authUserId = _Undefined,
     _iiuiw5y4.AppRole? role,
     bool? active,
     DateTime? createdAt,
@@ -173,6 +184,7 @@ class _AppUserImpl extends AppUser {
       id: id is int? ? id : this.id,
       email: email ?? this.email,
       displayName: displayName ?? this.displayName,
+      authUserId: authUserId is String? ? authUserId : this.authUserId,
       role: role ?? this.role,
       active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
@@ -190,6 +202,11 @@ class AppUserUpdateTable extends _is.UpdateTable<AppUserTable> {
 
   _is.ColumnValue<String, String> displayName(String value) => _is.ColumnValue(
     table.displayName,
+    value,
+  );
+
+  _is.ColumnValue<String, String> authUserId(String? value) => _is.ColumnValue(
+    table.authUserId,
     value,
   );
 
@@ -223,6 +240,10 @@ class AppUserTable extends _is.Table<int?> {
       'displayName',
       this,
     );
+    authUserId = _is.ColumnString(
+      'authUserId',
+      this,
+    );
     role = _is.ColumnEnum(
       'role',
       this,
@@ -247,6 +268,8 @@ class AppUserTable extends _is.Table<int?> {
 
   late final _is.ColumnString displayName;
 
+  late final _is.ColumnString authUserId;
+
   late final _is.ColumnEnum<_iiuiw5y4.AppRole> role;
 
   late final _is.ColumnBool active;
@@ -258,6 +281,7 @@ class AppUserTable extends _is.Table<int?> {
     id,
     email,
     displayName,
+    authUserId,
     role,
     active,
     createdAt,

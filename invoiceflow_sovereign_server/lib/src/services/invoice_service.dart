@@ -15,7 +15,9 @@ class InvoiceService {
   static List<Map<String, dynamic>> _decodeList(String? raw) {
     if (raw == null || raw.isEmpty) return [];
     final d = jsonDecode(raw);
-    if (d is List) return d.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    if (d is List) {
+      return d.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    }
     return [];
   }
 
@@ -32,95 +34,116 @@ class InvoiceService {
       final total = m.containsKey('total_cents')
           ? (parseCents(m['total_cents']) ?? 0)
           : (parseMoneyToCents(m['total']) ?? 0);
-      out.add(LineItem(
-        description: desc,
-        quantity: qty,
-        unitPriceCents: unit,
-        totalCents: total,
-      ));
+      out.add(
+        LineItem(
+          description: desc,
+          quantity: qty,
+          unitPriceCents: unit,
+          totalCents: total,
+        ),
+      );
     }
     return out;
   }
 
   static VendorContext _vendorCtx(Vendor v) => VendorContext(
-        name: v.name,
-        bankName: v.bankName,
-        bankAccountLast4: v.bankAccountLast4,
-        bankFingerprint: v.bankFingerprint,
-        bankBaselineStatus:
-            v.bankBaselineStatus == BankBaselineStatus.locked ? 'locked' : 'unverified_legacy',
-        isEstablished: v.isEstablished,
-        bankVerifiedAt: v.bankVerifiedAt?.toIso8601String(),
-      );
+    name: v.name,
+    bankName: v.bankName,
+    bankAccountLast4: v.bankAccountLast4,
+    bankFingerprint: v.bankFingerprint,
+    bankBaselineStatus: v.bankBaselineStatus == BankBaselineStatus.locked
+        ? 'locked'
+        : 'unverified_legacy',
+    isEstablished: v.isEstablished,
+    bankVerifiedAt: v.bankVerifiedAt?.toIso8601String(),
+  );
 
   static Future<EngineInput> buildEngineInput(
     Session session, {
+    required int workspaceId,
     required String fileName,
     String? rawText,
     Map<String, dynamic>? structured,
   }) async {
-    final preview = InvoiceParser.parse(EngineInput(
-      fileName: fileName,
-      rawText: rawText,
-      structured: structured,
-    ));
+    final preview = InvoiceParser.parse(
+      EngineInput(
+        fileName: fileName,
+        rawText: rawText,
+        structured: structured,
+      ),
+    );
 
     Vendor? vendor;
     final vName = preview.vendorName;
     if (vName != null && vName.trim().isNotEmpty) {
       vendor = await Vendor.db.findFirstRow(
         session,
-        where: (t) => t.normalizedName.equals(normAlnum(vName)),
+        where: (t) =>
+            t.workspaceId.equals(workspaceId) &
+            t.normalizedName.equals(normAlnum(vName)),
       );
-      if (vendor == null) {
-        vendor = await Vendor.db.insertRow(
-          session,
-          Vendor(
-            name: vName.trim(),
-            normalizedName: normAlnum(vName),
-            bankName: preview.bankName,
-            bankAccountLast4: bankAccountLast4(preview.bankAccount),
-            bankBaselineStatus: BankBaselineStatus.unverified_legacy,
-            isEstablished: false,
-          ),
-        );
-      }
+      vendor ??= await Vendor.db.insertRow(
+        session,
+        Vendor(
+          workspaceId: workspaceId,
+          name: vName.trim(),
+          normalizedName: normAlnum(vName),
+          bankName: preview.bankName,
+          bankAccountLast4: bankAccountLast4(preview.bankAccount),
+          bankBaselineStatus: BankBaselineStatus.unverified_legacy,
+          isEstablished: false,
+        ),
+      );
     }
 
-    final invoices = await Invoice.db.find(session, orderBy: (t) => t.id.asc());
+    final invoices = await Invoice.db.find(
+      session,
+      where: (t) => t.workspaceId.equals(workspaceId),
+      orderBy: (t) => t.id.asc(),
+    );
     final existing = invoices
-        .map((i) => ExistingInvoice(
-              invoiceNumber: i.invoiceNumber,
-              vendorName: i.vendorName,
-              amountCents: i.amountCents,
-              status: _statusToken(i.status),
-            ))
+        .map(
+          (i) => ExistingInvoice(
+            invoiceNumber: i.invoiceNumber,
+            vendorName: i.vendorName,
+            amountCents: i.amountCents,
+            status: _statusToken(i.status),
+          ),
+        )
         .toList();
 
-    final poRows = await PurchaseOrder.db.find(session, orderBy: (t) => t.id.asc());
+    final poRows = await PurchaseOrder.db.find(
+      session,
+      where: (t) => t.workspaceId.equals(workspaceId),
+      orderBy: (t) => t.id.asc(),
+    );
     final pos = poRows
-        .map((p) => PurchaseOrderInfo(
-              poNumber: p.poNumber,
-              vendorName: p.vendorName,
-              items: _lineItemsFromJson(p.itemsJson),
-              totalCents: p.totalCents,
-            ))
+        .map(
+          (p) => PurchaseOrderInfo(
+            poNumber: p.poNumber,
+            vendorName: p.vendorName,
+            items: _lineItemsFromJson(p.itemsJson),
+            totalCents: p.totalCents,
+          ),
+        )
         .toList();
 
     final ruleRows = await ApprovalRule.db.find(
       session,
-      where: (t) => t.active.equals(true),
+      where: (t) => t.workspaceId.equals(workspaceId) & t.active.equals(true),
       orderBy: (t) => t.priority.asc(),
     );
     final rules = ruleRows
-        .map((r) => ApprovalRuleInfo(
-              name: r.name,
-              ruleToken: r.ruleToken,
-              minAmountCents: r.minAmountCents,
-              maxAmountCents: r.maxAmountCents,
-              approverRole: r.approverRole,
-              priority: r.priority,
-            ))
+        .map(
+          (r) => ApprovalRuleInfo(
+            name: r.name,
+            ruleToken: r.ruleToken,
+            minAmountCents: r.minAmountCents,
+            maxAmountCents: r.maxAmountCents,
+            approverRole: r.approverRole,
+            priority: r.priority,
+          ),
+        )
         .toList();
 
     return EngineInput(
@@ -135,23 +158,23 @@ class InvoiceService {
   }
 
   static String _statusToken(InvoiceStatus s) => switch (s) {
-        InvoiceStatus.approved => 'approved',
-        InvoiceStatus.payment_scheduled => 'payment_scheduled',
-        InvoiceStatus.paid => 'paid',
-        InvoiceStatus.rejected => 'rejected',
-        InvoiceStatus.needs_review => 'needs_review',
-        InvoiceStatus.awaiting_approval => 'awaiting_approval',
-        InvoiceStatus.error => 'error',
-        _ => 'pending',
-      };
+    InvoiceStatus.approved => 'approved',
+    InvoiceStatus.payment_scheduled => 'payment_scheduled',
+    InvoiceStatus.paid => 'paid',
+    InvoiceStatus.rejected => 'rejected',
+    InvoiceStatus.needs_review => 'needs_review',
+    InvoiceStatus.awaiting_approval => 'awaiting_approval',
+    InvoiceStatus.error => 'error',
+    _ => 'pending',
+  };
 
   static InvoiceStatus _dbStatus(String engineStatus) => switch (engineStatus) {
-        'approved' => InvoiceStatus.payment_scheduled,
-        'needs_review' => InvoiceStatus.needs_review,
-        'awaiting_approval' => InvoiceStatus.awaiting_approval,
-        'rejected' => InvoiceStatus.rejected,
-        _ => InvoiceStatus.error,
-      };
+    'approved' => InvoiceStatus.payment_scheduled,
+    'needs_review' => InvoiceStatus.needs_review,
+    'awaiting_approval' => InvoiceStatus.awaiting_approval,
+    'rejected' => InvoiceStatus.rejected,
+    _ => InvoiceStatus.error,
+  };
 
   /// Ingest an invoice document through the rules pipeline (including the
   /// local pure-CPU semantic screen), persist it, write every rule trace to the
@@ -159,15 +182,18 @@ class InvoiceService {
   /// possible in this path.
   static Future<Invoice> processInvoice(
     Session session, {
+    required int workspaceId,
     required String fileName,
     String? rawText,
     Map<String, dynamic>? structured,
+    Map<String, dynamic>? ingestDiagnostics,
     required String actor,
     required String actorRole,
     bool signCheckpointAfter = true,
   }) async {
     final input = await buildEngineInput(
       session,
+      workspaceId: workspaceId,
       fileName: fileName,
       rawText: rawText,
       structured: structured,
@@ -181,7 +207,9 @@ class InvoiceService {
     if (vName != null && vName.trim().isNotEmpty) {
       vendor = await Vendor.db.findFirstRow(
         session,
-        where: (t) => t.normalizedName.equals(normAlnum(vName)),
+        where: (t) =>
+            t.workspaceId.equals(workspaceId) &
+            t.normalizedName.equals(normAlnum(vName)),
       );
     }
 
@@ -189,6 +217,7 @@ class InvoiceService {
     final invoice = await Invoice.db.insertRow(
       session,
       Invoice(
+        workspaceId: workspaceId,
         invoiceNumber: p.invoiceNumber ?? '',
         vendorName: p.vendorName ?? vendor?.name ?? 'Unknown vendor',
         vendorEmail: p.vendorEmail,
@@ -218,6 +247,8 @@ class InvoiceService {
           'po_number': p.poNumber,
           'bank_name': p.bankName,
           'bank_account_last4': bankAccountLast4(p.bankAccount),
+          if (ingestDiagnostics != null)
+            'ingest_diagnostics': ingestDiagnostics,
         }),
         issuesJson: jsonEncode(out.issues.map((e) => e.toJson()).toList()),
         brief: out.brief,
@@ -234,6 +265,7 @@ class InvoiceService {
     for (final t in out.traces) {
       await LedgerService.appendAudit(
         session,
+        workspaceId: workspaceId,
         invoiceId: invoice.id,
         actor: engineActor,
         actorRole: engineRole,
@@ -251,6 +283,7 @@ class InvoiceService {
     if (out.status == 'approved') {
       await LedgerService.appendAudit(
         session,
+        workspaceId: workspaceId,
         invoiceId: invoice.id,
         actor: engineActor,
         actorRole: engineRole,
@@ -260,7 +293,10 @@ class InvoiceService {
         confidence: 1.0,
         ruleFired: 'mock_payment_scheduled',
         inputSnapshot: jsonEncode({'amount_cents': p.amountCents}),
-        outputSnapshot: jsonEncode({'status': 'payment_scheduled', 'mock': true}),
+        outputSnapshot: jsonEncode({
+          'status': 'payment_scheduled',
+          'mock': true,
+        }),
       );
     }
 
@@ -269,6 +305,7 @@ class InvoiceService {
       await ApprovalRequest.db.insertRow(
         session,
         ApprovalRequest(
+          workspaceId: workspaceId,
           invoiceId: invoice.id!,
           ruleToken: out.approvalRuleToken ?? 'manager',
           requiredRole: out.requiredRole ?? 'manager',
@@ -278,16 +315,36 @@ class InvoiceService {
     }
 
     if (signCheckpointAfter) {
-      await LedgerService.signCheckpoint(session, 'invoice:${invoice.id}');
+      await LedgerService.signCheckpoint(
+        session,
+        workspaceId,
+        'invoice:${invoice.id}',
+      );
     }
 
-    final refreshed = await Invoice.db.findById(session, invoice.id!);
+    final refreshed = await Invoice.db.findFirstRow(
+      session,
+      where: (t) =>
+          t.id.equals(invoice.id!) & t.workspaceId.equals(workspaceId),
+    );
     return refreshed ?? invoice;
   }
 
-  static Future<Invoice> _requireInvoice(Session session, int invoiceId) async {
-    final inv = await Invoice.db.findById(session, invoiceId);
-    if (inv == null) throw ApiException(code: 'NOT_FOUND', message: 'Invoice $invoiceId not found.');
+  static Future<Invoice> _requireInvoice(
+    Session session,
+    int workspaceId,
+    int invoiceId,
+  ) async {
+    final inv = await Invoice.db.findFirstRow(
+      session,
+      where: (t) => t.id.equals(invoiceId) & t.workspaceId.equals(workspaceId),
+    );
+    if (inv == null) {
+      throw ApiException(
+        code: 'NOT_FOUND',
+        message: 'Invoice $invoiceId not found.',
+      );
+    }
     return inv;
   }
 
@@ -296,16 +353,26 @@ class InvoiceService {
     AuthContext ctx,
     int invoiceId,
   ) async {
-    final inv = await _requireInvoice(session, invoiceId);
+    final inv = await _requireInvoice(session, ctx.workspaceId, invoiceId);
     if (inv.status != InvoiceStatus.awaiting_approval) {
-      throw ApiException(code: 'INVALID_STATE', message: 'Invoice $invoiceId is not awaiting approval (status=${_statusToken(inv.status)}).');
+      throw ApiException(
+        code: 'INVALID_STATE',
+        message:
+            'Invoice $invoiceId is not awaiting approval (status=${_statusToken(inv.status)}).',
+      );
     }
     final req = await ApprovalRequest.db.findFirstRow(
       session,
-      where: (t) => t.invoiceId.equals(invoiceId) & (t.status.equals(ApprovalStatus.pending)),
+      where: (t) =>
+          t.workspaceId.equals(ctx.workspaceId) &
+          t.invoiceId.equals(invoiceId) &
+          (t.status.equals(ApprovalStatus.pending)),
     );
     if (req == null) {
-      throw ApiException(code: 'NO_PENDING_APPROVAL', message: 'No pending approval request for invoice $invoiceId.');
+      throw ApiException(
+        code: 'NO_PENDING_APPROVAL',
+        message: 'No pending approval request for invoice $invoiceId.',
+      );
     }
     final now = DateTime.now().toUtc();
     await ApprovalRequest.db.updateRow(
@@ -317,6 +384,7 @@ class InvoiceService {
     );
     await LedgerService.appendAudit(
       session,
+      workspaceId: ctx.workspaceId,
       invoiceId: invoiceId,
       actor: ctx.user.email,
       actorRole: ctx.role,
@@ -329,7 +397,10 @@ class InvoiceService {
         'invoice_id': invoiceId,
         'rule_token': req.ruleToken,
       }),
-      outputSnapshot: jsonEncode({'request_status': 'approved', 'status': 'payment_scheduled'}),
+      outputSnapshot: jsonEncode({
+        'request_status': 'approved',
+        'status': 'payment_scheduled',
+      }),
     );
     final updated = await Invoice.db.updateRow(
       session,
@@ -337,7 +408,11 @@ class InvoiceService {
         ..status = InvoiceStatus.payment_scheduled
         ..updatedAt = now,
     );
-    await LedgerService.signCheckpoint(session, 'invoice:$invoiceId');
+    await LedgerService.signCheckpoint(
+      session,
+      ctx.workspaceId,
+      'invoice:$invoiceId',
+    );
     return updated;
   }
 
@@ -347,15 +422,22 @@ class InvoiceService {
     int invoiceId,
     String reason,
   ) async {
-    final inv = await _requireInvoice(session, invoiceId);
+    final inv = await _requireInvoice(session, ctx.workspaceId, invoiceId);
     if (inv.status != InvoiceStatus.awaiting_approval &&
         inv.status != InvoiceStatus.needs_review) {
-      throw ApiException(code: 'INVALID_STATE', message: 'Invoice $invoiceId cannot be rejected from status ${_statusToken(inv.status)}.');
+      throw ApiException(
+        code: 'INVALID_STATE',
+        message:
+            'Invoice $invoiceId cannot be rejected from status ${_statusToken(inv.status)}.',
+      );
     }
     final now = DateTime.now().toUtc();
     final req = await ApprovalRequest.db.findFirstRow(
       session,
-      where: (t) => t.invoiceId.equals(invoiceId) & (t.status.equals(ApprovalStatus.pending)),
+      where: (t) =>
+          t.workspaceId.equals(ctx.workspaceId) &
+          t.invoiceId.equals(invoiceId) &
+          (t.status.equals(ApprovalStatus.pending)),
     );
     if (req != null) {
       await ApprovalRequest.db.updateRow(
@@ -369,11 +451,13 @@ class InvoiceService {
     }
     await LedgerService.appendAudit(
       session,
+      workspaceId: ctx.workspaceId,
       invoiceId: invoiceId,
       actor: ctx.user.email,
       actorRole: ctx.role,
       action: 'reject',
-      reasoning: 'Manager ${ctx.user.email} rejected invoice ${inv.invoiceNumber}: ${reason.trim().isEmpty ? 'no reason supplied' : reason.trim()}',
+      reasoning:
+          'Manager ${ctx.user.email} rejected invoice ${inv.invoiceNumber}: ${reason.trim().isEmpty ? 'no reason supplied' : reason.trim()}',
       confidence: 1.0,
       ruleFired: 'human_rejection',
       inputSnapshot: jsonEncode({'invoice_id': invoiceId, 'reason': reason}),
@@ -385,7 +469,11 @@ class InvoiceService {
         ..status = InvoiceStatus.rejected
         ..updatedAt = now,
     );
-    await LedgerService.signCheckpoint(session, 'invoice:$invoiceId');
+    await LedgerService.signCheckpoint(
+      session,
+      ctx.workspaceId,
+      'invoice:$invoiceId',
+    );
     return updated;
   }
 
@@ -395,22 +483,25 @@ class InvoiceService {
     int invoiceId,
     String reason,
   ) async {
-    final inv = await _requireInvoice(session, invoiceId);
+    final inv = await _requireInvoice(session, ctx.workspaceId, invoiceId);
     if (inv.status != InvoiceStatus.awaiting_approval &&
         inv.status != InvoiceStatus.needs_review) {
       throw ApiException(
-          code: 'INVALID_STATE',
-          message:
-              'Hold is only allowed for awaiting_approval or needs_review invoices (status=${_statusToken(inv.status)}).');
+        code: 'INVALID_STATE',
+        message:
+            'Hold is only allowed for awaiting_approval or needs_review invoices (status=${_statusToken(inv.status)}).',
+      );
     }
     final now = DateTime.now().toUtc();
     await LedgerService.appendAudit(
       session,
+      workspaceId: ctx.workspaceId,
       invoiceId: invoiceId,
       actor: ctx.user.email,
       actorRole: ctx.role,
       action: 'hold',
-      reasoning: '${ctx.role} ${ctx.user.email} placed invoice ${inv.invoiceNumber} on hold: ${reason.trim().isEmpty ? 'manual review' : reason.trim()}',
+      reasoning:
+          '${ctx.role} ${ctx.user.email} placed invoice ${inv.invoiceNumber} on hold: ${reason.trim().isEmpty ? 'manual review' : reason.trim()}',
       confidence: 1.0,
       ruleFired: 'human_hold',
       inputSnapshot: jsonEncode({'invoice_id': invoiceId, 'reason': reason}),
@@ -422,7 +513,11 @@ class InvoiceService {
         ..status = InvoiceStatus.needs_review
         ..updatedAt = now,
     );
-    await LedgerService.signCheckpoint(session, 'invoice:$invoiceId');
+    await LedgerService.signCheckpoint(
+      session,
+      ctx.workspaceId,
+      'invoice:$invoiceId',
+    );
     return updated;
   }
 
@@ -435,13 +530,20 @@ class InvoiceService {
     int invoiceId,
     String reason,
   ) async {
-    final inv = await _requireInvoice(session, invoiceId);
+    final inv = await _requireInvoice(session, ctx.workspaceId, invoiceId);
     if (inv.status != InvoiceStatus.needs_review) {
-      throw ApiException(code: 'INVALID_STATE', message: 'Only invoices in needs_review can be waived (status=${_statusToken(inv.status)}).');
+      throw ApiException(
+        code: 'INVALID_STATE',
+        message:
+            'Only invoices in needs_review can be waived (status=${_statusToken(inv.status)}).',
+      );
     }
     final trimmed = reason.trim();
     if (trimmed.length < 10) {
-      throw ApiException(code: 'WAIVER_REASON_TOO_SHORT', message: 'A reason of at least 10 characters is required.');
+      throw ApiException(
+        code: 'WAIVER_REASON_TOO_SHORT',
+        message: 'A reason of at least 10 characters is required.',
+      );
     }
     final issues = _decodeList(inv.issuesJson);
     final tokens = issues
@@ -453,13 +555,16 @@ class InvoiceService {
     if (tokens.contains('bank_baseline_verification_required')) {
       final v = await Vendor.db.findFirstRow(
         session,
-        where: (t) => t.normalizedName.equals(normAlnum(inv.vendorName)),
+        where: (t) =>
+            t.workspaceId.equals(ctx.workspaceId) &
+            t.normalizedName.equals(normAlnum(inv.vendorName)),
       );
       if (v == null || v.bankBaselineStatus != BankBaselineStatus.locked) {
         throw ApiException(
-            code: 'BASELINE_NOT_VERIFIED',
-            message:
-                'Verify the legacy vendor bank baseline before waiving this hold.');
+          code: 'BASELINE_NOT_VERIFIED',
+          message:
+              'Verify the legacy vendor bank baseline before waiving this hold.',
+        );
       }
     }
 
@@ -467,20 +572,22 @@ class InvoiceService {
     await Waiver.db.insertRow(
       session,
       Waiver(
+        workspaceId: ctx.workspaceId,
         invoiceId: invoiceId,
         managerEmail: ctx.user.email,
         reason: trimmed,
         ruleToken: tokens.contains('prompt_injection_check')
             ? 'prompt_injection_check'
             : (tokens.contains('semantic_injection_check')
-                ? 'semantic_injection_check'
-                : (tokens.isEmpty ? 'manual_review' : tokens.first)),
+                  ? 'semantic_injection_check'
+                  : (tokens.isEmpty ? 'manual_review' : tokens.first)),
         createdAt: now,
       ),
     );
 
     await LedgerService.appendAudit(
       session,
+      workspaceId: ctx.workspaceId,
       invoiceId: invoiceId,
       actor: ctx.user.email,
       actorRole: ctx.role,
@@ -489,13 +596,17 @@ class InvoiceService {
           'Manager ${ctx.user.email} waived hold(s) [${tokens.join(', ')}] on invoice ${inv.invoiceNumber}. Reason: $trimmed',
       confidence: 1.0,
       ruleFired: 'human_override',
-      inputSnapshot: jsonEncode({'invoice_id': invoiceId, 'failed_rules': tokens.toList()}),
+      inputSnapshot: jsonEncode({
+        'invoice_id': invoiceId,
+        'failed_rules': tokens.toList(),
+      }),
       outputSnapshot: jsonEncode({'waived': true, 'reason': trimmed}),
     );
 
     if (tokens.contains('prompt_injection_check')) {
       await LedgerService.appendAudit(
         session,
+        workspaceId: ctx.workspaceId,
         invoiceId: invoiceId,
         actor: ctx.user.email,
         actorRole: ctx.role,
@@ -512,6 +623,7 @@ class InvoiceService {
     if (tokens.contains('semantic_injection_check')) {
       await LedgerService.appendAudit(
         session,
+        workspaceId: ctx.workspaceId,
         invoiceId: invoiceId,
         actor: ctx.user.email,
         actorRole: ctx.role,
@@ -542,6 +654,7 @@ class InvoiceService {
       newStatus = InvoiceStatus.payment_scheduled;
       await LedgerService.appendAudit(
         session,
+        workspaceId: ctx.workspaceId,
         invoiceId: invoiceId,
         actor: ctx.user.email,
         actorRole: ctx.role,
@@ -550,14 +663,21 @@ class InvoiceService {
             'Waived invoice satisfied ${decision.targetRole} tier (${decision.ruleToken}); moved to mock payment_scheduled status. Money movement is out of scope.',
         confidence: 1.0,
         ruleFired: 'mock_payment_scheduled',
-        inputSnapshot: jsonEncode({'invoice_id': invoiceId, 'tier': decision.targetRole}),
-        outputSnapshot: jsonEncode({'status': 'payment_scheduled', 'mock': true}),
+        inputSnapshot: jsonEncode({
+          'invoice_id': invoiceId,
+          'tier': decision.targetRole,
+        }),
+        outputSnapshot: jsonEncode({
+          'status': 'payment_scheduled',
+          'mock': true,
+        }),
       );
     } else {
       newStatus = InvoiceStatus.awaiting_approval;
       await ApprovalRequest.db.insertRow(
         session,
         ApprovalRequest(
+          workspaceId: ctx.workspaceId,
           invoiceId: invoiceId,
           ruleToken: decision.ruleToken,
           requiredRole: decision.targetRole,
@@ -566,6 +686,7 @@ class InvoiceService {
       );
       await LedgerService.appendAudit(
         session,
+        workspaceId: ctx.workspaceId,
         invoiceId: invoiceId,
         actor: ctx.user.email,
         actorRole: ctx.role,
@@ -574,8 +695,14 @@ class InvoiceService {
             'Waived invoice amount ${formatCents(inv.amountCents)} still requires ${decision.targetRole} approval under rule ${decision.ruleToken}; routed to awaiting_approval.',
         confidence: 1.0,
         ruleFired: decision.ruleToken,
-        inputSnapshot: jsonEncode({'invoice_id': invoiceId, 'amount_cents': inv.amountCents}),
-        outputSnapshot: jsonEncode({'status': 'awaiting_approval', 'required_role': decision.targetRole}),
+        inputSnapshot: jsonEncode({
+          'invoice_id': invoiceId,
+          'amount_cents': inv.amountCents,
+        }),
+        outputSnapshot: jsonEncode({
+          'status': 'awaiting_approval',
+          'required_role': decision.targetRole,
+        }),
       );
     }
 
@@ -585,7 +712,11 @@ class InvoiceService {
         ..status = newStatus
         ..updatedAt = now,
     );
-    await LedgerService.signCheckpoint(session, 'invoice:$invoiceId');
+    await LedgerService.signCheckpoint(
+      session,
+      ctx.workspaceId,
+      'invoice:$invoiceId',
+    );
     return updated;
   }
 
@@ -595,24 +726,47 @@ class InvoiceService {
     AuthContext ctx,
     int vendorId,
   ) async {
-    final vendor = await Vendor.db.findById(session, vendorId);
-    if (vendor == null) throw ApiException(code: 'NOT_FOUND', message: 'Vendor $vendorId not found.');
+    final vendor = await Vendor.db.findFirstRow(
+      session,
+      where: (t) =>
+          t.id.equals(vendorId) & t.workspaceId.equals(ctx.workspaceId),
+    );
+    if (vendor == null) {
+      throw ApiException(
+        code: 'NOT_FOUND',
+        message: 'Vendor $vendorId not found.',
+      );
+    }
     if (vendor.bankBaselineStatus == BankBaselineStatus.locked) {
       throw ApiException(
-          code: 'BASELINE_ALREADY_LOCKED',
-          message:
-              'Vendor ${vendor.name} already has a locked bank baseline; one-time verification is not allowed again.');
+        code: 'BASELINE_ALREADY_LOCKED',
+        message:
+            'Vendor ${vendor.name} already has a locked bank baseline; one-time verification is not allowed again.',
+      );
     }
     final latest = await Invoice.db.findFirstRow(
       session,
-      where: (t) => t.vendorName.equals(vendor.name),
+      where: (t) =>
+          t.workspaceId.equals(ctx.workspaceId) &
+          t.vendorName.equals(vendor.name),
       orderBy: (t) => t.id.desc(),
     );
-    if (latest == null || latest.bankAccount == null || latest.bankAccount!.isEmpty) {
-      throw ApiException(code: 'NO_BANK_DETAILS', message: 'No invoice with bank details found for vendor ${vendor.name}.');
+    if (latest == null ||
+        latest.bankAccount == null ||
+        latest.bankAccount!.isEmpty) {
+      throw ApiException(
+        code: 'NO_BANK_DETAILS',
+        message:
+            'No invoice with bank details found for vendor ${vendor.name}.',
+      );
     }
     final fp = computeBankFingerprint(latest.bankName, latest.bankAccount);
-    if (fp == null) throw ApiException(code: 'BANK_FINGERPRINT_FAILED', message: 'Unable to compute bank fingerprint.');
+    if (fp == null) {
+      throw ApiException(
+        code: 'BANK_FINGERPRINT_FAILED',
+        message: 'Unable to compute bank fingerprint.',
+      );
+    }
     final now = DateTime.now().toUtc();
     final updated = await Vendor.db.updateRow(
       session,
@@ -626,6 +780,7 @@ class InvoiceService {
     );
     await LedgerService.appendAudit(
       session,
+      workspaceId: ctx.workspaceId,
       invoiceId: latest.id,
       actor: ctx.user.email,
       actorRole: ctx.role,
@@ -634,14 +789,27 @@ class InvoiceService {
           'Manager ${ctx.user.email} verified and locked first observed bank baseline for legacy vendor ${vendor.name} (fingerprint ${fp.substring(0, 16)}…).',
       confidence: 1.0,
       ruleFired: 'bank_baseline_locked',
-      inputSnapshot: jsonEncode({'vendor_id': vendorId, 'invoice_id': latest.id}),
-      outputSnapshot: jsonEncode({'bank_baseline_status': 'locked', 'fingerprint_prefix': fp.substring(0, 16)}),
+      inputSnapshot: jsonEncode({
+        'vendor_id': vendorId,
+        'invoice_id': latest.id,
+      }),
+      outputSnapshot: jsonEncode({
+        'bank_baseline_status': 'locked',
+        'fingerprint_prefix': fp.substring(0, 16),
+      }),
     );
-    await LedgerService.signCheckpoint(session, 'vendor:$vendorId');
+    await LedgerService.signCheckpoint(
+      session,
+      ctx.workspaceId,
+      'vendor:$vendorId',
+    );
     return updated;
   }
 
-  static List<Map<String, dynamic>> decodeIssues(String? raw) => _decodeList(raw);
-  static List<Map<String, dynamic>> decodeLineItems(String? raw) => _decodeList(raw);
-  static List<ApprovalRuleInfo> defaultRulesAsInfo() => engine_approval.defaultApprovalRules;
+  static List<Map<String, dynamic>> decodeIssues(String? raw) =>
+      _decodeList(raw);
+  static List<Map<String, dynamic>> decodeLineItems(String? raw) =>
+      _decodeList(raw);
+  static List<ApprovalRuleInfo> defaultRulesAsInfo() =>
+      engine_approval.defaultApprovalRules;
 }

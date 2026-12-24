@@ -17,6 +17,7 @@ import 'bank_baseline_status.dart' as _ictgeqrg;
 abstract class Vendor implements _is.TableRow<int?>, _is.ProtocolSerialization {
   Vendor._({
     this.id,
+    int? workspaceId,
     required this.name,
     required this.normalizedName,
     this.bankName,
@@ -26,13 +27,15 @@ abstract class Vendor implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.bankVerifiedAt,
     bool? isEstablished,
     DateTime? createdAt,
-  }) : bankBaselineStatus =
+  }) : workspaceId = workspaceId ?? 1,
+       bankBaselineStatus =
            bankBaselineStatus ?? _ictgeqrg.BankBaselineStatus.unverified_legacy,
        isEstablished = isEstablished ?? false,
        createdAt = createdAt ?? DateTime.now();
 
   factory Vendor({
     int? id,
+    int? workspaceId,
     required String name,
     required String normalizedName,
     String? bankName,
@@ -47,6 +50,7 @@ abstract class Vendor implements _is.TableRow<int?>, _is.ProtocolSerialization {
   factory Vendor.fromJson(Map<String, dynamic> jsonSerialization) {
     return Vendor(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       name: jsonSerialization['name'] as String,
       normalizedName: jsonSerialization['normalizedName'] as String,
       bankName: jsonSerialization['bankName'] as String?,
@@ -78,6 +82,8 @@ abstract class Vendor implements _is.TableRow<int?>, _is.ProtocolSerialization {
   @override
   int? id;
 
+  int workspaceId;
+
   String name;
 
   String normalizedName;
@@ -104,6 +110,7 @@ abstract class Vendor implements _is.TableRow<int?>, _is.ProtocolSerialization {
   @_is.useResult
   Vendor copyWith({
     int? id,
+    int? workspaceId,
     String? name,
     String? normalizedName,
     String? bankName,
@@ -119,6 +126,7 @@ abstract class Vendor implements _is.TableRow<int?>, _is.ProtocolSerialization {
     return {
       '__className__': 'Vendor',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'name': name,
       'normalizedName': normalizedName,
       if (bankName != null) 'bankName': bankName,
@@ -136,6 +144,7 @@ abstract class Vendor implements _is.TableRow<int?>, _is.ProtocolSerialization {
     return {
       '__className__': 'Vendor',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'name': name,
       'normalizedName': normalizedName,
       if (bankName != null) 'bankName': bankName,
@@ -181,6 +190,7 @@ class _Undefined {}
 class _VendorImpl extends Vendor {
   _VendorImpl({
     int? id,
+    int? workspaceId,
     required String name,
     required String normalizedName,
     String? bankName,
@@ -192,6 +202,7 @@ class _VendorImpl extends Vendor {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          name: name,
          normalizedName: normalizedName,
          bankName: bankName,
@@ -209,6 +220,7 @@ class _VendorImpl extends Vendor {
   @override
   Vendor copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? name,
     String? normalizedName,
     Object? bankName = _Undefined,
@@ -221,6 +233,7 @@ class _VendorImpl extends Vendor {
   }) {
     return Vendor(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       name: name ?? this.name,
       normalizedName: normalizedName ?? this.normalizedName,
       bankName: bankName is String? ? bankName : this.bankName,
@@ -242,6 +255,11 @@ class _VendorImpl extends Vendor {
 
 class VendorUpdateTable extends _is.UpdateTable<VendorTable> {
   VendorUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<String, String> name(String value) => _is.ColumnValue(
     table.name,
@@ -298,6 +316,11 @@ class VendorUpdateTable extends _is.UpdateTable<VendorTable> {
 class VendorTable extends _is.Table<int?> {
   VendorTable({super.tableRelation}) : super(tableName: 'vendor') {
     updateTable = VendorUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     name = _is.ColumnString(
       'name',
       this,
@@ -342,6 +365,8 @@ class VendorTable extends _is.Table<int?> {
 
   late final VendorUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnString name;
 
   late final _is.ColumnString normalizedName;
@@ -363,6 +388,7 @@ class VendorTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     name,
     normalizedName,
     bankName,

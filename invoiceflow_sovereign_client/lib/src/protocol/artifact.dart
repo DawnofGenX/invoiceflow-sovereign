@@ -16,6 +16,7 @@ abstract class Artifact
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   Artifact._({
     this.id,
+    int? workspaceId,
     this.invoiceId,
     this.exportId,
     required this.kind,
@@ -25,11 +26,13 @@ abstract class Artifact
     required this.ciphertextBase64,
     required this.wrappedDekJson,
     DateTime? createdAt,
-  }) : aeadAlg = aeadAlg ?? 'AES-256-GCM',
+  }) : workspaceId = workspaceId ?? 1,
+       aeadAlg = aeadAlg ?? 'AES-256-GCM',
        createdAt = createdAt ?? DateTime.now();
 
   factory Artifact({
     int? id,
+    int? workspaceId,
     int? invoiceId,
     int? exportId,
     required String kind,
@@ -44,6 +47,7 @@ abstract class Artifact
   factory Artifact.fromJson(Map<String, dynamic> jsonSerialization) {
     return Artifact(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       invoiceId: jsonSerialization['invoiceId'] as int?,
       exportId: jsonSerialization['exportId'] as int?,
       kind: jsonSerialization['kind'] as String,
@@ -62,6 +66,8 @@ abstract class Artifact
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   int? id;
+
+  int workspaceId;
 
   int? invoiceId;
 
@@ -86,6 +92,7 @@ abstract class Artifact
   @_isc.useResult
   Artifact copyWith({
     int? id,
+    int? workspaceId,
     int? invoiceId,
     int? exportId,
     String? kind,
@@ -101,6 +108,7 @@ abstract class Artifact
     return {
       '__className__': 'Artifact',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       if (invoiceId != null) 'invoiceId': invoiceId,
       if (exportId != null) 'exportId': exportId,
       'kind': kind,
@@ -118,6 +126,7 @@ abstract class Artifact
     return {
       '__className__': 'Artifact',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       if (invoiceId != null) 'invoiceId': invoiceId,
       if (exportId != null) 'exportId': exportId,
       'kind': kind,
@@ -141,6 +150,7 @@ class _Undefined {}
 class _ArtifactImpl extends Artifact {
   _ArtifactImpl({
     int? id,
+    int? workspaceId,
     int? invoiceId,
     int? exportId,
     required String kind,
@@ -152,6 +162,7 @@ class _ArtifactImpl extends Artifact {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          invoiceId: invoiceId,
          exportId: exportId,
          kind: kind,
@@ -169,6 +180,7 @@ class _ArtifactImpl extends Artifact {
   @override
   Artifact copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     Object? invoiceId = _Undefined,
     Object? exportId = _Undefined,
     String? kind,
@@ -181,6 +193,7 @@ class _ArtifactImpl extends Artifact {
   }) {
     return Artifact(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       invoiceId: invoiceId is int? ? invoiceId : this.invoiceId,
       exportId: exportId is int? ? exportId : this.exportId,
       kind: kind ?? this.kind,

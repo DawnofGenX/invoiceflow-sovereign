@@ -17,15 +17,18 @@ abstract class PurchaseOrder
     implements _is.TableRow<int?>, _is.ProtocolSerialization {
   PurchaseOrder._({
     this.id,
+    int? workspaceId,
     required this.poNumber,
     this.vendorName,
     required this.itemsJson,
     required this.totalCents,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : workspaceId = workspaceId ?? 1,
+       createdAt = createdAt ?? DateTime.now();
 
   factory PurchaseOrder({
     int? id,
+    int? workspaceId,
     required String poNumber,
     String? vendorName,
     required String itemsJson,
@@ -36,6 +39,7 @@ abstract class PurchaseOrder
   factory PurchaseOrder.fromJson(Map<String, dynamic> jsonSerialization) {
     return PurchaseOrder(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       poNumber: jsonSerialization['poNumber'] as String,
       vendorName: jsonSerialization['vendorName'] as String?,
       itemsJson: jsonSerialization['itemsJson'] as String,
@@ -52,6 +56,8 @@ abstract class PurchaseOrder
 
   @override
   int? id;
+
+  int workspaceId;
 
   String poNumber;
 
@@ -71,6 +77,7 @@ abstract class PurchaseOrder
   @_is.useResult
   PurchaseOrder copyWith({
     int? id,
+    int? workspaceId,
     String? poNumber,
     String? vendorName,
     String? itemsJson,
@@ -82,6 +89,7 @@ abstract class PurchaseOrder
     return {
       '__className__': 'PurchaseOrder',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'poNumber': poNumber,
       if (vendorName != null) 'vendorName': vendorName,
       'itemsJson': itemsJson,
@@ -95,6 +103,7 @@ abstract class PurchaseOrder
     return {
       '__className__': 'PurchaseOrder',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'poNumber': poNumber,
       if (vendorName != null) 'vendorName': vendorName,
       'itemsJson': itemsJson,
@@ -136,6 +145,7 @@ class _Undefined {}
 class _PurchaseOrderImpl extends PurchaseOrder {
   _PurchaseOrderImpl({
     int? id,
+    int? workspaceId,
     required String poNumber,
     String? vendorName,
     required String itemsJson,
@@ -143,6 +153,7 @@ class _PurchaseOrderImpl extends PurchaseOrder {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          poNumber: poNumber,
          vendorName: vendorName,
          itemsJson: itemsJson,
@@ -156,6 +167,7 @@ class _PurchaseOrderImpl extends PurchaseOrder {
   @override
   PurchaseOrder copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? poNumber,
     Object? vendorName = _Undefined,
     String? itemsJson,
@@ -164,6 +176,7 @@ class _PurchaseOrderImpl extends PurchaseOrder {
   }) {
     return PurchaseOrder(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       poNumber: poNumber ?? this.poNumber,
       vendorName: vendorName is String? ? vendorName : this.vendorName,
       itemsJson: itemsJson ?? this.itemsJson,
@@ -175,6 +188,11 @@ class _PurchaseOrderImpl extends PurchaseOrder {
 
 class PurchaseOrderUpdateTable extends _is.UpdateTable<PurchaseOrderTable> {
   PurchaseOrderUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<String, String> poNumber(String value) => _is.ColumnValue(
     table.poNumber,
@@ -207,6 +225,11 @@ class PurchaseOrderTable extends _is.Table<int?> {
   PurchaseOrderTable({super.tableRelation})
     : super(tableName: 'purchase_order') {
     updateTable = PurchaseOrderUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     poNumber = _is.ColumnString(
       'poNumber',
       this,
@@ -232,6 +255,8 @@ class PurchaseOrderTable extends _is.Table<int?> {
 
   late final PurchaseOrderUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnString poNumber;
 
   late final _is.ColumnString vendorName;
@@ -245,6 +270,7 @@ class PurchaseOrderTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     poNumber,
     vendorName,
     itemsJson,

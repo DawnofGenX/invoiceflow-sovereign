@@ -90,81 +90,18 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'emailIdp',
       endpoint: endpoints['emailIdp']!,
       methodConnectors: {
-        'startOtpLogin': _is.MethodConnector(
-          name: 'startOtpLogin',
+        'finishRegistration': _is.MethodConnector(
+          name: 'finishRegistration',
           params: {
-            'email': _is.ParameterDescription(
-              name: 'email',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .startOtpLogin(
-                    session,
-                    email: params['email'],
-                  ),
-        ),
-        'verifyOtpLoginCode': _is.MethodConnector(
-          name: 'verifyOtpLoginCode',
-          params: {
-            'otpLoginRequestId': _is.ParameterDescription(
-              name: 'otpLoginRequestId',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
-            ),
-            'verificationCode': _is.ParameterDescription(
-              name: 'verificationCode',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .verifyOtpLoginCode(
-                    session,
-                    otpLoginRequestId: params['otpLoginRequestId'],
-                    verificationCode: params['verificationCode'],
-                  ),
-        ),
-        'finishOtpLogin': _is.MethodConnector(
-          name: 'finishOtpLogin',
-          params: {
-            'otpLoginToken': _is.ParameterDescription(
-              name: 'otpLoginToken',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .finishOtpLogin(
-                    session,
-                    otpLoginToken: params['otpLoginToken'],
-                  ),
-        ),
-        'finishOtpRegistration': _is.MethodConnector(
-          name: 'finishOtpRegistration',
-          params: {
-            'otpLoginToken': _is.ParameterDescription(
-              name: 'otpLoginToken',
+            'registrationToken': _is.ParameterDescription(
+              name: 'registrationToken',
               type: _is.getType<String>(),
               nullable: false,
             ),
             'password': _is.ParameterDescription(
               name: 'password',
-              type: _is.getType<String?>(),
-              nullable: true,
+              type: _is.getType<String>(),
+              nullable: false,
             ),
           },
           call:
@@ -172,10 +109,36 @@ class Endpoints extends _is.EndpointDispatch {
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .finishOtpRegistration(
+                  .finishRegistration(
                     session,
-                    otpLoginToken: params['otpLoginToken'],
+                    registrationToken: params['registrationToken'],
                     password: params['password'],
+                  ),
+        ),
+        'finishPasswordReset': _is.MethodConnector(
+          name: 'finishPasswordReset',
+          params: {
+            'finishPasswordResetToken': _is.ParameterDescription(
+              name: 'finishPasswordResetToken',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'newPassword': _is.ParameterDescription(
+              name: 'newPassword',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
+                  .finishPasswordReset(
+                    session,
+                    finishPasswordResetToken:
+                        params['finishPasswordResetToken'],
+                    newPassword: params['newPassword'],
                   ),
         ),
         'login': _is.MethodConnector(
@@ -247,31 +210,6 @@ class Endpoints extends _is.EndpointDispatch {
                     verificationCode: params['verificationCode'],
                   ),
         ),
-        'finishRegistration': _is.MethodConnector(
-          name: 'finishRegistration',
-          params: {
-            'registrationToken': _is.ParameterDescription(
-              name: 'registrationToken',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-            'password': _is.ParameterDescription(
-              name: 'password',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .finishRegistration(
-                    session,
-                    registrationToken: params['registrationToken'],
-                    password: params['password'],
-                  ),
-        ),
         'startPasswordReset': _is.MethodConnector(
           name: 'startPasswordReset',
           params: {
@@ -316,32 +254,6 @@ class Endpoints extends _is.EndpointDispatch {
                     verificationCode: params['verificationCode'],
                   ),
         ),
-        'finishPasswordReset': _is.MethodConnector(
-          name: 'finishPasswordReset',
-          params: {
-            'finishPasswordResetToken': _is.ParameterDescription(
-              name: 'finishPasswordResetToken',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-            'newPassword': _is.ParameterDescription(
-              name: 'newPassword',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .finishPasswordReset(
-                    session,
-                    finishPasswordResetToken:
-                        params['finishPasswordResetToken'],
-                    newPassword: params['newPassword'],
-                  ),
-        ),
         'hasAccount': _is.MethodConnector(
           name: 'hasAccount',
           params: {},
@@ -384,13 +296,13 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'appAuth',
       endpoint: endpoints['appAuth']!,
       methodConnectors: {
-        'demoLogin': _is.MethodConnector(
-          name: 'demoLogin',
+        'bootstrap': _is.MethodConnector(
+          name: 'bootstrap',
           params: {
-            'role': _is.ParameterDescription(
-              name: 'role',
-              type: _is.getType<String>(),
-              nullable: false,
+            'preferredWorkspaceId': _is.ParameterDescription(
+              name: 'preferredWorkspaceId',
+              type: _is.getType<int?>(),
+              nullable: true,
             ),
           },
           call:
@@ -398,20 +310,41 @@ class Endpoints extends _is.EndpointDispatch {
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint).demoLogin(
+                  (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint).bootstrap(
                     session,
-                    params['role'],
+                    preferredWorkspaceId: params['preferredWorkspaceId'],
                   ),
         ),
-        'listDemoUsers': _is.MethodConnector(
-          name: 'listDemoUsers',
-          params: {},
+        'completeSignup': _is.MethodConnector(
+          name: 'completeSignup',
+          params: {
+            'fullName': _is.ParameterDescription(
+              name: 'fullName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'workspaceName': _is.ParameterDescription(
+              name: 'workspaceName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'inviteCode': _is.ParameterDescription(
+              name: 'inviteCode',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
           call:
               (
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
-                  .listDemoUsers(session),
+                  .completeSignup(
+                    session,
+                    params['fullName'],
+                    params['workspaceName'],
+                    params['inviteCode'],
+                  ),
         ),
         'logout': _is.MethodConnector(
           name: 'logout',
@@ -449,6 +382,263 @@ class Endpoints extends _is.EndpointDispatch {
                 session,
                 params['token'],
               ),
+        ),
+        'workspaces': _is.MethodConnector(
+          name: 'workspaces',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .workspaces(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'switchWorkspace': _is.MethodConnector(
+          name: 'switchWorkspace',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'workspaceId': _is.ParameterDescription(
+              name: 'workspaceId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .switchWorkspace(
+                    session,
+                    params['token'],
+                    params['workspaceId'],
+                  ),
+        ),
+        'renameWorkspace': _is.MethodConnector(
+          name: 'renameWorkspace',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .renameWorkspace(
+                    session,
+                    params['token'],
+                    params['name'],
+                  ),
+        ),
+        'listMembers': _is.MethodConnector(
+          name: 'listMembers',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .listMembers(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'updateMemberRole': _is.MethodConnector(
+          name: 'updateMemberRole',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'memberId': _is.ParameterDescription(
+              name: 'memberId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'role': _is.ParameterDescription(
+              name: 'role',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .updateMemberRole(
+                    session,
+                    params['token'],
+                    params['memberId'],
+                    params['role'],
+                  ),
+        ),
+        'removeMember': _is.MethodConnector(
+          name: 'removeMember',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'memberId': _is.ParameterDescription(
+              name: 'memberId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .removeMember(
+                    session,
+                    params['token'],
+                    params['memberId'],
+                  ),
+        ),
+        'leaveWorkspace': _is.MethodConnector(
+          name: 'leaveWorkspace',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .leaveWorkspace(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'createInvite': _is.MethodConnector(
+          name: 'createInvite',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'role': _is.ParameterDescription(
+              name: 'role',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .createInvite(
+                    session,
+                    params['token'],
+                    params['role'],
+                  ),
+        ),
+        'listInvites': _is.MethodConnector(
+          name: 'listInvites',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .listInvites(
+                    session,
+                    params['token'],
+                  ),
+        ),
+        'revokeInvite': _is.MethodConnector(
+          name: 'revokeInvite',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'inviteId': _is.ParameterDescription(
+              name: 'inviteId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .revokeInvite(
+                    session,
+                    params['token'],
+                    params['inviteId'],
+                  ),
+        ),
+        'redeemInvite': _is.MethodConnector(
+          name: 'redeemInvite',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['appAuth'] as _ifrhcmrx.AppAuthEndpoint)
+                  .redeemInvite(
+                    session,
+                    params['token'],
+                    params['code'],
+                  ),
         ),
         'health': _is.MethodConnector(
           name: 'health',
@@ -688,50 +878,6 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'invoice',
       endpoint: endpoints['invoice']!,
       methodConnectors: {
-        'demoFixturesList': _is.MethodConnector(
-          name: 'demoFixturesList',
-          params: {
-            'token': _is.ParameterDescription(
-              name: 'token',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
-                  .demoFixturesList(
-                    session,
-                    params['token'],
-                  ),
-        ),
-        'ingestDemo': _is.MethodConnector(
-          name: 'ingestDemo',
-          params: {
-            'token': _is.ParameterDescription(
-              name: 'token',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-            'demoId': _is.ParameterDescription(
-              name: 'demoId',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
-                  .ingestDemo(
-                    session,
-                    params['token'],
-                    params['demoId'],
-                  ),
-        ),
         'uploadInvoice': _is.MethodConnector(
           name: 'uploadInvoice',
           params: {
@@ -761,6 +907,43 @@ class Endpoints extends _is.EndpointDispatch {
                     params['token'],
                     params['fileName'],
                     params['fileBase64'],
+                  ),
+        ),
+        'uploadOcrText': _is.MethodConnector(
+          name: 'uploadOcrText',
+          params: {
+            'token': _is.ParameterDescription(
+              name: 'token',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'fileName': _is.ParameterDescription(
+              name: 'fileName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'ocrText': _is.ParameterDescription(
+              name: 'ocrText',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'ocrDiagnostics': _is.ParameterDescription(
+              name: 'ocrDiagnostics',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['invoice'] as _ito116jz.InvoiceEndpoint)
+                  .uploadOcrText(
+                    session,
+                    params['token'],
+                    params['fileName'],
+                    params['ocrText'],
+                    ocrDiagnostics: params['ocrDiagnostics'],
                   ),
         ),
         'listInvoices': _is.MethodConnector(

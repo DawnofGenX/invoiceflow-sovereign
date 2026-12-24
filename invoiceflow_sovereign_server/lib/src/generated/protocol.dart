@@ -36,6 +36,9 @@ import 'ledger_checkpoint.dart' as _ijuybtp4;
 import 'purchase_order.dart' as _i4elpxu0;
 import 'vendor.dart' as _ibixnps0;
 import 'waiver.dart' as _i1hmh36u;
+import 'workspace.dart' as _io6eoug6;
+import 'workspace_invite.dart' as _iikji7re;
+import 'workspace_member.dart' as _iidcmvkk;
 export 'api_exception.dart';
 export 'app_role.dart';
 export 'app_user.dart';
@@ -55,6 +58,9 @@ export 'ledger_checkpoint.dart';
 export 'purchase_order.dart';
 export 'vendor.dart';
 export 'waiver.dart';
+export 'workspace.dart';
+export 'workspace_invite.dart';
+export 'workspace_member.dart';
 
 class Protocol extends _is.DatabaseSerializationManager
     implements _is.DatabaseProtocolDeserializationProvider {
@@ -88,6 +94,9 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i4elpxu0.PurchaseOrder>,
           _is.getType<_ibixnps0.Vendor>,
           _is.getType<_i1hmh36u.Waiver>,
+          _is.getType<_io6eoug6.Workspace>,
+          _is.getType<_iikji7re.WorkspaceInvite>,
+          _is.getType<_iidcmvkk.WorkspaceMember>,
           _is.getType<_iozummgq.ApiException?>,
           _is.getType<_iiuiw5y4.AppRole?>,
           _is.getType<_i2j2xfrn.AppUser?>,
@@ -107,6 +116,9 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i4elpxu0.PurchaseOrder?>,
           _is.getType<_ibixnps0.Vendor?>,
           _is.getType<_i1hmh36u.Waiver?>,
+          _is.getType<_io6eoug6.Workspace?>,
+          _is.getType<_iikji7re.WorkspaceInvite?>,
+          _is.getType<_iidcmvkk.WorkspaceMember?>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -133,6 +145,9 @@ class Protocol extends _is.DatabaseSerializationManager
           'PurchaseOrder',
           'Vendor',
           'Waiver',
+          'Workspace',
+          'WorkspaceInvite',
+          'WorkspaceMember',
         ],
       );
 
@@ -168,6 +183,12 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.text,
           isNullable: false,
           dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'authUserId',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
         ),
         _isp.ColumnDefinition(
           name: 'role',
@@ -206,6 +227,19 @@ class Protocol extends _is.DatabaseSerializationManager
           isUnique: true,
           isPrimary: false,
         ),
+        _isp.IndexDefinition(
+          indexName: 'app_user__authUserId__unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'authUserId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
       ],
       managed: true,
     ),
@@ -221,6 +255,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int?',
           columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
         ),
         _isp.ColumnDefinition(
           name: 'invoiceId',
@@ -291,6 +332,13 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'serial',
         ),
         _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
+        ),
+        _isp.ColumnDefinition(
           name: 'name',
           columnType: _isp.ColumnType.text,
           isNullable: false,
@@ -350,6 +398,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int?',
           columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
         ),
         _isp.ColumnDefinition(
           name: 'invoiceId',
@@ -424,6 +479,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int?',
           columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
         ),
         _isp.ColumnDefinition(
           name: 'seq',
@@ -519,34 +581,7 @@ class Protocol extends _is.DatabaseSerializationManager
         ),
       ],
       foreignKeys: [],
-      indexes: [
-        _isp.IndexDefinition(
-          indexName: 'audit_entry__seq__unique_idx',
-          tableSpace: null,
-          elements: [
-            _isp.IndexElementDefinition(
-              type: _isp.IndexElementDefinitionType.column,
-              definition: 'seq',
-            ),
-          ],
-          type: 'btree',
-          isUnique: true,
-          isPrimary: false,
-        ),
-        _isp.IndexDefinition(
-          indexName: 'audit_entry__entryHash__unique_idx',
-          tableSpace: null,
-          elements: [
-            _isp.IndexElementDefinition(
-              type: _isp.IndexElementDefinitionType.column,
-              definition: 'entryHash',
-            ),
-          ],
-          type: 'btree',
-          isUnique: true,
-          isPrimary: false,
-        ),
-      ],
+      indexes: [],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -573,6 +608,12 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.bigint,
           isNullable: false,
           dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
         ),
         _isp.ColumnDefinition(
           name: 'expiresAt',
@@ -618,6 +659,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int?',
           columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
         ),
         _isp.ColumnDefinition(
           name: 'scope',
@@ -685,6 +733,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int?',
           columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
         ),
         _isp.ColumnDefinition(
           name: 'invoiceNumber',
@@ -848,6 +903,13 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'serial',
         ),
         _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
+        ),
+        _isp.ColumnDefinition(
           name: 'purpose',
           columnType: _isp.ColumnType.text,
           isNullable: false,
@@ -901,6 +963,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int?',
           columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
         ),
         _isp.ColumnDefinition(
           name: 'headSeq',
@@ -958,6 +1027,13 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'serial',
         ),
         _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
+        ),
+        _isp.ColumnDefinition(
           name: 'poNumber',
           columnType: _isp.ColumnType.text,
           isNullable: false,
@@ -990,21 +1066,7 @@ class Protocol extends _is.DatabaseSerializationManager
         ),
       ],
       foreignKeys: [],
-      indexes: [
-        _isp.IndexDefinition(
-          indexName: 'purchase_order__poNumber__unique_idx',
-          tableSpace: null,
-          elements: [
-            _isp.IndexElementDefinition(
-              type: _isp.IndexElementDefinitionType.column,
-              definition: 'poNumber',
-            ),
-          ],
-          type: 'btree',
-          isUnique: true,
-          isPrimary: false,
-        ),
-      ],
+      indexes: [],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -1019,6 +1081,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int?',
           columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
         ),
         _isp.ColumnDefinition(
           name: 'name',
@@ -1079,21 +1148,7 @@ class Protocol extends _is.DatabaseSerializationManager
         ),
       ],
       foreignKeys: [],
-      indexes: [
-        _isp.IndexDefinition(
-          indexName: 'vendor__normalizedName__unique_idx',
-          tableSpace: null,
-          elements: [
-            _isp.IndexElementDefinition(
-              type: _isp.IndexElementDefinitionType.column,
-              definition: 'normalizedName',
-            ),
-          ],
-          type: 'btree',
-          isUnique: true,
-          isPrimary: false,
-        ),
-      ],
+      indexes: [],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -1108,6 +1163,13 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'int?',
           columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '1',
         ),
         _isp.ColumnDefinition(
           name: 'invoiceId',
@@ -1132,6 +1194,168 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.text,
           isNullable: false,
           dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'workspace',
+      dartName: 'Workspace',
+      schema: 'public',
+      module: 'invoiceflow_sovereign',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'workspace_invite',
+      dartName: 'WorkspaceInvite',
+      schema: 'public',
+      module: 'invoiceflow_sovereign',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'codeHash',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'role',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:AppRole',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdByUserId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'expiresAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'usedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'usedByUserId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'revokedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'workspace_invite__codeHash__unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'codeHash',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'workspace_member',
+      dartName: 'WorkspaceMember',
+      schema: 'public',
+      module: 'invoiceflow_sovereign',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'workspaceId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'userId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'role',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:AppRole',
+          columnDefault: '\'apOperator\'',
         ),
         _isp.ColumnDefinition(
           name: 'createdAt',
@@ -1228,6 +1452,15 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i1hmh36u.Waiver) {
       return _i1hmh36u.Waiver.fromJson(data) as T;
     }
+    if (t == _io6eoug6.Workspace) {
+      return _io6eoug6.Workspace.fromJson(data) as T;
+    }
+    if (t == _iikji7re.WorkspaceInvite) {
+      return _iikji7re.WorkspaceInvite.fromJson(data) as T;
+    }
+    if (t == _iidcmvkk.WorkspaceMember) {
+      return _iidcmvkk.WorkspaceMember.fromJson(data) as T;
+    }
     if (t == _is.getType<_iozummgq.ApiException?>()) {
       return (data != null ? _iozummgq.ApiException.fromJson(data) : null) as T;
     }
@@ -1291,6 +1524,17 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_i1hmh36u.Waiver?>()) {
       return (data != null ? _i1hmh36u.Waiver.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_io6eoug6.Workspace?>()) {
+      return (data != null ? _io6eoug6.Workspace.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iikji7re.WorkspaceInvite?>()) {
+      return (data != null ? _iikji7re.WorkspaceInvite.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_iidcmvkk.WorkspaceMember?>()) {
+      return (data != null ? _iidcmvkk.WorkspaceMember.fromJson(data) : null)
+          as T;
+    }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
       className: rawDataClassName,
@@ -1325,6 +1569,9 @@ class Protocol extends _is.DatabaseSerializationManager
       _i4elpxu0.PurchaseOrder => 'PurchaseOrder',
       _ibixnps0.Vendor => 'Vendor',
       _i1hmh36u.Waiver => 'Waiver',
+      _io6eoug6.Workspace => 'Workspace',
+      _iikji7re.WorkspaceInvite => 'WorkspaceInvite',
+      _iidcmvkk.WorkspaceMember => 'WorkspaceMember',
       _ => null,
     };
   }
@@ -1380,6 +1627,12 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Vendor';
       case _i1hmh36u.Waiver():
         return 'Waiver';
+      case _io6eoug6.Workspace():
+        return 'Workspace';
+      case _iikji7re.WorkspaceInvite():
+        return 'WorkspaceInvite';
+      case _iidcmvkk.WorkspaceMember():
+        return 'WorkspaceMember';
     }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -1463,6 +1716,15 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'Waiver') {
       return deserialize<_i1hmh36u.Waiver>(data['data']);
     }
+    if (dataClassName == 'Workspace') {
+      return deserialize<_io6eoug6.Workspace>(data['data']);
+    }
+    if (dataClassName == 'WorkspaceInvite') {
+      return deserialize<_iikji7re.WorkspaceInvite>(data['data']);
+    }
+    if (dataClassName == 'WorkspaceMember') {
+      return deserialize<_iidcmvkk.WorkspaceMember>(data['data']);
+    }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iais.Protocol().deserializeByClassName({
         ...data,
@@ -1536,6 +1798,12 @@ class Protocol extends _is.DatabaseSerializationManager
         return _ibixnps0.Vendor.t;
       case _i1hmh36u.Waiver:
         return _i1hmh36u.Waiver.t;
+      case _io6eoug6.Workspace:
+        return _io6eoug6.Workspace.t;
+      case _iikji7re.WorkspaceInvite:
+        return _iikji7re.WorkspaceInvite.t;
+      case _iidcmvkk.WorkspaceMember:
+        return _iidcmvkk.WorkspaceMember.t;
     }
     return null;
   }

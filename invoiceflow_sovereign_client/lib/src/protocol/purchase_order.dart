@@ -16,15 +16,18 @@ abstract class PurchaseOrder
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   PurchaseOrder._({
     this.id,
+    int? workspaceId,
     required this.poNumber,
     this.vendorName,
     required this.itemsJson,
     required this.totalCents,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : workspaceId = workspaceId ?? 1,
+       createdAt = createdAt ?? DateTime.now();
 
   factory PurchaseOrder({
     int? id,
+    int? workspaceId,
     required String poNumber,
     String? vendorName,
     required String itemsJson,
@@ -35,6 +38,7 @@ abstract class PurchaseOrder
   factory PurchaseOrder.fromJson(Map<String, dynamic> jsonSerialization) {
     return PurchaseOrder(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       poNumber: jsonSerialization['poNumber'] as String,
       vendorName: jsonSerialization['vendorName'] as String?,
       itemsJson: jsonSerialization['itemsJson'] as String,
@@ -49,6 +53,8 @@ abstract class PurchaseOrder
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   int? id;
+
+  int workspaceId;
 
   String poNumber;
 
@@ -65,6 +71,7 @@ abstract class PurchaseOrder
   @_isc.useResult
   PurchaseOrder copyWith({
     int? id,
+    int? workspaceId,
     String? poNumber,
     String? vendorName,
     String? itemsJson,
@@ -76,6 +83,7 @@ abstract class PurchaseOrder
     return {
       '__className__': 'PurchaseOrder',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'poNumber': poNumber,
       if (vendorName != null) 'vendorName': vendorName,
       'itemsJson': itemsJson,
@@ -89,6 +97,7 @@ abstract class PurchaseOrder
     return {
       '__className__': 'PurchaseOrder',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'poNumber': poNumber,
       if (vendorName != null) 'vendorName': vendorName,
       'itemsJson': itemsJson,
@@ -108,6 +117,7 @@ class _Undefined {}
 class _PurchaseOrderImpl extends PurchaseOrder {
   _PurchaseOrderImpl({
     int? id,
+    int? workspaceId,
     required String poNumber,
     String? vendorName,
     required String itemsJson,
@@ -115,6 +125,7 @@ class _PurchaseOrderImpl extends PurchaseOrder {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          poNumber: poNumber,
          vendorName: vendorName,
          itemsJson: itemsJson,
@@ -128,6 +139,7 @@ class _PurchaseOrderImpl extends PurchaseOrder {
   @override
   PurchaseOrder copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? poNumber,
     Object? vendorName = _Undefined,
     String? itemsJson,
@@ -136,6 +148,7 @@ class _PurchaseOrderImpl extends PurchaseOrder {
   }) {
     return PurchaseOrder(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       poNumber: poNumber ?? this.poNumber,
       vendorName: vendorName is String? ? vendorName : this.vendorName,
       itemsJson: itemsJson ?? this.itemsJson,

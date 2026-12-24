@@ -1,23 +1,30 @@
 emailIdp:
-  - startOtpLogin:
-  - verifyOtpLoginCode:
-  - finishOtpLogin:
-  - finishOtpRegistration:
+  - finishRegistration:
+  - finishPasswordReset:
   - login:
   - startRegistration:
   - verifyRegistrationCode:
-  - finishRegistration:
   - startPasswordReset:
   - verifyPasswordResetCode:
-  - finishPasswordReset:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
 appAuth:
-  - demoLogin:
-  - listDemoUsers:
+  - bootstrap:
+  - completeSignup:
   - logout:
   - me:
+  - workspaces:
+  - switchWorkspace:
+  - renameWorkspace:
+  - listMembers:
+  - updateMemberRole:
+  - removeMember:
+  - leaveWorkspace:
+  - createInvite:
+  - listInvites:
+  - revokeInvite:
+  - redeemInvite:
   - health:
 attestation:
   - getAttestation:
@@ -32,9 +39,8 @@ export:
   - verifyBundle:
   - getPublicKeys:
 invoice:
-  - demoFixturesList:
-  - ingestDemo:
   - uploadInvoice:
+  - uploadOcrText:
   - listInvoices:
   - getInvoice:
   - approve:

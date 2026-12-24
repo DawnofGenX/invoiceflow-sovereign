@@ -16,6 +16,7 @@ abstract class AuditEntry
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   AuditEntry._({
     this.id,
+    int? workspaceId,
     required this.seq,
     this.invoiceId,
     required this.actor,
@@ -31,11 +32,13 @@ abstract class AuditEntry
     required this.entryHash,
     this.signatureJson,
     DateTime? createdAt,
-  }) : durationMs = durationMs ?? 0,
+  }) : workspaceId = workspaceId ?? 1,
+       durationMs = durationMs ?? 0,
        createdAt = createdAt ?? DateTime.now();
 
   factory AuditEntry({
     int? id,
+    int? workspaceId,
     required int seq,
     int? invoiceId,
     required String actor,
@@ -56,6 +59,7 @@ abstract class AuditEntry
   factory AuditEntry.fromJson(Map<String, dynamic> jsonSerialization) {
     return AuditEntry(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       seq: jsonSerialization['seq'] as int,
       invoiceId: jsonSerialization['invoiceId'] as int?,
       actor: jsonSerialization['actor'] as String,
@@ -80,6 +84,8 @@ abstract class AuditEntry
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   int? id;
+
+  int workspaceId;
 
   int seq;
 
@@ -116,6 +122,7 @@ abstract class AuditEntry
   @_isc.useResult
   AuditEntry copyWith({
     int? id,
+    int? workspaceId,
     int? seq,
     int? invoiceId,
     String? actor,
@@ -137,6 +144,7 @@ abstract class AuditEntry
     return {
       '__className__': 'AuditEntry',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'seq': seq,
       if (invoiceId != null) 'invoiceId': invoiceId,
       'actor': actor,
@@ -160,6 +168,7 @@ abstract class AuditEntry
     return {
       '__className__': 'AuditEntry',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'seq': seq,
       if (invoiceId != null) 'invoiceId': invoiceId,
       'actor': actor,
@@ -189,6 +198,7 @@ class _Undefined {}
 class _AuditEntryImpl extends AuditEntry {
   _AuditEntryImpl({
     int? id,
+    int? workspaceId,
     required int seq,
     int? invoiceId,
     required String actor,
@@ -206,6 +216,7 @@ class _AuditEntryImpl extends AuditEntry {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          seq: seq,
          invoiceId: invoiceId,
          actor: actor,
@@ -229,6 +240,7 @@ class _AuditEntryImpl extends AuditEntry {
   @override
   AuditEntry copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     int? seq,
     Object? invoiceId = _Undefined,
     String? actor,
@@ -247,6 +259,7 @@ class _AuditEntryImpl extends AuditEntry {
   }) {
     return AuditEntry(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       seq: seq ?? this.seq,
       invoiceId: invoiceId is int? ? invoiceId : this.invoiceId,
       actor: actor ?? this.actor,

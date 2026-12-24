@@ -24,3 +24,10 @@ STORY: The visitor reads the evidence register, sees which invoice is held and b
 FIRST VIEWPORT: A 226px numbered custody rail at left; a 56px status bar across the top; a 47px condensed "Evidence intake" heading with one amber ingest action at right; four dense summary stats; then a 1.55fr evidence register table with an active amber seal band and a 1fr right stack containing the local-model probability seal and chain-of-custody stream.
 FORM: 3rd grounded direction — Evidence Custody · seed: c12f89d8a80ad40d
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Implementation update — 24 Dec 2026
+
+- Expanded surface scope beyond the original seeded operator/manager/auditor dashboard: real email/password sign-in, 4-step sign-up (details → email code → password + confirm → create workspace or join invite), 3-step password reset, boot/session restore, workspace switcher + join-invite dialog, Manager-only Members & Settings, and file-picker/dropzone ingest with local OCR + paste fallback.
+- Kept the Evidence Custody direction and dark default with optional cool evidence-paper light mode. Removed all role cards, judge/evaluator paths, “Switch role,” and sample-document buttons.
+- Added product-grade polish from Impeccable audit/polish/operate guidance and Vercel Web Interface Guidelines: aligned panels, compact mobile status pills, manual keyboard-accessible register paging only when overflowing, visible focus/hover/selection states, labeled inputs with autofill/one-time-code hints, live-region errors, destructive confirmations, mobile drawer auto-close, and source-text/OCR diagnostics card.
+- Live evidence captures: `.impeccable/review/live2/` (desktop/mobile, dark/light, OCR success/fail-closed, invite lifecycle, auditor verify/export/tamper).

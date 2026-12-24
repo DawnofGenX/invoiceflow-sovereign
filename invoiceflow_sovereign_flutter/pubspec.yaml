@@ -30,6 +30,7 @@ dependencies:
   flutter:
     sdk: flutter
   google_fonts: ^8.1.0
+  file_picker: ^13.6.3
   invoiceflow_sovereign_client:
     path: ../invoiceflow_sovereign_client
   serverpod_auth_idp_flutter: 4.2.0
@@ -70,6 +71,14 @@ flutter:
   # https://flutter.dev/assets-and-images/#from-packages
   assets:
     - assets/config.json
+    # Local browser OCR runtime (vendored; see assets/ocr/README.md).
+    - assets/ocr/tesseract/tesseract.min.js
+    - assets/ocr/tesseract/worker.min.js
+    - assets/ocr/tesseract/tesseract-core-simd-lstm.wasm.js
+    - assets/ocr/tessdata/eng.traineddata.gz
+    - assets/ocr/pdfjs/pdf.min.js
+    - assets/ocr/pdfjs/pdf.worker.min.js
+    - assets/ocr/pdfjs/standard_fonts/
 
   fonts:
     - family: PublicSans

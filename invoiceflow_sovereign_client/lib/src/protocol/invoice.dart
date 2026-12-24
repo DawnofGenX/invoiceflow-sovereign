@@ -17,6 +17,7 @@ abstract class Invoice
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   Invoice._({
     this.id,
+    int? workspaceId,
     required this.invoiceNumber,
     required this.vendorName,
     this.vendorEmail,
@@ -40,7 +41,8 @@ abstract class Invoice
     this.brief,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) : currency = currency ?? 'USD',
+  }) : workspaceId = workspaceId ?? 1,
+       currency = currency ?? 'USD',
        documentType = documentType ?? 'invoice',
        status = status ?? _iat4j3t6.InvoiceStatus.pending,
        createdAt = createdAt ?? DateTime.now(),
@@ -48,6 +50,7 @@ abstract class Invoice
 
   factory Invoice({
     int? id,
+    int? workspaceId,
     required String invoiceNumber,
     required String vendorName,
     String? vendorEmail,
@@ -76,6 +79,7 @@ abstract class Invoice
   factory Invoice.fromJson(Map<String, dynamic> jsonSerialization) {
     return Invoice(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       invoiceNumber: jsonSerialization['invoiceNumber'] as String,
       vendorName: jsonSerialization['vendorName'] as String,
       vendorEmail: jsonSerialization['vendorEmail'] as String?,
@@ -120,6 +124,8 @@ abstract class Invoice
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   int? id;
+
+  int workspaceId;
 
   String invoiceNumber;
 
@@ -172,6 +178,7 @@ abstract class Invoice
   @_isc.useResult
   Invoice copyWith({
     int? id,
+    int? workspaceId,
     String? invoiceNumber,
     String? vendorName,
     String? vendorEmail,
@@ -201,6 +208,7 @@ abstract class Invoice
     return {
       '__className__': 'Invoice',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceNumber': invoiceNumber,
       'vendorName': vendorName,
       if (vendorEmail != null) 'vendorEmail': vendorEmail,
@@ -233,6 +241,7 @@ abstract class Invoice
     return {
       '__className__': 'Invoice',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceNumber': invoiceNumber,
       'vendorName': vendorName,
       if (vendorEmail != null) 'vendorEmail': vendorEmail,
@@ -271,6 +280,7 @@ class _Undefined {}
 class _InvoiceImpl extends Invoice {
   _InvoiceImpl({
     int? id,
+    int? workspaceId,
     required String invoiceNumber,
     required String vendorName,
     String? vendorEmail,
@@ -296,6 +306,7 @@ class _InvoiceImpl extends Invoice {
     DateTime? updatedAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          invoiceNumber: invoiceNumber,
          vendorName: vendorName,
          vendorEmail: vendorEmail,
@@ -327,6 +338,7 @@ class _InvoiceImpl extends Invoice {
   @override
   Invoice copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? invoiceNumber,
     String? vendorName,
     Object? vendorEmail = _Undefined,
@@ -353,6 +365,7 @@ class _InvoiceImpl extends Invoice {
   }) {
     return Invoice(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       invoiceNumber: invoiceNumber ?? this.invoiceNumber,
       vendorName: vendorName ?? this.vendorName,
       vendorEmail: vendorEmail is String? ? vendorEmail : this.vendorEmail,

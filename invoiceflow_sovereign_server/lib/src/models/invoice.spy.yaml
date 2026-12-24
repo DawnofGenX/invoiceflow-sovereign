@@ -2,6 +2,7 @@ class: Invoice
 table: invoice
 fields:
   id: int?, defaultPersist=serial
+  workspaceId: int, default=1
   invoiceNumber: String
   vendorName: String
   vendorEmail: String?

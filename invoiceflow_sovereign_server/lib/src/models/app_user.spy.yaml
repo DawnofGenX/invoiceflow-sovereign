@@ -4,6 +4,7 @@ fields:
   id: int?, defaultPersist=serial
   email: String, unique
   displayName: String
+  authUserId: String?, unique
   role: AppRole, default=apOperator
   active: bool, default=true
   createdAt: DateTime, default=now

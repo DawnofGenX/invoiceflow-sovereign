@@ -16,15 +16,18 @@ import 'package:serverpod/serverpod.dart' as _is;
 abstract class Waiver implements _is.TableRow<int?>, _is.ProtocolSerialization {
   Waiver._({
     this.id,
+    int? workspaceId,
     required this.invoiceId,
     required this.managerEmail,
     required this.reason,
     required this.ruleToken,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : workspaceId = workspaceId ?? 1,
+       createdAt = createdAt ?? DateTime.now();
 
   factory Waiver({
     int? id,
+    int? workspaceId,
     required int invoiceId,
     required String managerEmail,
     required String reason,
@@ -35,6 +38,7 @@ abstract class Waiver implements _is.TableRow<int?>, _is.ProtocolSerialization {
   factory Waiver.fromJson(Map<String, dynamic> jsonSerialization) {
     return Waiver(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       invoiceId: jsonSerialization['invoiceId'] as int,
       managerEmail: jsonSerialization['managerEmail'] as String,
       reason: jsonSerialization['reason'] as String,
@@ -51,6 +55,8 @@ abstract class Waiver implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   @override
   int? id;
+
+  int workspaceId;
 
   int invoiceId;
 
@@ -70,6 +76,7 @@ abstract class Waiver implements _is.TableRow<int?>, _is.ProtocolSerialization {
   @_is.useResult
   Waiver copyWith({
     int? id,
+    int? workspaceId,
     int? invoiceId,
     String? managerEmail,
     String? reason,
@@ -81,6 +88,7 @@ abstract class Waiver implements _is.TableRow<int?>, _is.ProtocolSerialization {
     return {
       '__className__': 'Waiver',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceId': invoiceId,
       'managerEmail': managerEmail,
       'reason': reason,
@@ -94,6 +102,7 @@ abstract class Waiver implements _is.TableRow<int?>, _is.ProtocolSerialization {
     return {
       '__className__': 'Waiver',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceId': invoiceId,
       'managerEmail': managerEmail,
       'reason': reason,
@@ -135,6 +144,7 @@ class _Undefined {}
 class _WaiverImpl extends Waiver {
   _WaiverImpl({
     int? id,
+    int? workspaceId,
     required int invoiceId,
     required String managerEmail,
     required String reason,
@@ -142,6 +152,7 @@ class _WaiverImpl extends Waiver {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          invoiceId: invoiceId,
          managerEmail: managerEmail,
          reason: reason,
@@ -155,6 +166,7 @@ class _WaiverImpl extends Waiver {
   @override
   Waiver copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     int? invoiceId,
     String? managerEmail,
     String? reason,
@@ -163,6 +175,7 @@ class _WaiverImpl extends Waiver {
   }) {
     return Waiver(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       invoiceId: invoiceId ?? this.invoiceId,
       managerEmail: managerEmail ?? this.managerEmail,
       reason: reason ?? this.reason,
@@ -174,6 +187,11 @@ class _WaiverImpl extends Waiver {
 
 class WaiverUpdateTable extends _is.UpdateTable<WaiverTable> {
   WaiverUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<int, int> invoiceId(int value) => _is.ColumnValue(
     table.invoiceId,
@@ -205,6 +223,11 @@ class WaiverUpdateTable extends _is.UpdateTable<WaiverTable> {
 class WaiverTable extends _is.Table<int?> {
   WaiverTable({super.tableRelation}) : super(tableName: 'waiver') {
     updateTable = WaiverUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     invoiceId = _is.ColumnInt(
       'invoiceId',
       this,
@@ -230,6 +253,8 @@ class WaiverTable extends _is.Table<int?> {
 
   late final WaiverUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnInt invoiceId;
 
   late final _is.ColumnString managerEmail;
@@ -243,6 +268,7 @@ class WaiverTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     invoiceId,
     managerEmail,
     reason,

@@ -18,6 +18,7 @@ abstract class ApprovalRequest
     implements _is.TableRow<int?>, _is.ProtocolSerialization {
   ApprovalRequest._({
     this.id,
+    int? workspaceId,
     required this.invoiceId,
     required this.ruleToken,
     required this.requiredRole,
@@ -26,11 +27,13 @@ abstract class ApprovalRequest
     this.reason,
     DateTime? createdAt,
     this.decidedAt,
-  }) : status = status ?? _iavug3by.ApprovalStatus.pending,
+  }) : workspaceId = workspaceId ?? 1,
+       status = status ?? _iavug3by.ApprovalStatus.pending,
        createdAt = createdAt ?? DateTime.now();
 
   factory ApprovalRequest({
     int? id,
+    int? workspaceId,
     required int invoiceId,
     required String ruleToken,
     required String requiredRole,
@@ -44,6 +47,7 @@ abstract class ApprovalRequest
   factory ApprovalRequest.fromJson(Map<String, dynamic> jsonSerialization) {
     return ApprovalRequest(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       invoiceId: jsonSerialization['invoiceId'] as int,
       ruleToken: jsonSerialization['ruleToken'] as String,
       requiredRole: jsonSerialization['requiredRole'] as String,
@@ -70,6 +74,8 @@ abstract class ApprovalRequest
   @override
   int? id;
 
+  int workspaceId;
+
   int invoiceId;
 
   String ruleToken;
@@ -94,6 +100,7 @@ abstract class ApprovalRequest
   @_is.useResult
   ApprovalRequest copyWith({
     int? id,
+    int? workspaceId,
     int? invoiceId,
     String? ruleToken,
     String? requiredRole,
@@ -108,6 +115,7 @@ abstract class ApprovalRequest
     return {
       '__className__': 'ApprovalRequest',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceId': invoiceId,
       'ruleToken': ruleToken,
       'requiredRole': requiredRole,
@@ -124,6 +132,7 @@ abstract class ApprovalRequest
     return {
       '__className__': 'ApprovalRequest',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceId': invoiceId,
       'ruleToken': ruleToken,
       'requiredRole': requiredRole,
@@ -168,6 +177,7 @@ class _Undefined {}
 class _ApprovalRequestImpl extends ApprovalRequest {
   _ApprovalRequestImpl({
     int? id,
+    int? workspaceId,
     required int invoiceId,
     required String ruleToken,
     required String requiredRole,
@@ -178,6 +188,7 @@ class _ApprovalRequestImpl extends ApprovalRequest {
     DateTime? decidedAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          invoiceId: invoiceId,
          ruleToken: ruleToken,
          requiredRole: requiredRole,
@@ -194,6 +205,7 @@ class _ApprovalRequestImpl extends ApprovalRequest {
   @override
   ApprovalRequest copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     int? invoiceId,
     String? ruleToken,
     String? requiredRole,
@@ -205,6 +217,7 @@ class _ApprovalRequestImpl extends ApprovalRequest {
   }) {
     return ApprovalRequest(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       invoiceId: invoiceId ?? this.invoiceId,
       ruleToken: ruleToken ?? this.ruleToken,
       requiredRole: requiredRole ?? this.requiredRole,
@@ -221,6 +234,11 @@ class _ApprovalRequestImpl extends ApprovalRequest {
 
 class ApprovalRequestUpdateTable extends _is.UpdateTable<ApprovalRequestTable> {
   ApprovalRequestUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<int, int> invoiceId(int value) => _is.ColumnValue(
     table.invoiceId,
@@ -271,6 +289,11 @@ class ApprovalRequestTable extends _is.Table<int?> {
   ApprovalRequestTable({super.tableRelation})
     : super(tableName: 'approval_request') {
     updateTable = ApprovalRequestUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     invoiceId = _is.ColumnInt(
       'invoiceId',
       this,
@@ -310,6 +333,8 @@ class ApprovalRequestTable extends _is.Table<int?> {
 
   late final ApprovalRequestUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnInt invoiceId;
 
   late final _is.ColumnString ruleToken;
@@ -329,6 +354,7 @@ class ApprovalRequestTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     invoiceId,
     ruleToken,
     requiredRole,

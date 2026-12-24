@@ -16,6 +16,7 @@ abstract class ApprovalRule
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   ApprovalRule._({
     this.id,
+    int? workspaceId,
     required this.name,
     required this.ruleToken,
     required this.minAmountCents,
@@ -23,10 +24,12 @@ abstract class ApprovalRule
     required this.approverRole,
     required this.priority,
     bool? active,
-  }) : active = active ?? true;
+  }) : workspaceId = workspaceId ?? 1,
+       active = active ?? true;
 
   factory ApprovalRule({
     int? id,
+    int? workspaceId,
     required String name,
     required String ruleToken,
     required int minAmountCents,
@@ -39,6 +42,7 @@ abstract class ApprovalRule
   factory ApprovalRule.fromJson(Map<String, dynamic> jsonSerialization) {
     return ApprovalRule(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       name: jsonSerialization['name'] as String,
       ruleToken: jsonSerialization['ruleToken'] as String,
       minAmountCents: jsonSerialization['minAmountCents'] as int,
@@ -55,6 +59,8 @@ abstract class ApprovalRule
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   int? id;
+
+  int workspaceId;
 
   String name;
 
@@ -75,6 +81,7 @@ abstract class ApprovalRule
   @_isc.useResult
   ApprovalRule copyWith({
     int? id,
+    int? workspaceId,
     String? name,
     String? ruleToken,
     int? minAmountCents,
@@ -88,6 +95,7 @@ abstract class ApprovalRule
     return {
       '__className__': 'ApprovalRule',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'name': name,
       'ruleToken': ruleToken,
       'minAmountCents': minAmountCents,
@@ -103,6 +111,7 @@ abstract class ApprovalRule
     return {
       '__className__': 'ApprovalRule',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'name': name,
       'ruleToken': ruleToken,
       'minAmountCents': minAmountCents,
@@ -124,6 +133,7 @@ class _Undefined {}
 class _ApprovalRuleImpl extends ApprovalRule {
   _ApprovalRuleImpl({
     int? id,
+    int? workspaceId,
     required String name,
     required String ruleToken,
     required int minAmountCents,
@@ -133,6 +143,7 @@ class _ApprovalRuleImpl extends ApprovalRule {
     bool? active,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          name: name,
          ruleToken: ruleToken,
          minAmountCents: minAmountCents,
@@ -148,6 +159,7 @@ class _ApprovalRuleImpl extends ApprovalRule {
   @override
   ApprovalRule copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? name,
     String? ruleToken,
     int? minAmountCents,
@@ -158,6 +170,7 @@ class _ApprovalRuleImpl extends ApprovalRule {
   }) {
     return ApprovalRule(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       name: name ?? this.name,
       ruleToken: ruleToken ?? this.ruleToken,
       minAmountCents: minAmountCents ?? this.minAmountCents,

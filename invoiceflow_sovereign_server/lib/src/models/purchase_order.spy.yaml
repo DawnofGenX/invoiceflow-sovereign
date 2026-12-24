@@ -2,7 +2,8 @@ class: PurchaseOrder
 table: purchase_order
 fields:
   id: int?, defaultPersist=serial
-  poNumber: String, unique
+  workspaceId: int, default=1
+  poNumber: String
   vendorName: String?
   itemsJson: String
   totalCents: int

@@ -23,114 +23,38 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
 
-/// By extending [EmailOtpIdpBaseEndpoint], the email identity provider
-/// endpoints, including the passwordless sign-in with one-time passwords, are
-/// made available on the server and enable the corresponding sign-in widget on
-/// the client.
-///
-/// Extend [EmailIdpBaseEndpoint] instead for the password based sign-in only.
+/// Serverpod email/password IDP with the product's password policy and
+/// product-specific sign-up completion handled by [AppAuthEndpoint].
 /// {@category Endpoint}
-class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
+class EndpointEmailIdp extends _iaic.EndpointEmailIdpBase {
   EndpointEmailIdp(_isc.EndpointCaller caller) : super(caller);
 
   @override
   String get name => 'emailIdp';
 
-  /// Starts a passwordless login by sending a one-time password to [email].
-  ///
-  /// The code is sent whether or not an account is registered for the email.
-  /// If none is, verifying the code lets the user create a new account.
-  ///
-  /// Always returns a login request ID, which must be passed to
-  /// [verifyOtpLoginCode] together with the one-time password.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.policyViolation] if the email is
-  ///   not valid.
-  /// - [EmailAccountRequestExceptionReason.tooManyAttempts] if too many
-  ///   one-time passwords have been requested for the email.
   @override
-  _ida.Future<_isc.UuidValue> startOtpLogin({required String email}) =>
-      caller.callServerEndpoint<_isc.UuidValue>(
-        'emailIdp',
-        'startOtpLogin',
-        {'email': email},
-      );
-
-  /// Verifies a one-time password and returns a token to complete the login.
-  ///
-  /// If [EmailAccountOtpVerificationResult.accountExists] is `true`, pass the
-  /// token to [finishOtpLogin] to sign in. Otherwise, have the user accept the
-  /// terms (and optionally set a password if
-  /// [EmailAccountOtpVerificationResult.allowPassword] is `true`) and pass it
-  /// to [finishOtpRegistration] to create the account.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.tooManyAttempts] if the user has
-  ///   made too many attempts to verify the code.
-  /// - [EmailAccountRequestExceptionReason.invalid] if no request exists for
-  ///   the given [otpLoginRequestId] or [verificationCode] is invalid.
-  @override
-  _ida.Future<_iaic.EmailAccountOtpVerificationResult> verifyOtpLoginCode({
-    required _isc.UuidValue otpLoginRequestId,
-    required String verificationCode,
-  }) => caller.callServerEndpoint<_iaic.EmailAccountOtpVerificationResult>(
+  _ida.Future<_iacc.AuthSuccess> finishRegistration({
+    required String registrationToken,
+    required String password,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
     'emailIdp',
-    'verifyOtpLoginCode',
+    'finishRegistration',
     {
-      'otpLoginRequestId': otpLoginRequestId,
-      'verificationCode': verificationCode,
+      'registrationToken': registrationToken,
+      'password': password,
     },
   );
 
-  /// Completes a passwordless login for an existing account and returns a new
-  /// session.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.invalid] if the [otpLoginToken] is
-  ///   invalid or no account exists for the email.
-  ///
-  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
   @override
-  _ida.Future<_iacc.AuthSuccess> finishOtpLogin({
-    required String otpLoginToken,
-  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+  _ida.Future<void> finishPasswordReset({
+    required String finishPasswordResetToken,
+    required String newPassword,
+  }) => caller.callServerEndpoint<void>(
     'emailIdp',
-    'finishOtpLogin',
-    {'otpLoginToken': otpLoginToken},
-  );
-
-  /// Completes a passwordless login for an email without an account, by
-  /// creating a new auth user with a profile and attaching the verified email
-  /// to it.
-  ///
-  /// Must only be called after the user accepted the terms. The [password] is
-  /// optional, and may only be set if
-  /// [EmailAccountOtpVerificationResult.allowPassword] was `true`.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.policyViolation] if a password is
-  ///   given but not allowed, or it does not comply with the password policy.
-  /// - [EmailAccountRequestExceptionReason.invalid] if the [otpLoginToken] is
-  ///   invalid or an account already exists for the email.
-  ///
-  /// Returns a session for the newly created user.
-  @override
-  _ida.Future<_iacc.AuthSuccess> finishOtpRegistration({
-    required String otpLoginToken,
-    String? password,
-  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
-    'emailIdp',
-    'finishOtpRegistration',
+    'finishPasswordReset',
     {
-      'otpLoginToken': otpLoginToken,
-      'password': password,
+      'finishPasswordResetToken': finishPasswordResetToken,
+      'newPassword': newPassword,
     },
   );
 
@@ -202,33 +126,6 @@ class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
     },
   );
 
-  /// Completes a new account registration, creating a new auth user with a
-  /// profile and attaching the given email account to it.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the account request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.policyViolation] if the password
-  ///   does not comply with the password policy.
-  /// - [EmailAccountRequestExceptionReason.invalid] if the [registrationToken]
-  ///   is invalid.
-  ///
-  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
-  ///
-  /// Returns a session for the newly created user.
-  @override
-  _ida.Future<_iacc.AuthSuccess> finishRegistration({
-    required String registrationToken,
-    required String password,
-  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
-    'emailIdp',
-    'finishRegistration',
-    {
-      'registrationToken': registrationToken,
-      'password': password,
-    },
-  );
-
   /// Requests a password reset for [email].
   ///
   /// If the email address is registered, an email with reset instructions will
@@ -274,33 +171,6 @@ class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
     {
       'passwordResetRequestId': passwordResetRequestId,
       'verificationCode': verificationCode,
-    },
-  );
-
-  /// Completes a password reset request by setting a new password.
-  ///
-  /// The [verificationCode] returned from [verifyPasswordResetCode] is used to
-  /// validate the password reset request.
-  ///
-  /// Throws an [EmailAccountPasswordResetException] in case of errors, with reason:
-  /// - [EmailAccountPasswordResetExceptionReason.expired] if the password reset
-  ///   request has already expired.
-  /// - [EmailAccountPasswordResetExceptionReason.policyViolation] if the new
-  ///   password does not comply with the password policy.
-  /// - [EmailAccountPasswordResetExceptionReason.invalid] if no request exists
-  ///   for the given [passwordResetRequestId] or [verificationCode] is invalid.
-  ///
-  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
-  @override
-  _ida.Future<void> finishPasswordReset({
-    required String finishPasswordResetToken,
-    required String newPassword,
-  }) => caller.callServerEndpoint<void>(
-    'emailIdp',
-    'finishPasswordReset',
-    {
-      'finishPasswordResetToken': finishPasswordResetToken,
-      'newPassword': newPassword,
     },
   );
 
@@ -354,8 +224,11 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
-/// Demo session endpoints (server-verified opaque tokens with RBAC roles).
-/// Named AppAuthEndpoint to avoid clashing with client.auth (auth module).
+/// Product authentication bridge.
+///
+/// Passwords and email verification are handled by Serverpod's email IDP
+/// endpoints. Once a Serverpod auth session exists, these endpoints create or
+/// resolve the app user, workspace membership, and app-layer session token.
 /// {@category Endpoint}
 class EndpointAppAuth extends _isc.EndpointRef {
   EndpointAppAuth(_isc.EndpointCaller caller) : super(caller);
@@ -363,18 +236,29 @@ class EndpointAppAuth extends _isc.EndpointRef {
   @override
   String get name => 'appAuth';
 
-  /// One-click demo login for operator / manager / auditor seeded users.
-  _ida.Future<String> demoLogin(String role) =>
+  /// Called after Serverpod email-IdP login. Requires a valid Serverpod auth
+  /// session (the client sends the auth header automatically).
+  _ida.Future<String> bootstrap({int? preferredWorkspaceId}) =>
       caller.callServerEndpoint<String>(
         'appAuth',
-        'demoLogin',
-        {'role': role},
+        'bootstrap',
+        {'preferredWorkspaceId': preferredWorkspaceId},
       );
 
-  _ida.Future<String> listDemoUsers() => caller.callServerEndpoint<String>(
+  /// Completes the app-side signup after Serverpod email verification and
+  /// password creation. Creates a workspace as Manager or redeems an invite.
+  _ida.Future<String> completeSignup(
+    String fullName,
+    String? workspaceName,
+    String? inviteCode,
+  ) => caller.callServerEndpoint<String>(
     'appAuth',
-    'listDemoUsers',
-    {},
+    'completeSignup',
+    {
+      'fullName': fullName,
+      'workspaceName': workspaceName,
+      'inviteCode': inviteCode,
+    },
   );
 
   _ida.Future<String> logout(String token) => caller.callServerEndpoint<String>(
@@ -387,6 +271,120 @@ class EndpointAppAuth extends _isc.EndpointRef {
     'appAuth',
     'me',
     {'token': token},
+  );
+
+  _ida.Future<String> workspaces(String token) =>
+      caller.callServerEndpoint<String>(
+        'appAuth',
+        'workspaces',
+        {'token': token},
+      );
+
+  _ida.Future<String> switchWorkspace(
+    String token,
+    int workspaceId,
+  ) => caller.callServerEndpoint<String>(
+    'appAuth',
+    'switchWorkspace',
+    {
+      'token': token,
+      'workspaceId': workspaceId,
+    },
+  );
+
+  _ida.Future<String> renameWorkspace(
+    String token,
+    String name,
+  ) => caller.callServerEndpoint<String>(
+    'appAuth',
+    'renameWorkspace',
+    {
+      'token': token,
+      'name': name,
+    },
+  );
+
+  _ida.Future<String> listMembers(String token) =>
+      caller.callServerEndpoint<String>(
+        'appAuth',
+        'listMembers',
+        {'token': token},
+      );
+
+  _ida.Future<String> updateMemberRole(
+    String token,
+    int memberId,
+    String role,
+  ) => caller.callServerEndpoint<String>(
+    'appAuth',
+    'updateMemberRole',
+    {
+      'token': token,
+      'memberId': memberId,
+      'role': role,
+    },
+  );
+
+  _ida.Future<String> removeMember(
+    String token,
+    int memberId,
+  ) => caller.callServerEndpoint<String>(
+    'appAuth',
+    'removeMember',
+    {
+      'token': token,
+      'memberId': memberId,
+    },
+  );
+
+  _ida.Future<String> leaveWorkspace(String token) =>
+      caller.callServerEndpoint<String>(
+        'appAuth',
+        'leaveWorkspace',
+        {'token': token},
+      );
+
+  _ida.Future<String> createInvite(
+    String token,
+    String role,
+  ) => caller.callServerEndpoint<String>(
+    'appAuth',
+    'createInvite',
+    {
+      'token': token,
+      'role': role,
+    },
+  );
+
+  _ida.Future<String> listInvites(String token) =>
+      caller.callServerEndpoint<String>(
+        'appAuth',
+        'listInvites',
+        {'token': token},
+      );
+
+  _ida.Future<String> revokeInvite(
+    String token,
+    int inviteId,
+  ) => caller.callServerEndpoint<String>(
+    'appAuth',
+    'revokeInvite',
+    {
+      'token': token,
+      'inviteId': inviteId,
+    },
+  );
+
+  _ida.Future<String> redeemInvite(
+    String token,
+    String code,
+  ) => caller.callServerEndpoint<String>(
+    'appAuth',
+    'redeemInvite',
+    {
+      'token': token,
+      'code': code,
+    },
   );
 
   /// Lightweight health/attestation honesty check (does not require auth).
@@ -523,26 +521,6 @@ class EndpointInvoice extends _isc.EndpointRef {
   @override
   String get name => 'invoice';
 
-  _ida.Future<String> demoFixturesList(String token) =>
-      caller.callServerEndpoint<String>(
-        'invoice',
-        'demoFixturesList',
-        {'token': token},
-      );
-
-  /// Ingest a demo fixture server-side (used by Upload screen "try demo").
-  _ida.Future<String> ingestDemo(
-    String token,
-    String demoId,
-  ) => caller.callServerEndpoint<String>(
-    'invoice',
-    'ingestDemo',
-    {
-      'token': token,
-      'demoId': demoId,
-    },
-  );
-
   /// Ingest an uploaded JSON or plain-text file (base64 content).
   /// Binary/scanned documents fail closed with local_engine_unavailable.
   _ida.Future<String> uploadInvoice(
@@ -556,6 +534,23 @@ class EndpointInvoice extends _isc.EndpointRef {
       'token': token,
       'fileName': fileName,
       'fileBase64': fileBase64,
+    },
+  );
+
+  /// Ingest text produced by local browser OCR for a scanned PDF or image.
+  _ida.Future<String> uploadOcrText(
+    String token,
+    String fileName,
+    String ocrText, {
+    String? ocrDiagnostics,
+  }) => caller.callServerEndpoint<String>(
+    'invoice',
+    'uploadOcrText',
+    {
+      'token': token,
+      'fileName': fileName,
+      'ocrText': ocrText,
+      'ocrDiagnostics': ocrDiagnostics,
     },
   );
 

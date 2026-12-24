@@ -19,6 +19,7 @@ abstract class AuthSession
     this.id,
     required this.tokenHash,
     required this.userId,
+    this.workspaceId,
     required this.expiresAt,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
@@ -27,6 +28,7 @@ abstract class AuthSession
     int? id,
     required String tokenHash,
     required int userId,
+    int? workspaceId,
     required DateTime expiresAt,
     DateTime? createdAt,
   }) = _AuthSessionImpl;
@@ -36,6 +38,7 @@ abstract class AuthSession
       id: jsonSerialization['id'] as int?,
       tokenHash: jsonSerialization['tokenHash'] as String,
       userId: jsonSerialization['userId'] as int,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       expiresAt: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['expiresAt'],
       ),
@@ -56,6 +59,8 @@ abstract class AuthSession
 
   int userId;
 
+  int? workspaceId;
+
   DateTime expiresAt;
 
   DateTime createdAt;
@@ -70,6 +75,7 @@ abstract class AuthSession
     int? id,
     String? tokenHash,
     int? userId,
+    int? workspaceId,
     DateTime? expiresAt,
     DateTime? createdAt,
   });
@@ -80,6 +86,7 @@ abstract class AuthSession
       if (id != null) 'id': id,
       'tokenHash': tokenHash,
       'userId': userId,
+      if (workspaceId != null) 'workspaceId': workspaceId,
       'expiresAt': expiresAt.toJson(),
       'createdAt': createdAt.toJson(),
     };
@@ -92,6 +99,7 @@ abstract class AuthSession
       if (id != null) 'id': id,
       'tokenHash': tokenHash,
       'userId': userId,
+      if (workspaceId != null) 'workspaceId': workspaceId,
       'expiresAt': expiresAt.toJson(),
       'createdAt': createdAt.toJson(),
     };
@@ -132,12 +140,14 @@ class _AuthSessionImpl extends AuthSession {
     int? id,
     required String tokenHash,
     required int userId,
+    int? workspaceId,
     required DateTime expiresAt,
     DateTime? createdAt,
   }) : super._(
          id: id,
          tokenHash: tokenHash,
          userId: userId,
+         workspaceId: workspaceId,
          expiresAt: expiresAt,
          createdAt: createdAt,
        );
@@ -150,6 +160,7 @@ class _AuthSessionImpl extends AuthSession {
     Object? id = _Undefined,
     String? tokenHash,
     int? userId,
+    Object? workspaceId = _Undefined,
     DateTime? expiresAt,
     DateTime? createdAt,
   }) {
@@ -157,6 +168,7 @@ class _AuthSessionImpl extends AuthSession {
       id: id is int? ? id : this.id,
       tokenHash: tokenHash ?? this.tokenHash,
       userId: userId ?? this.userId,
+      workspaceId: workspaceId is int? ? workspaceId : this.workspaceId,
       expiresAt: expiresAt ?? this.expiresAt,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -173,6 +185,11 @@ class AuthSessionUpdateTable extends _is.UpdateTable<AuthSessionTable> {
 
   _is.ColumnValue<int, int> userId(int value) => _is.ColumnValue(
     table.userId,
+    value,
+  );
+
+  _is.ColumnValue<int, int> workspaceId(int? value) => _is.ColumnValue(
+    table.workspaceId,
     value,
   );
 
@@ -200,6 +217,10 @@ class AuthSessionTable extends _is.Table<int?> {
       'userId',
       this,
     );
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+    );
     expiresAt = _is.ColumnDateTime(
       'expiresAt',
       this,
@@ -217,6 +238,8 @@ class AuthSessionTable extends _is.Table<int?> {
 
   late final _is.ColumnInt userId;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnDateTime expiresAt;
 
   late final _is.ColumnDateTime createdAt;
@@ -226,6 +249,7 @@ class AuthSessionTable extends _is.Table<int?> {
     id,
     tokenHash,
     userId,
+    workspaceId,
     expiresAt,
     createdAt,
   ];

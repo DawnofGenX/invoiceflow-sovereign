@@ -101,10 +101,11 @@ class LedgerService {
     return KeyRegistry.db.updateRow(session, updated);
   }
 
-  static Future<void> ensureKeys(Session session) async {
+  static Future<void> ensureKeys(Session session, int workspaceId) async {
     final signing = await KeyRegistry.db.findFirstRow(
       session,
-      where: (t) => t.purpose.equals('signing'),
+      where: (t) =>
+          t.workspaceId.equals(workspaceId) & t.purpose.equals('signing'),
     );
     if (signing == null) {
       final kp = generateSigningKeyPair();
@@ -113,6 +114,7 @@ class LedgerService {
       await KeyRegistry.db.insertRow(
         session,
         KeyRegistry(
+          workspaceId: workspaceId,
           purpose: 'signing',
           algIds: 'Ed25519+ML-DSA-65',
           publicKeyBase64: jsonEncode(pub),
@@ -123,7 +125,7 @@ class LedgerService {
     }
     final kem = await KeyRegistry.db.findFirstRow(
       session,
-      where: (t) => t.purpose.equals('kem'),
+      where: (t) => t.workspaceId.equals(workspaceId) & t.purpose.equals('kem'),
     );
     if (kem == null) {
       final kp = generateKemKeyPair();
@@ -132,6 +134,7 @@ class LedgerService {
       await KeyRegistry.db.insertRow(
         session,
         KeyRegistry(
+          workspaceId: workspaceId,
           purpose: 'kem',
           algIds: 'X25519+ML-KEM-768',
           publicKeyBase64: jsonEncode(pub),
@@ -142,15 +145,16 @@ class LedgerService {
     }
   }
 
-  static Future<LedgerKeys> getKeys(Session session) async {
-    await ensureKeys(session);
+  static Future<LedgerKeys> getKeys(Session session, int workspaceId) async {
+    await ensureKeys(session, workspaceId);
     var signing = (await KeyRegistry.db.findFirstRow(
       session,
-      where: (t) => t.purpose.equals('signing'),
+      where: (t) =>
+          t.workspaceId.equals(workspaceId) & t.purpose.equals('signing'),
     ))!;
     var kem = (await KeyRegistry.db.findFirstRow(
       session,
-      where: (t) => t.purpose.equals('kem'),
+      where: (t) => t.workspaceId.equals(workspaceId) & t.purpose.equals('kem'),
     ))!;
     signing = await _migrateIfPlaintext(session, signing);
     kem = await _migrateIfPlaintext(session, kem);
@@ -176,6 +180,7 @@ class LedgerService {
   // -------------------------------------------------------------------------
   static Future<AuditEntry> appendAudit(
     Session session, {
+    required int workspaceId,
     required int? invoiceId,
     required String actor,
     required String actorRole,
@@ -191,6 +196,7 @@ class LedgerService {
     return _synchronized(() async {
       final last = await AuditEntry.db.findFirstRow(
         session,
+        where: (t) => t.workspaceId.equals(workspaceId),
         orderBy: (t) => t.seq.desc(),
       );
       final prev = last?.entryHash ?? genesisPrevHash;
@@ -223,6 +229,7 @@ class LedgerService {
       final row = await AuditEntry.db.insertRow(
         session,
         AuditEntry(
+          workspaceId: workspaceId,
           seq: seq,
           invoiceId: invoiceId,
           actor: actor,
@@ -271,20 +278,22 @@ class LedgerService {
         'entryHash': e.entryHash,
       };
 
-  static Future<List<AuditEntry>> allEntries(Session session) =>
+  static Future<List<AuditEntry>> allEntries(Session session, int workspaceId) =>
       AuditEntry.db.find(
         session,
+        where: (t) => t.workspaceId.equals(workspaceId),
         orderBy: (t) => t.seq.asc(),
       );
 
-  static Future<ChainVerifyResult> verifyLedger(Session session) async {
-    final entries = await allEntries(session);
+  static Future<ChainVerifyResult> verifyLedger(Session session, int workspaceId) async {
+    final entries = await allEntries(session, workspaceId);
     return verifyChain(entries.map(auditEntryToChainMap).toList());
   }
 
-  static Future<Map<String, dynamic>> ledgerHead(Session session) async {
+  static Future<Map<String, dynamic>> ledgerHead(Session session, int workspaceId) async {
     final last = await AuditEntry.db.findFirstRow(
       session,
+      where: (t) => t.workspaceId.equals(workspaceId),
       orderBy: (t) => t.seq.desc(),
     );
     return {
@@ -298,10 +307,11 @@ class LedgerService {
   // -------------------------------------------------------------------------
   static Future<Map<String, dynamic>> signCheckpoint(
     Session session,
+    int workspaceId,
     String scope,
   ) async {
-    final keys = await getKeys(session);
-    final head = await ledgerHead(session);
+    final keys = await getKeys(session, workspaceId);
+    final head = await ledgerHead(session, workspaceId);
     final signedAt = DateTime.now().toUtc();
     final cp = signCheckpointHybrid(
       headSeq: head['seq'] as int,
@@ -314,6 +324,7 @@ class LedgerService {
     await LedgerCheckpoint.db.insertRow(
       session,
       LedgerCheckpoint(
+        workspaceId: workspaceId,
         headSeq: head['seq'] as int,
         headEntryHash: head['entry_hash'] as String,
         scope: scope,
@@ -328,12 +339,15 @@ class LedgerService {
   }
 
   static Future<List<Map<String, dynamic>>> checkpoints(
-    Session session, {
+    Session session,
+    int workspaceId, {
     String? scope,
   }) async {
     final rows = await LedgerCheckpoint.db.find(
       session,
-      where: scope == null ? null : (t) => t.scope.equals(scope),
+      where: scope == null
+          ? (t) => t.workspaceId.equals(workspaceId)
+          : (t) => t.workspaceId.equals(workspaceId) & t.scope.equals(scope),
       orderBy: (t) => t.id.asc(),
     );
     return rows
@@ -346,9 +360,10 @@ class LedgerService {
   // -------------------------------------------------------------------------
   static Future<Map<String, dynamic>> buildCurrentAttestation(
     Session session,
+    int workspaceId,
   ) async {
-    final keys = await getKeys(session);
-    final head = await ledgerHead(session);
+    final keys = await getKeys(session, workspaceId);
+    final head = await ledgerHead(session, workspaceId);
     return buildAttestation(
       ledgerHeadSeq: head['seq'] as int,
       ledgerHeadHash: head['entry_hash'] as String,

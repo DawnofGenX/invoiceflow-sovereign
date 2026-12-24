@@ -2,6 +2,7 @@ class: ApprovalRule
 table: approval_rule
 fields:
   id: int?, defaultPersist=serial
+  workspaceId: int, default=1
   name: String
   ruleToken: String
   minAmountCents: int

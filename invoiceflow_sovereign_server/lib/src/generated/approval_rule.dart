@@ -17,6 +17,7 @@ abstract class ApprovalRule
     implements _is.TableRow<int?>, _is.ProtocolSerialization {
   ApprovalRule._({
     this.id,
+    int? workspaceId,
     required this.name,
     required this.ruleToken,
     required this.minAmountCents,
@@ -24,10 +25,12 @@ abstract class ApprovalRule
     required this.approverRole,
     required this.priority,
     bool? active,
-  }) : active = active ?? true;
+  }) : workspaceId = workspaceId ?? 1,
+       active = active ?? true;
 
   factory ApprovalRule({
     int? id,
+    int? workspaceId,
     required String name,
     required String ruleToken,
     required int minAmountCents,
@@ -40,6 +43,7 @@ abstract class ApprovalRule
   factory ApprovalRule.fromJson(Map<String, dynamic> jsonSerialization) {
     return ApprovalRule(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       name: jsonSerialization['name'] as String,
       ruleToken: jsonSerialization['ruleToken'] as String,
       minAmountCents: jsonSerialization['minAmountCents'] as int,
@@ -58,6 +62,8 @@ abstract class ApprovalRule
 
   @override
   int? id;
+
+  int workspaceId;
 
   String name;
 
@@ -81,6 +87,7 @@ abstract class ApprovalRule
   @_is.useResult
   ApprovalRule copyWith({
     int? id,
+    int? workspaceId,
     String? name,
     String? ruleToken,
     int? minAmountCents,
@@ -94,6 +101,7 @@ abstract class ApprovalRule
     return {
       '__className__': 'ApprovalRule',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'name': name,
       'ruleToken': ruleToken,
       'minAmountCents': minAmountCents,
@@ -109,6 +117,7 @@ abstract class ApprovalRule
     return {
       '__className__': 'ApprovalRule',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'name': name,
       'ruleToken': ruleToken,
       'minAmountCents': minAmountCents,
@@ -152,6 +161,7 @@ class _Undefined {}
 class _ApprovalRuleImpl extends ApprovalRule {
   _ApprovalRuleImpl({
     int? id,
+    int? workspaceId,
     required String name,
     required String ruleToken,
     required int minAmountCents,
@@ -161,6 +171,7 @@ class _ApprovalRuleImpl extends ApprovalRule {
     bool? active,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          name: name,
          ruleToken: ruleToken,
          minAmountCents: minAmountCents,
@@ -176,6 +187,7 @@ class _ApprovalRuleImpl extends ApprovalRule {
   @override
   ApprovalRule copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? name,
     String? ruleToken,
     int? minAmountCents,
@@ -186,6 +198,7 @@ class _ApprovalRuleImpl extends ApprovalRule {
   }) {
     return ApprovalRule(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       name: name ?? this.name,
       ruleToken: ruleToken ?? this.ruleToken,
       minAmountCents: minAmountCents ?? this.minAmountCents,
@@ -201,6 +214,11 @@ class _ApprovalRuleImpl extends ApprovalRule {
 
 class ApprovalRuleUpdateTable extends _is.UpdateTable<ApprovalRuleTable> {
   ApprovalRuleUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<String, String> name(String value) => _is.ColumnValue(
     table.name,
@@ -241,6 +259,11 @@ class ApprovalRuleUpdateTable extends _is.UpdateTable<ApprovalRuleTable> {
 class ApprovalRuleTable extends _is.Table<int?> {
   ApprovalRuleTable({super.tableRelation}) : super(tableName: 'approval_rule') {
     updateTable = ApprovalRuleUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     name = _is.ColumnString(
       'name',
       this,
@@ -274,6 +297,8 @@ class ApprovalRuleTable extends _is.Table<int?> {
 
   late final ApprovalRuleUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnString name;
 
   late final _is.ColumnString ruleToken;
@@ -291,6 +316,7 @@ class ApprovalRuleTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     name,
     ruleToken,
     minAmountCents,

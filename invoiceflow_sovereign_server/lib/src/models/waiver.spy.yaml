@@ -2,6 +2,7 @@ class: Waiver
 table: waiver
 fields:
   id: int?, defaultPersist=serial
+  workspaceId: int, default=1
   invoiceId: int
   managerEmail: String
   reason: String

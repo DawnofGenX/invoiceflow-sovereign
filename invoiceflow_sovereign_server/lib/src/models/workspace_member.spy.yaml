@@ -1,0 +1,8 @@
+class: WorkspaceMember
+table: workspace_member
+fields:
+  id: int?, defaultPersist=serial
+  workspaceId: int
+  userId: int
+  role: AppRole, default=apOperator
+  createdAt: DateTime, default=now

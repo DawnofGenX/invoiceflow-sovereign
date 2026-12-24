@@ -2,6 +2,7 @@ class: ApprovalRequest
 table: approval_request
 fields:
   id: int?, defaultPersist=serial
+  workspaceId: int, default=1
   invoiceId: int
   ruleToken: String
   requiredRole: String

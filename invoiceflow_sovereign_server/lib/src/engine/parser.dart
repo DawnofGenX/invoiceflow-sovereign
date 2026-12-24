@@ -113,12 +113,12 @@ class InvoiceParser {
         extractionReasoning: 'Deterministic text classifier: $docTypeRaw',
       );
     }
-    if (docTypeRaw.contains('scanned') || imageExt.hasMatch(ext)) {
+    if (docTypeRaw.contains('scanned')) {
       return ParsedInvoice(
         documentType: 'scanned_image',
         scannedOrUnsupported: true,
         unsupportedReason:
-            'Scanned/image-only document requires a local visual engine; deterministic-rules-v1 fails closed.',
+            'Document declares itself scanned/image-only; deterministic-rules-v1 fails closed.',
         rawText: raw,
       );
     }

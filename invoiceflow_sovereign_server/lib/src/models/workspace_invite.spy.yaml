@@ -1,0 +1,13 @@
+class: WorkspaceInvite
+table: workspace_invite
+fields:
+  id: int?, defaultPersist=serial
+  workspaceId: int
+  codeHash: String, unique
+  role: AppRole
+  createdByUserId: int
+  createdAt: DateTime, default=now
+  expiresAt: DateTime
+  usedAt: DateTime?
+  usedByUserId: int?
+  revokedAt: DateTime?

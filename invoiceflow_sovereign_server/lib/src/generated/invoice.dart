@@ -18,6 +18,7 @@ abstract class Invoice
     implements _is.TableRow<int?>, _is.ProtocolSerialization {
   Invoice._({
     this.id,
+    int? workspaceId,
     required this.invoiceNumber,
     required this.vendorName,
     this.vendorEmail,
@@ -41,7 +42,8 @@ abstract class Invoice
     this.brief,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) : currency = currency ?? 'USD',
+  }) : workspaceId = workspaceId ?? 1,
+       currency = currency ?? 'USD',
        documentType = documentType ?? 'invoice',
        status = status ?? _iat4j3t6.InvoiceStatus.pending,
        createdAt = createdAt ?? DateTime.now(),
@@ -49,6 +51,7 @@ abstract class Invoice
 
   factory Invoice({
     int? id,
+    int? workspaceId,
     required String invoiceNumber,
     required String vendorName,
     String? vendorEmail,
@@ -77,6 +80,7 @@ abstract class Invoice
   factory Invoice.fromJson(Map<String, dynamic> jsonSerialization) {
     return Invoice(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       invoiceNumber: jsonSerialization['invoiceNumber'] as String,
       vendorName: jsonSerialization['vendorName'] as String,
       vendorEmail: jsonSerialization['vendorEmail'] as String?,
@@ -123,6 +127,8 @@ abstract class Invoice
 
   @override
   int? id;
+
+  int workspaceId;
 
   String invoiceNumber;
 
@@ -178,6 +184,7 @@ abstract class Invoice
   @_is.useResult
   Invoice copyWith({
     int? id,
+    int? workspaceId,
     String? invoiceNumber,
     String? vendorName,
     String? vendorEmail,
@@ -207,6 +214,7 @@ abstract class Invoice
     return {
       '__className__': 'Invoice',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceNumber': invoiceNumber,
       'vendorName': vendorName,
       if (vendorEmail != null) 'vendorEmail': vendorEmail,
@@ -239,6 +247,7 @@ abstract class Invoice
     return {
       '__className__': 'Invoice',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceNumber': invoiceNumber,
       'vendorName': vendorName,
       if (vendorEmail != null) 'vendorEmail': vendorEmail,
@@ -299,6 +308,7 @@ class _Undefined {}
 class _InvoiceImpl extends Invoice {
   _InvoiceImpl({
     int? id,
+    int? workspaceId,
     required String invoiceNumber,
     required String vendorName,
     String? vendorEmail,
@@ -324,6 +334,7 @@ class _InvoiceImpl extends Invoice {
     DateTime? updatedAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          invoiceNumber: invoiceNumber,
          vendorName: vendorName,
          vendorEmail: vendorEmail,
@@ -355,6 +366,7 @@ class _InvoiceImpl extends Invoice {
   @override
   Invoice copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     String? invoiceNumber,
     String? vendorName,
     Object? vendorEmail = _Undefined,
@@ -381,6 +393,7 @@ class _InvoiceImpl extends Invoice {
   }) {
     return Invoice(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       invoiceNumber: invoiceNumber ?? this.invoiceNumber,
       vendorName: vendorName ?? this.vendorName,
       vendorEmail: vendorEmail is String? ? vendorEmail : this.vendorEmail,
@@ -424,6 +437,11 @@ class _InvoiceImpl extends Invoice {
 
 class InvoiceUpdateTable extends _is.UpdateTable<InvoiceTable> {
   InvoiceUpdateTable(super.table);
+
+  _is.ColumnValue<int, int> workspaceId(int value) => _is.ColumnValue(
+    table.workspaceId,
+    value,
+  );
 
   _is.ColumnValue<String, String> invoiceNumber(String value) =>
       _is.ColumnValue(
@@ -557,6 +575,11 @@ class InvoiceUpdateTable extends _is.UpdateTable<InvoiceTable> {
 class InvoiceTable extends _is.Table<int?> {
   InvoiceTable({super.tableRelation}) : super(tableName: 'invoice') {
     updateTable = InvoiceUpdateTable(this);
+    workspaceId = _is.ColumnInt(
+      'workspaceId',
+      this,
+      hasDefault: true,
+    );
     invoiceNumber = _is.ColumnString(
       'invoiceNumber',
       this,
@@ -659,6 +682,8 @@ class InvoiceTable extends _is.Table<int?> {
 
   late final InvoiceUpdateTable updateTable;
 
+  late final _is.ColumnInt workspaceId;
+
   late final _is.ColumnString invoiceNumber;
 
   late final _is.ColumnString vendorName;
@@ -708,6 +733,7 @@ class InvoiceTable extends _is.Table<int?> {
   @override
   List<_is.Column> get columns => [
     id,
+    workspaceId,
     invoiceNumber,
     vendorName,
     vendorEmail,

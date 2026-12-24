@@ -2,8 +2,9 @@ class: Vendor
 table: vendor
 fields:
   id: int?, defaultPersist=serial
+  workspaceId: int, default=1
   name: String
-  normalizedName: String, unique
+  normalizedName: String
   bankName: String?
   bankAccountLast4: String?
   bankFingerprint: String?

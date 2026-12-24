@@ -2,7 +2,8 @@ class: AuditEntry
 table: audit_entry
 fields:
   id: int?, defaultPersist=serial
-  seq: int, unique
+  workspaceId: int, default=1
+  seq: int
   invoiceId: int?
   actor: String
   actorRole: String?
@@ -14,6 +15,6 @@ fields:
   outputSnapshot: String?
   durationMs: int, default=0
   prevHash: String
-  entryHash: String, unique
+  entryHash: String
   signatureJson: String?
   createdAt: DateTime, default=now

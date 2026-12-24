@@ -1,75 +1,137 @@
 import 'dart:convert';
 
 import 'package:serverpod/serverpod.dart';
+import 'package:serverpod_auth_idp_server/core.dart';
+import 'package:serverpod_auth_idp_server/providers/email.dart';
 
 import '../engine/bank_drift.dart';
 import '../generated/protocol.dart';
 import 'demo_fixtures.dart';
 import 'invoice_service.dart';
 import 'ledger_service.dart';
+import 'workspace_service.dart';
 
 class SeedService {
+  static const seededPasswords = <String, String>{
+    'operator@demo.invoiceflow.local': 'Operator!Meridian2026',
+    'manager@demo.invoiceflow.local': 'Manager!Meridian2026',
+    'auditor@demo.invoiceflow.local': 'Auditor!Meridian2026',
+  };
+
   static Future<void> ensureSeeded(Session session) async {
-    await LedgerService.ensureKeys(session);
-    await _seedUsers(session);
-    await _seedApprovalRules(session);
-    await _seedVendors(session);
-    await _seedPurchaseOrders(session);
-    await _seedHistoricalInvoices(session);
-    await _seedDemoInvoices(session);
+    final workspace = await WorkspaceService.ensureDemoWorkspace(session);
+    final workspaceId = workspace.id!;
+    await LedgerService.ensureKeys(session, workspaceId);
+    await _seedUsers(session, workspaceId);
+    await WorkspaceService.seedDefaultRules(session, workspaceId);
+    await _seedVendors(session, workspaceId);
+    await _seedPurchaseOrders(session, workspaceId);
+    await _seedHistoricalInvoices(session, workspaceId);
+    await _seedDemoInvoices(session, workspaceId);
   }
 
-  static Future<void> _seedUsers(Session session) async {
+  static Future<void> _ensureAuthAccount(
+    Session session,
+    AppUser user,
+    String password,
+  ) async {
+    if (user.authUserId != null) return;
+    final EmailIdp auth;
+    try {
+      auth = AuthServices.instance.emailIdp;
+    } on StateError {
+      // Serverpod initializes AuthServices in server.dart; isolated test
+      // sessions without auth configuration can still seed app users.
+      return;
+    }
+    var account = await auth.admin.findAccount(session, email: user.email);
+    UuidValue authUserId;
+    if (account == null) {
+      final created = await const AuthUsers().create(session);
+      authUserId = created.id;
+      await auth.admin.createEmailAuthentication(
+        session,
+        authUserId: authUserId,
+        email: user.email,
+        password: password,
+      );
+      try {
+        await const UserProfiles().createUserProfile(
+          session,
+          authUserId,
+          UserProfileData(email: user.email, fullName: user.displayName),
+        );
+      } catch (_) {
+        // Profile may already exist in upgraded databases.
+      }
+    } else {
+      authUserId = account.authUserId;
+    }
+    await AppUser.db.updateRow(
+      session,
+      user..authUserId = authUserId.toString(),
+    );
+  }
+
+  static Future<void> _seedUsers(Session session, int workspaceId) async {
     final seeds = [
-      ('operator@demo.invoiceflow.local', 'Alex Operator', AppRole.apOperator),
-      ('manager@demo.invoiceflow.local', 'Morgan Manager', AppRole.financeManager),
-      ('auditor@demo.invoiceflow.local', 'Casey Auditor', AppRole.auditor),
+      (
+        'operator@demo.invoiceflow.local',
+        'Alex Operator',
+        AppRole.apOperator,
+        seededPasswords['operator@demo.invoiceflow.local']!,
+      ),
+      (
+        'manager@demo.invoiceflow.local',
+        'Morgan Manager',
+        AppRole.financeManager,
+        seededPasswords['manager@demo.invoiceflow.local']!,
+      ),
+      (
+        'auditor@demo.invoiceflow.local',
+        'Casey Auditor',
+        AppRole.auditor,
+        seededPasswords['auditor@demo.invoiceflow.local']!,
+      ),
     ];
     for (final s in seeds) {
-      final existing = await AppUser.db.findFirstRow(
+      var user = await AppUser.db.findFirstRow(
         session,
         where: (t) => t.email.equals(s.$1),
       );
-      if (existing != null) continue;
-      await AppUser.db.insertRow(
+      user ??= await AppUser.db.insertRow(
         session,
-        AppUser(email: s.$1, displayName: s.$2, role: s.$3, active: true),
-      );
-    }
-  }
-
-  static Future<void> _seedApprovalRules(Session session) async {
-    final count = await ApprovalRule.db.count(session);
-    if (count > 0) return;
-    final rules = [
-      ('auto-approve', 'auto_approve', 0, 49999, 'auto', 0),
-      ('manager', 'manager', 50000, 499999, 'manager', 1),
-      ('admin', 'admin', 500000, 999999, 'admin', 2),
-      ('dual', 'dual', 1000000, null, 'dual', 3),
-    ];
-    for (final r in rules) {
-      await ApprovalRule.db.insertRow(
-        session,
-        ApprovalRule(
-          name: r.$1,
-          ruleToken: r.$2,
-          minAmountCents: r.$3,
-          maxAmountCents: r.$4,
-          approverRole: r.$5,
-          priority: r.$6,
+        AppUser(
+          email: s.$1,
+          displayName: s.$2,
+          role: s.$3,
           active: true,
         ),
       );
+      await _ensureAuthAccount(session, user, s.$4);
+      await WorkspaceService.ensureMembership(
+        session,
+        userId: user.id!,
+        workspaceId: workspaceId,
+        role: s.$3,
+      );
     }
   }
 
-  static Future<void> _seedVendors(Session session) async {
-    if (await Vendor.db.count(session) > 0) return;
-    final meridianFp =
-        computeBankFingerprint('First National Bank', '1234567890');
+  static Future<void> _seedVendors(Session session, int workspaceId) async {
+    final count = await Vendor.db.count(
+      session,
+      where: (t) => t.workspaceId.equals(workspaceId),
+    );
+    if (count > 0) return;
+    final meridianFp = computeBankFingerprint(
+      'First National Bank',
+      '1234567890',
+    );
     await Vendor.db.insertRow(
       session,
       Vendor(
+        workspaceId: workspaceId,
         name: 'Meridian Components',
         normalizedName: 'MERIDIANCOMPONENTS',
         bankName: 'First National Bank',
@@ -83,6 +145,7 @@ class SeedService {
     await Vendor.db.insertRow(
       session,
       Vendor(
+        workspaceId: workspaceId,
         name: 'Legacy Works',
         normalizedName: 'LEGACYWORKS',
         bankName: 'Old Bank',
@@ -95,6 +158,7 @@ class SeedService {
     await Vendor.db.insertRow(
       session,
       Vendor(
+        workspaceId: workspaceId,
         name: 'Fresh Supplies LLC',
         normalizedName: 'FRESHSUPPLIESLLC',
         bankName: 'New Bank',
@@ -106,17 +170,28 @@ class SeedService {
     );
   }
 
-  static Future<void> _seedPurchaseOrders(Session session) async {
-    Future<void> addPo(String po, String vendor, List<Map<String, dynamic>> items) async {
+  static Future<void> _seedPurchaseOrders(
+    Session session,
+    int workspaceId,
+  ) async {
+    Future<void> addPo(
+      String po,
+      String vendor,
+      List<Map<String, dynamic>> items,
+    ) async {
       final existing = await PurchaseOrder.db.findFirstRow(
         session,
-        where: (t) => t.poNumber.equals(po),
+        where: (t) => t.workspaceId.equals(workspaceId) & t.poNumber.equals(po),
       );
       if (existing != null) return;
-      final total = items.fold<int>(0, (s, it) => s + (it['total_cents'] as int));
+      final total = items.fold<int>(
+        0,
+        (s, it) => s + (it['total_cents'] as int),
+      );
       await PurchaseOrder.db.insertRow(
         session,
         PurchaseOrder(
+          workspaceId: workspaceId,
           poNumber: po,
           vendorName: vendor,
           itemsJson: jsonEncode(items),
@@ -125,30 +200,62 @@ class SeedService {
       );
     }
 
-    Map<String, dynamic> item(String desc, double qty, int unitCents, int totalCents) => {
-          'description': desc,
-          'quantity': qty,
-          'unit_price_cents': unitCents,
-          'total_cents': totalCents,
-        };
+    Map<String, dynamic> item(
+      String desc,
+      double qty,
+      int unitCents,
+      int totalCents,
+    ) => {
+      'description': desc,
+      'quantity': qty,
+      'unit_price_cents': unitCents,
+      'total_cents': totalCents,
+    };
 
-    await addPo('PO-1001', 'Meridian Components', [item('Widget A', 1, 24000, 24000)]);
-    await addPo('PO-2001', 'Meridian Components', [item('Widget B', 2, 60000, 120000)]);
-    await addPo('PO-3001', 'Fresh Supplies LLC', [item('Supply Kit', 1, 120000, 120000)]);
-    await addPo('PO-4001', 'Meridian Components', [item('Bulk Widget', 1, 750000, 750000)]);
-    await addPo('PO-5001', 'Meridian Components', [item('Enterprise Suite', 1, 1200000, 1200000)]);
-    await addPo('PO-6001', 'Legacy Works', [item('Service Fee', 1, 90000, 90000)]);
-    await addPo('PO-9100', 'Meridian Components', [item('Widget A', 1, 42000, 42000)]);
-    await addPo('PO-9101', 'Meridian Components', [item('Widget A', 1, 26000, 26000)]);
-    await addPo('PO-9102', 'Meridian Components', [item('Widget C', 2, 15000, 30000)]);
-    await addPo('PO-9105', 'Meridian Components', [item('Widget A', 1, 30000, 30000)]);
-    await addPo('PO-9106', 'Meridian Components', [item('Widget A', 1, 33300, 33300)]);
+    await addPo('PO-1001', 'Meridian Components', [
+      item('Widget A', 1, 24000, 24000),
+    ]);
+    await addPo('PO-2001', 'Meridian Components', [
+      item('Widget B', 2, 60000, 120000),
+    ]);
+    await addPo('PO-3001', 'Fresh Supplies LLC', [
+      item('Supply Kit', 1, 120000, 120000),
+    ]);
+    await addPo('PO-4001', 'Meridian Components', [
+      item('Bulk Widget', 1, 750000, 750000),
+    ]);
+    await addPo('PO-5001', 'Meridian Components', [
+      item('Enterprise Suite', 1, 1200000, 1200000),
+    ]);
+    await addPo('PO-6001', 'Legacy Works', [
+      item('Service Fee', 1, 90000, 90000),
+    ]);
+    await addPo('PO-9100', 'Meridian Components', [
+      item('Widget A', 1, 42000, 42000),
+    ]);
+    await addPo('PO-9101', 'Meridian Components', [
+      item('Widget A', 1, 26000, 26000),
+    ]);
+    await addPo('PO-9102', 'Meridian Components', [
+      item('Widget C', 2, 15000, 30000),
+    ]);
+    await addPo('PO-9105', 'Meridian Components', [
+      item('Widget A', 1, 30000, 30000),
+    ]);
+    await addPo('PO-9106', 'Meridian Components', [
+      item('Widget A', 1, 33300, 33300),
+    ]);
   }
 
-  static Future<void> _seedHistoricalInvoices(Session session) async {
+  static Future<void> _seedHistoricalInvoices(
+    Session session,
+    int workspaceId,
+  ) async {
     final existing = await Invoice.db.findFirstRow(
       session,
-      where: (t) => t.invoiceNumber.equals('INV-HIST-1'),
+      where: (t) =>
+          t.workspaceId.equals(workspaceId) &
+          t.invoiceNumber.equals('INV-HIST-1'),
     );
     if (existing != null) return;
     final now = DateTime.now().toUtc();
@@ -156,6 +263,7 @@ class SeedService {
       await Invoice.db.insertRow(
         session,
         Invoice(
+          workspaceId: workspaceId,
           invoiceNumber: number,
           vendorName: 'Meridian Components',
           amountCents: cents,
@@ -170,9 +278,10 @@ class SeedService {
               'quantity': 1,
               'unit_price_cents': cents,
               'total_cents': cents,
-            }
+            },
           ]),
-          rawText: 'Historical settled invoice seeded as vendor baseline history.',
+          rawText:
+              'Historical settled invoice seeded as vendor baseline history.',
           sourceFileName: 'seed_$number.json',
           documentType: 'invoice',
           status: InvoiceStatus.paid,
@@ -189,22 +298,25 @@ class SeedService {
       );
     }
 
-    await addHist('INV-HIST-1', 800000); // $8,000
-    await addHist('INV-HIST-2', 400000); // $4,000
+    await addHist('INV-HIST-1', 800000);
+    await addHist('INV-HIST-2', 400000);
   }
 
-  static Future<void> _seedDemoInvoices(Session session) async {
-    // Process missing fixtures by checking whether an invoice with the fixture
-    // file name already exists. This also adds newly introduced fixtures to
-    // existing seeded databases without duplicating old ones.
+  static Future<void> _seedDemoInvoices(
+    Session session,
+    int workspaceId,
+  ) async {
     for (final fixture in demoFixtures) {
       final exists = await Invoice.db.findFirstRow(
         session,
-        where: (t) => t.sourceFileName.equals(fixture.fileName),
+        where: (t) =>
+            t.workspaceId.equals(workspaceId) &
+            t.sourceFileName.equals(fixture.fileName),
       );
       if (exists != null) continue;
       await InvoiceService.processInvoice(
         session,
+        workspaceId: workspaceId,
         fileName: fixture.fileName,
         rawText: fixture.rawText,
         structured: fixture.structured,

@@ -16,16 +16,19 @@ abstract class LedgerCheckpoint
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   LedgerCheckpoint._({
     this.id,
+    int? workspaceId,
     required this.headSeq,
     required this.headEntryHash,
     required this.scope,
     required this.signatureJson,
     required this.publicKeyIdsJson,
     DateTime? signedAt,
-  }) : signedAt = signedAt ?? DateTime.now();
+  }) : workspaceId = workspaceId ?? 1,
+       signedAt = signedAt ?? DateTime.now();
 
   factory LedgerCheckpoint({
     int? id,
+    int? workspaceId,
     required int headSeq,
     required String headEntryHash,
     required String scope,
@@ -37,6 +40,7 @@ abstract class LedgerCheckpoint
   factory LedgerCheckpoint.fromJson(Map<String, dynamic> jsonSerialization) {
     return LedgerCheckpoint(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       headSeq: jsonSerialization['headSeq'] as int,
       headEntryHash: jsonSerialization['headEntryHash'] as String,
       scope: jsonSerialization['scope'] as String,
@@ -52,6 +56,8 @@ abstract class LedgerCheckpoint
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   int? id;
+
+  int workspaceId;
 
   int headSeq;
 
@@ -70,6 +76,7 @@ abstract class LedgerCheckpoint
   @_isc.useResult
   LedgerCheckpoint copyWith({
     int? id,
+    int? workspaceId,
     int? headSeq,
     String? headEntryHash,
     String? scope,
@@ -82,6 +89,7 @@ abstract class LedgerCheckpoint
     return {
       '__className__': 'LedgerCheckpoint',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'headSeq': headSeq,
       'headEntryHash': headEntryHash,
       'scope': scope,
@@ -96,6 +104,7 @@ abstract class LedgerCheckpoint
     return {
       '__className__': 'LedgerCheckpoint',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'headSeq': headSeq,
       'headEntryHash': headEntryHash,
       'scope': scope,
@@ -116,6 +125,7 @@ class _Undefined {}
 class _LedgerCheckpointImpl extends LedgerCheckpoint {
   _LedgerCheckpointImpl({
     int? id,
+    int? workspaceId,
     required int headSeq,
     required String headEntryHash,
     required String scope,
@@ -124,6 +134,7 @@ class _LedgerCheckpointImpl extends LedgerCheckpoint {
     DateTime? signedAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          headSeq: headSeq,
          headEntryHash: headEntryHash,
          scope: scope,
@@ -138,6 +149,7 @@ class _LedgerCheckpointImpl extends LedgerCheckpoint {
   @override
   LedgerCheckpoint copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     int? headSeq,
     String? headEntryHash,
     String? scope,
@@ -147,6 +159,7 @@ class _LedgerCheckpointImpl extends LedgerCheckpoint {
   }) {
     return LedgerCheckpoint(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       headSeq: headSeq ?? this.headSeq,
       headEntryHash: headEntryHash ?? this.headEntryHash,
       scope: scope ?? this.scope,

@@ -2,6 +2,7 @@ class: Artifact
 table: artifact
 fields:
   id: int?, defaultPersist=serial
+  workspaceId: int, default=1
   invoiceId: int?
   exportId: int?
   kind: String

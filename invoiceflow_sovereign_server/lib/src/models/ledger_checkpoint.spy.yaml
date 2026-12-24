@@ -2,6 +2,7 @@ class: LedgerCheckpoint
 table: ledger_checkpoint
 fields:
   id: int?, defaultPersist=serial
+  workspaceId: int, default=1
   headSeq: int
   headEntryHash: String
   scope: String

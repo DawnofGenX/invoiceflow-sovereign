@@ -2,6 +2,7 @@ class: KeyRegistry
 table: key_registry
 fields:
   id: int?, defaultPersist=serial
+  workspaceId: int, default=1
   purpose: String
   algIds: String
   publicKeyBase64: String

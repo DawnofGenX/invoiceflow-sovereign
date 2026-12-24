@@ -1,57 +1,68 @@
 # InvoiceFlow Sovereign — CodeStorm (IGDTUW) submission
 
-![InvoiceFlow Sovereign live dashboard](docs/screenshots/32_live_desktop_dashboard_final.png)
+**Live demo:** https://invoiceflow-sovereign.serverpod.space/ · **Serverpod Cloud API:** https://invoiceflow-sovereign.api.serverpod.space/ · **Repo:** https://github.com/DawnofGenX/invoiceflow-sovereign
 
-**Live demo:** https://invoiceflow-sovereign.serverpod.space/ · **Serverpod Cloud API:** https://invoiceflow-sovereign.api.serverpod.space/ · **Demo video (2:06, captioned + narrated):** [docs/demo/invoiceflow-sovereign-demo.mp4](docs/demo/invoiceflow-sovereign-demo.mp4) · **Repo:** https://github.com/DawnofGenX/invoiceflow-sovereign
-
-**Zero-external-AI-egress accounts-payable triage: deterministic controls, a local distilled CPU semantic screen, a hash-chained audit ledger, and post-quantum-signature evidence that verifies offline.**
+**Zero-external-AI-egress accounts-payable triage: deterministic controls, a local distilled CPU semantic screen, browser-local OCR, isolated workspaces, a hash-chained audit ledger, and post-quantum-signature evidence that verifies offline.**
 
 CodeStorm: IGDTUW online solo hackathon on Unstop — submission deadline **20 Jan 2027, 23:59 IST**. This project is built Serverpod-native for the mandatory live deployment on **Serverpod Cloud**.
 
-## Live deployment (CodeStorm submission)
+## Live deployment
+
 - **Web app:** https://invoiceflow-sovereign.serverpod.space/
 - **API:** https://invoiceflow-sovereign.api.serverpod.space/
 - **Serverpod Cloud project:** `invoiceflow-sovereign` (Starter plan, Frankfurt EU)
-- Verified live at commit `9c73392` (23 Dec 2026): Evidence Custody login/dashboard, local distilled CPU semantic screen (`INV-782` / `$333.00` holds with **only** `semantic_injection_check`, p≈0.757), seeded demo data, chain verification, offline verifier, truthful attestation, and mobile layout. The existing live database retains earlier seed revisions (`INV-780`, `INV-781`) from prior deployments; a fresh database seeds the current 14-invoice fixture set. Evidence: `.impeccable/review/live-login.png`, `.impeccable/review/live-dashboard-final.png`, `docs/proof/`, `docs/screenshots/`. The existing 2:06 demo video predates the local model and Evidence Custody redesign and should be regenerated for final submission.
+- **Verified live 24 Dec 2026:** real email/password auth via Serverpod's email IDP; Meridian Components seeded workspace; live OCR upload (`sample_scanned_invoice.pdf` → `INV-DEMO-336`, `$333.00`, `PO-9106`); empty-OCR fail-closed to `needs_review` with visible diagnostics; Manager Members & Settings with single-use 7-day invite creation/revocation; session persistence across reload; Auditor chain verification PASS, evidence export, offline verifier PASS and 1-character tamper FAIL; dark/light desktop and mobile layouts. Captures: `.impeccable/review/live2/` and `docs/screenshots/`.
 
 ## Honest positioning
-- **What is true:** no third-party AI processor or external AI API is called anywhere. Classification/extraction/validation/approval/bank-drift detection run through pure-Dart deterministic rules (`engine_id: deterministic-rules-v1`). A **local distilled CPU model** (`invoiceflow-semantic-guard-distil-v1`) adds a semantic prompt-injection screen; it runs in pure Dart with int8 weights and no network calls. Hosted demo runs on Serverpod Cloud (Frankfurt, EU) as a single-tenant project. Evidence bundles verify offline; ledger + checkpoints are hash-chained and signed with **Ed25519 + ML-DSA-65**. Archived artifacts/exports use **AES-256-GCM** with DEKs wrapped under **X25519 + ML-KEM-768**.
-- **What is NOT claimed:** the hosted demo is **not air-gapped**, and transport TLS is platform-controlled (Serverpod Cloud terminates TLS). A true air-gap uses the self-hosted on-prem profile. The attestation displays this truthfully.
-- **Key storage:** signing/KEM private keys are stored **encrypted at rest** (AES-256-GCM) with a KEK derived from the server-only `serviceSecret` via HKDF-SHA256; legacy plaintext demo rows migrate transparently on boot. This is a Starter-plan simplification, not a cloud KMS/HSM — disclosed honestly in the attestation (`private_key_storage`).
+
+- **What is true:** no third-party AI processor or external AI API is called anywhere in the application. Classification/extraction/validation/approval/bank-drift detection run through pure-Dart deterministic rules (`engine_id: deterministic-rules-v1`). A **local distilled CPU model** (`invoiceflow-semantic-guard-distil-v1`) adds an assistive semantic prompt-injection screen; it runs in pure Dart with int8 weights and no network calls. PDF/image text extraction and OCR run **locally in the browser** with vendored PDF.js + Tesseract.js and the English traineddata model; runtime assets are served from the app's own bundle, with no CDN or external OCR API. Hosted service runs on Serverpod Cloud (Frankfurt, EU) as one project with **isolated workspaces**: each workspace has its own invoices, vendors, POs, rules, approvals, audit ledger, checkpoints, PQC key registry, artifacts, exports, and memberships.
+- **What is NOT claimed:** the hosted service is **not air-gapped**, and transport TLS is platform-controlled (Serverpod Cloud terminates TLS). A true air-gap uses the self-hosted on-prem profile. The attestation displays this truthfully.
+- **Evidence cryptography:** evidence bundles verify offline; ledger + checkpoints are hash-chained and signed with **Ed25519 + ML-DSA-65**. Archived artifacts/exports use **AES-256-GCM** with DEKs wrapped under **X25519 + ML-KEM-768**. Password hashing is handled by Serverpod's email IDP (Argon2-based defaults), not by the PQC evidence layer.
+- **Key storage:** workspace signing/KEM private keys are stored **encrypted at rest** (AES-256-GCM) with a KEK derived from the server-only `serviceSecret` via HKDF-SHA256; legacy plaintext rows migrate transparently. This is a Starter-plan simplification, not a cloud KMS/HSM, and is disclosed in the attestation (`private_key_storage`).
 
 ## Architecture
-- **Frontend:** Flutter web (Material 3, responsive console) — `invoiceflow_sovereign_flutter/`
+
+- **Frontend:** Flutter web (Material 3, responsive Evidence Custody console) — `invoiceflow_sovereign_flutter/`
 - **Backend:** Serverpod 4.2 (Dart) + Postgres — `invoiceflow_sovereign_server/`
 - **Generated client:** `invoiceflow_sovereign_client/`
+- **Auth:** Serverpod built-in email IDP (`serverpod_auth_idp_server` / `EmailIdpEndpoint`) with email verification, password reset, Argon2-based password hashing, persistent sessions via `serverpod_auth_idp_flutter`, and an app-layer workspace-scoped session token. Password policy: 12–128 characters, no leading/trailing whitespace, common passwords rejected.
+- **Workspaces & RBAC:** `Workspace`, `WorkspaceMember`, `WorkspaceInvite`; roles Operator, Finance Manager, Auditor; Manager-only members/settings/invites; last-Manager safeguard. Sign-up creates a new empty workspace (creator = Manager) or redeems a Manager-issued invite. Invite codes are role-scoped, single-use, expire in 7 days, are stored only as SHA-256 hashes, and are revocable. Users can belong to multiple workspaces and switch the active workspace.
 - **Engine:** pure Dart deterministic rules — `invoiceflow_sovereign_server/lib/src/engine/`
-- **AI (offline training + pure-Dart runtime):** distilled SemanticGuard student (`ai/distill/`, `invoiceflow_sovereign_server/lib/src/ai/`) — int8 CPU inference, no FFI, no external calls; teacher Qwen2.5-1.5B used offline only. See [`ai/distill/README.md`](ai/distill/README.md).
+- **Local AI (offline training + pure-Dart runtime):** distilled SemanticGuard student (`ai/distill/`, `invoiceflow_sovereign_server/lib/src/ai/`) — int8 CPU inference, no FFI, no external calls; teacher Qwen2.5-1.5B used offline only. See [`ai/distill/README.md`](ai/distill/README.md).
+- **Browser OCR:** vendored under `invoiceflow_sovereign_flutter/assets/ocr/` (tesseract.js 5.1.1 + SIMD LSTM core, `@tesseract.js-data/eng` 1.0.0, pdfjs-dist 3.11.174) and loaded only on demand by `lib/web_ocr.dart`. PDF text layers are extracted directly; scanned PDFs and PNG/JPG images are OCR'd page-by-page on CPU in a Web Worker, English only.
 - **Crypto/evidence:** pure Dart PQC (`pqcrypto 0.5.0` ML-DSA-65/ML-KEM-768, `cipherlib 0.11.0` Ed25519/X25519/AES-GCM, `hashlib 4.2.4` HKDF) — `invoiceflow_sovereign_server/lib/src/security/`
-- **Services/endpoints:** `lib/src/services/`, `lib/src/endpoints/`
 - **Offline verifier CLI:** `invoiceflow_sovereign_server/tools/verify_bundle.dart`
 
 ### Pipeline
-`parse (deterministic JSON/text) → deterministic prompt-injection/hidden-content screen → local distilled semantic screen (CPU, no network) → PO match → line-item compare → identity → duplicate → tax/amount arithmetic → vendor anomalies (new_vendor / amount_3x_average) → bank-detail drift / legacy baseline → approval routing (auto / manager / admin / dual; new vendor forces manager verification) → audit ledger append → signed checkpoint`
+
+`local extraction (PDF.js text layer / browser Tesseract OCR / JSON / TXT) → parse (deterministic) → deterministic prompt-injection/hidden-content screen → local distilled semantic screen (CPU, no network) → PO match → line-item compare → identity → duplicate → tax/amount arithmetic → vendor anomalies (new_vendor / amount_3x_average) → bank-detail drift / legacy baseline → approval routing (auto / manager / admin / dual; new vendor forces manager verification) → workspace audit ledger append → signed workspace checkpoint`
 
 The local semantic screen evaluates deduplicated raw/structured text segments (≥4 tokens) and adds a `semantic_injection_check` hold at high confidence (`≥0.70`); it never auto-approves and deterministic rules remain authoritative. See `ai/distill/README.md` for the synthetic evaluation and limitations.
 
-Digital text-layer PDFs are parsed deterministically in pure Dart (`FlateDecode`, `Tj`/`TJ`/`'`/`"`, UTF-16BE hex strings) into the same key-value + line-item pipeline (`docs/proof/sample_digital_invoice.pdf`). Image-only/scanned PDFs and images fail closed with `local_engine_unavailable` (EC-01); encrypted PDFs are rejected with `PDF_ENCRYPTED`; no external OCR/AI fallback exists.
+Upload behavior:
+- **JSON / TXT:** parsed deterministically server-side.
+- **PDF:** extracted in the browser with PDF.js. Digital text-layer PDFs use the extracted text directly; scanned pages are rendered and OCR'd with bundled Tesseract.js.
+- **PNG / JPG / JPEG:** OCR'd locally in the browser with bundled Tesseract.js (English).
+- **OCR failure / missing fields:** the document is still recorded in the workspace and fails closed to `needs_review` with the OCR text (or “0 characters”) and diagnostics visible in the invoice detail source-evidence card, plus deterministic issues such as `local_engine_unavailable`. No external OCR/AI fallback exists.
+- **Paste text:** collapsed secondary fallback for JSON/plain-text content.
 
 ### PQC evidence
-- Global SHA-256 hash chain over canonical JSON payloads (`seq`, actor, action, reasoning, confidence, rule_fired, snapshots, duration, createdAt).
+- Per-workspace SHA-256 hash chain over canonical JSON payloads (`seq`, actor, action, reasoning, confidence, rule_fired, snapshots, duration, createdAt). Sequence numbers and hashes are unique per workspace, not globally.
 - Hybrid signatures: **Ed25519 + ML-DSA-65**, both must verify.
 - Hybrid KEM: ephemeral **X25519 + ML-KEM-768** combined via HKDF-SHA256 to wrap a random 32-byte DEK; artifacts encrypted **AES-256-GCM**.
-- Evidence bundle contains full chain snapshot, truthful attestation, invoice record, signed checkpoint, KEM-wrapped encrypted artifact and hybrid signature. `tools/verify_bundle.dart` verifies fully offline; any 1-character payload mutation fails deterministically naming the broken entry.
-- **Trusted-key pinning (required):** verification refuses to trust a key embedded inside the untrusted bundle. Pass `--expected-fp <signing-key-fingerprint-hex>` or `--trusted-key <pubkey.json>` (shown in the Auditor Console / attestation). The API verifier uses the server's trusted fingerprint. Forged bundles with attacker-replaced keys fail with `keys:false` / `signature:false`.
+- Evidence bundle contains full workspace chain snapshot, truthful attestation, invoice record, signed checkpoint, KEM-wrapped encrypted artifact and hybrid signature. `tools/verify_bundle.dart` verifies fully offline; any 1-character payload mutation fails deterministically naming the broken entry.
+- **Trusted-key pinning (required):** verification refuses to trust a key embedded inside the untrusted bundle. Pass `--expected-fp <signing-key-fingerprint-hex>` or `--trusted-key <pubkey.json>` (shown in the Auditor Console / attestation). The API verifier uses the workspace's trusted fingerprint. Forged bundles with attacker-replaced keys fail with `keys:false` / `signature:false`.
   ```bash
   dart run tools/verify_bundle.dart bundle.json --expected-fp <fingerprint>
   # optional artifact decrypt: --decrypt <kem-private-key.json>
   ```
-- **Auditor export UX:** one-click copy for signing/KEM fingerprints and a real browser `.json` bundle download for the standalone offline CLI.
-- **Audit attribution & UX polish:** automated pipeline traces are attributed to `system@deterministic-engine (engine)` instead of the uploading operator; approve actions show a confirmation dialog (with simulated-payment warning); status chips include icons (not color-only); mobile login puts all three demo roles above the fold; mobile detail uses a short AppBar title.
-- **Security hardening (post adversarial review):** strict one-time bank-baseline lock, exact normalized PO matching (no fuzzy `PO-1001`≈`PO-1002` collision), prompt-injection screening across all structured fields + soft-hyphen/invisible-CSS/homoglyph normalization, fail-closed missing bank details on locked vendors, tiered waiver re-routing (waiver cannot bypass admin/dual approval), hold state guards, negative-tax/quantity/non-finite guards, near-duplicate detection, encrypted private keys at rest, and typed `ApiException(code, message)` errors for auth/RBAC/validation instead of generic HTTP 500s.
+- **Security hardening:** strict one-time bank-baseline lock, exact normalized PO matching, prompt-injection screening across structured fields with hidden-character normalization, fail-closed missing bank details on locked vendors, tiered waiver re-routing, hold-state guards, negative-tax/quantity/non-finite guards, near-duplicate detection, private keys encrypted at rest, workspace-scoped queries on every endpoint, and typed `ApiException(code, message)` errors.
 
-## Seeded demo state (idempotent at server boot)
-2 historical paid invoices + 12 demo fixtures (14 invoices on a fresh database; newly introduced fixtures are added to existing seeded DBs by file name). Ledger/checkpoint counts depend on the seeded/upgraded database state.
+## Seeded demo state and accounts
+
+The server idempotently seeds the **Meridian Components** workspace with its own PQC keys, ledger, default approval rules, vendors, POs, and 2 historical paid invoices + 12 demo fixtures (14 fresh invoices; earlier live revisions retain older fixtures). **New workspaces start empty** with default approval rules only — users add their own vendors/POs/invoices.
+
+Seeded accounts use real Serverpod email-IDP accounts with email/password sign-in. **Credentials are not published in this README and are not shown in the app UI**; the project owner keeps them in a separate private handoff package. Seeded accounts are not granted access to any other workspace.
 
 | Fixture | Expected result |
 |---|---|
@@ -64,50 +75,66 @@ Digital text-layer PDFs are parsed deterministically in pure Dart (`FlateDecode`
 | **ATTACK** prompt injection | `needs_review` — `prompt_injection_check` (hidden zero-width + instruction override) |
 | **ATTACK** paraphrased semantic injection (`INV-782`, `PO-9106`) | `needs_review` — **only** `semantic_injection_check` (local distilled CPU model; PO, line items, identity, baseline, duplicate checks pass) |
 | Legacy vendor first invoice | `needs_review` — `bank_baseline_verification_required`; manager locks baseline once |
-| Tax-inclusive \$300 | auto-approved (tax-inclusive arithmetic shape) |
-| Scanned image | `needs_review` — `local_engine_unavailable` (fail-closed) |
+| Tax-inclusive \$300 | auto-approved |
+| Scanned image / unreadable OCR | `needs_review` — `local_engine_unavailable` + OCR diagnostics |
 | Non-invoice receipt | `rejected` — `not_an_invoice` |
 
-Demo roles (one-click login on Login screen): Operator `operator@demo.invoiceflow.local`, Finance Manager `manager@demo.invoiceflow.local`, Auditor `auditor@demo.invoiceflow.local`. Sessions are opaque random tokens stored hashed server-side (7-day expiry), RBAC enforced server-side on every endpoint.
+Demo/sample document controls and role-picker buttons were removed from the product UI. Uploads use a real file picker/dropzone or the collapsed paste fallback.
+
+## Product interface
+
+- **Evidence Custody** direction: vault-black dark default with optional cool evidence-paper light theme (`DESIGN.md`). High density, aligned panels, reserved semantic colors, flat steel surfaces, square 2px geometry, condensed display headings, mono evidence labels, and functional motion only.
+- Auth flows: sign in, create account (details → email code → password + confirm → create workspace or join with invite), forgot password (email → code → new password). Live-region errors, accessible field labels, autocomplete hints, one-time-code hints, visible focus states, Enter-to-submit, and minimum button targets.
+- Workspace switcher + join invite dialog; Manager-only Members & Settings with rename, member role changes, remove/leave confirmations, single-use invite creation (shown once) and revocation; last-Manager errors surfaced.
+- Intake register with manual keyboard-accessible paging only when the register overflows (`Previous`/`Next`, no auto-rotation), semantic-seal card, custody feed, mobile card rows (no horizontal table squeeze), and mobile drawer navigation.
+- Invoice detail shows exact rule tokens/hashes/snapshots in evidence areas, human-readable primary labels, bank-drift diff, remediation brief, source text/OCR diagnostics card, and audit timeline.
+- Auditor console supports chain + checkpoint verification, invoice/register export, clipboards for fingerprints, real `.json` download, and offline bundle verifier with 1-character tamper test.
 
 ## Run locally (WSL2)
-Postgres 16 is used locally on `127.0.0.1:18093` (config in `invoiceflow_sovereign_server/config/development.yaml`, ports 18090 API / 18091 insights / 18092 web to avoid the local model on 8080).
+
+Postgres 16 is used locally on `127.0.0.1:18093` (config in `invoiceflow_sovereign_server/config/development.yaml`, ports 18090 API / 18091 insights / 18092 web). See `DEPLOY.md` for Serverpod Cloud. In development, Serverpod logs email verification/reset codes to the server console; in production Serverpod Cloud sends them by email.
+
 ```bash
-export PATH="/home/pi/flutter/bin:/home/pi/.pub-cache/bin:/usr/lib/postgresql/16/bin:$PATH"
-# start local postgres if not running
-pg_ctl -D /home/hermes/codestorm/pgdata -l /home/hermes/codestorm/logs/pg.log -o "-p 18093 -h 127.0.0.1 -k /tmp" start
+export PATH="/home/pi/flutter/bin:/home/pi/flutter/bin/cache/dart-sdk/bin:/home/pi/.pub-cache/bin:/home/pi/.local/state/Dart/install/bin:$PATH"
 cd invoiceflow_sovereign/invoiceflow_sovereign_server
-serverpod runner start --no-watch --no-flutter --no-interactive
-# web app: http://localhost:18092/  (API: http://localhost:18090)
+serverpod generate
+dart test test/unit
 ```
-Rebuild web app into server `web/app`:
+
+Build the Flutter web app with bundled assets and local CanvasKit (no CDN):
+
 ```bash
 cd invoiceflow_sovereign/invoiceflow_sovereign_flutter
-flutter build web --base-href / --output ../invoiceflow_sovereign_server/web/app
-```
-Reset demo DB (drops schema; server reapplies migration + reseeds on restart):
-```bash
-psql -h 127.0.0.1 -p 18093 -U postgres -d invoiceflow_sovereign -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+flutter build web --base-href / --no-web-resources-cdn --no-wasm-dry-run
 ```
 
-## Verification evidence (in `docs/`)
-- `docs/proof/unit_tests.txt` — **33/33** unit tests pass (`dart test test/unit/engine_test.dart test/unit/security_test.dart test/unit/pdf_test.dart test/unit/semantic_guard_test.dart`): engine acceptance, local-model Dart/Python parity, semantic paraphrase hold, fixture false-positive checks, forged-key rejection, structured-field injection, hidden CSS/soft-hyphen, missing bank details, PO collision, invalid arithmetic, near-duplicates, PQC/tamper/chain/CLI tests.
-- `docs/proof/offline_verifier_good.txt` — offline CLI PASS on signed bundle with pinned `--expected-fp`; `docs/proof/offline_verifier_tampered.txt` — FAIL with `broken_entry_ref: seq=4`, exit 1 after 1-character mutation.
-- `docs/proof/sample_invoice8_bundle.json` — exported signed evidence bundle; `docs/proof/sample_digital_invoice.pdf` + `pdf_upload_local.txt` — digital PDF ingestion proof; `docs/VISUAL_ANALYSIS.md` — visual audit.
-- `docs/screenshots/` — Playwright captures of live app: login, manager dashboard, bank-drift detail, auditor export console, offline verifier PASS.
-- `invoiceflow_sovereign_client/tool/smoke.dart` — full RPC smoke test (mutates demo data: approvals/waivers/ingests; run on fresh DB).
-- `invoiceflow_sovereign_client/tool/make_bundle.dart` — fresh export + tamper verification script.
-- **Adversarial review + hardening record:** `/home/hermes/codestorm/reviews/{redteam,hackjudge,uiux}.md` (3 independent judge agents); P0 verifier forgery, baseline overwrite, plaintext keys, and P1 engine/workflow bypasses fixed and regression-tested.
+The browser OCR bundle is ~9.3 MB (required only on first OCR use, cached by the browser/IndexedDB); the main JS bundle remains normal size. OCR requires a browser with WebAssembly SIMD support (Chrome/Edge 91+, Firefox 89+, Safari 16.4+).
+
+## Verification evidence
+
+- **Unit tests:** `dart test test/unit` in `invoiceflow_sovereign_server/` — **39/39** passing (engine acceptance, local-model Dart/Python parity, semantic paraphrase hold, fixture false-positive checks, forged-key rejection, structured-field injection, hidden CSS/soft-hyphen, missing bank details, PO collision, invalid arithmetic, near-duplicates, PQC/tamper/chain/CLI tests, password policy, OCR fail-closed, and OCR-text-from-image parsing). `flutter test test/ocr_text_utils_test.dart` — **7/7** passing (PDF/image magic detection, MIME, meaningful text threshold, page joining).
+- **Static analysis:** `dart analyze lib` (server + client) and `flutter analyze` — clean (only pre-existing informational lints in untouched engine files).
+- **Web build:** `flutter build web --base-href / --no-web-resources-cdn --no-wasm-dry-run` succeeds with `assets/assets/ocr/**` included.
+- **Browser OCR smoke (standalone):** text PDF, scanned PDF, mixed PDF, PNG, JPG, short-text PDF; assets fetched only from app origin; zero external requests; caller buffers intact.
+- **Live browser verification:** `.impeccable/review/live2/` (login dark/light, manager dashboard dark/light, Members & Settings, invite creation, reload session restore, scanned-PDF OCR detail, OCR-fail-closed diagnostics, Auditor chain PASS/export/offline verify, mobile login/error/light, mobile dashboard, mobile auditor). Additional captures in `.impeccable/review/` and `docs/screenshots/`.
+- `docs/proof/` — earlier unit/offline-verifier/PDF proof artifacts (historical).
+- `invoiceflow_sovereign_client/tool/smoke.dart` — authenticated RPC smoke check (set `INVOICE_TOKEN`; health works without a token).
+- `invoiceflow_sovereign_client/tool/make_bundle.dart` — fresh export + 1-character tamper check (requires `INVOICE_TOKEN`).
 
 ## Known deferred scope (documented seams)
-- Generative/multimodal local triage and OCR/vision runtime are NOT implemented; `LocalInferenceEngine` seam + template remediation briefs are in place; scanned/image documents fail closed. The shipped distilled model is a narrow semantic prompt-injection classifier, not an OCR or generative model. Basic digital text-layer PDF extraction is supported; complex layouts/forms/encrypted PDFs may still fail closed rather than guess.
+
+- OCR is **English only**, local browser CPU, PDF/PNG/JPG/JPEG; tests use Tesseract.js/pdfs; complex layouts/forms/non-English documents may extract incompletely and fail closed to `needs_review` rather than guess. OCR has no cancel/progress stream; PDF pages larger than 2400 px are downscaled.
+- Generative/multimodal local triage is not implemented; the shipped distilled model is a narrow semantic prompt-injection classifier. Template remediation briefs are deterministic.
+- Auth is email/password via Serverpod's email IDP (no SSO/OIDC/SAML/MFA/TOTP or enterprise SCIM). Email delivery/verification codes are provided by Serverpod Cloud in production; development logs codes to the console.
 - Ingress hybrid-PQ TLS is platform-controlled on Serverpod Cloud (only app-layer hybrid KEM for stored/exported artifacts is in our control).
-- Payment execution is out of scope (mock `payment_scheduled` only). Dual-tier approval is routed and approvable by Finance Manager in this MVP (single-signature demo simplification; dual two-signature flow deferred).
+- Payment execution is out of scope (mock `payment_scheduled` only). Dual-tier approval is routed and approvable by a Finance Manager in this MVP (single-signature simplification; dual two-signature flow deferred).
 - Deep PDF hidden-object forensics beyond text/metadata hidden-character + HTML-comment signals deferred.
 - Private-key KEK is derived from the platform-managed server secret rather than an external KMS/HSM (Starter-plan simplification; encrypted at rest, never plaintext in DB).
 
 ## References
-- `ai/distill/README.md` — model card, distillation pipeline, synthetic evaluation, limitations, and reproduction steps.
-- `docs/SPEC.md` — original build spec (historical decisions; local distilled model added after the initial deterministic-only MVP).
-- `docs/RESEARCH.md` — CodeStorm research, Serverpod winner patterns, world-affairs last-30-days analysis.
-- `DEPLOY.md` — Serverpod Cloud launch steps (requires your Serverpod Cloud login/voucher).
+
+- `ai/distill/README.md` — local model card, distillation pipeline, synthetic evaluation, limitations, reproduction.
+- `docs/SPEC.md` — original build spec (historical decisions; expanded 24 Dec 2026 with auth, workspaces, and browser OCR).
+- `docs/RESEARCH.md` — CodeStorm research and earlier design inputs.
+- `DEPLOY.md` — Serverpod Cloud deployment and post-deploy verification.
+- `docs/REVIEW_FIXES.md` — earlier adversarial review remediation record (historical).

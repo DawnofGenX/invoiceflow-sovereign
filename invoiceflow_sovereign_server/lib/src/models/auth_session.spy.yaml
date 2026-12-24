@@ -4,5 +4,6 @@ fields:
   id: int?, defaultPersist=serial
   tokenHash: String, unique
   userId: int
+  workspaceId: int?
   expiresAt: DateTime
   createdAt: DateTime, default=now

@@ -17,7 +17,11 @@ class ExportEndpoint extends Endpoint {
     int invoiceId,
   ) async {
     final ctx = await AuthService.require(session, token);
-    final inv = await Invoice.db.findById(session, invoiceId);
+    final inv = await Invoice.db.findFirstRow(
+      session,
+      where: (t) =>
+          t.id.equals(invoiceId) & t.workspaceId.equals(ctx.workspaceId),
+    );
     if (inv == null) throw ApiException(code: 'NOT_FOUND', message: 'Invoice $invoiceId not found.');
     return _export(session, ctx, scope: 'invoice', invoice: inv);
   }
@@ -32,8 +36,8 @@ class ExportEndpoint extends Endpoint {
     String token,
     String bundleJson,
   ) async {
-    await AuthService.require(session, token);
-    final keys = await LedgerService.getKeys(session);
+    final ctx = await AuthService.require(session, token);
+    final keys = await LedgerService.getKeys(session, ctx.workspaceId);
     final report = verifyEvidenceBundle(
       bundleJson,
       expectedSigningKeyFingerprint: keys.signingFingerprint,
@@ -42,8 +46,8 @@ class ExportEndpoint extends Endpoint {
   }
 
   Future<String> getPublicKeys(Session session, String token) async {
-    await AuthService.require(session, token);
-    final keys = await LedgerService.getKeys(session);
+    final ctx = await AuthService.require(session, token);
+    final keys = await LedgerService.getKeys(session, ctx.workspaceId);
     return jsonEncode({
       'signing': {
         'alg': 'Ed25519+ML-DSA-65',
@@ -64,11 +68,12 @@ class ExportEndpoint extends Endpoint {
     required String scope,
     Invoice? invoice,
   }) async {
-    final keys = await LedgerService.getKeys(session);
+    final keys = await LedgerService.getKeys(session, ctx.workspaceId);
     // Audit the export itself before snapshotting the ledger so the evidence
     // bundle includes its own export event (FR-08).
     await LedgerService.appendAudit(
       session,
+      workspaceId: ctx.workspaceId,
       invoiceId: invoice?.id,
       actor: ctx.user.email,
       actorRole: ctx.role,
@@ -83,7 +88,7 @@ class ExportEndpoint extends Endpoint {
       }),
       outputSnapshot: jsonEncode({'format': evidenceBundleFormat}),
     );
-    final entries = await LedgerService.allEntries(session);
+    final entries = await LedgerService.allEntries(session, ctx.workspaceId);
     final chain = entries.map(LedgerService.auditEntryToChainMap).toList();
     final headSeq = entries.isEmpty ? 0 : entries.last.seq;
     final headHash =
@@ -107,6 +112,7 @@ class ExportEndpoint extends Endpoint {
       await Artifact.db.insertRow(
         session,
         Artifact(
+          workspaceId: ctx.workspaceId,
           invoiceId: invoice.id,
           kind: 'export_invoice_record',
           fileName: 'invoice_${invoice.id}.json',
@@ -118,7 +124,7 @@ class ExportEndpoint extends Endpoint {
       );
     }
 
-    final attestation = await LedgerService.buildCurrentAttestation(session);
+    final attestation = await LedgerService.buildCurrentAttestation(session, ctx.workspaceId);
     // Defensive: attestation ledger head must equal chain head.
     final attMap = Map<String, dynamic>.from(attestation);
     attMap['ledger'] = {
@@ -128,7 +134,7 @@ class ExportEndpoint extends Endpoint {
 
     final exportScope =
         scope == 'invoice' ? 'export:invoice:${invoice!.id}' : 'export:register';
-    final cp = await LedgerService.signCheckpoint(session, exportScope);
+    final cp = await LedgerService.signCheckpoint(session, ctx.workspaceId, exportScope);
 
     final bundle = buildSignedEvidenceBundle(
       scope: scope,
@@ -146,6 +152,7 @@ class ExportEndpoint extends Endpoint {
     final row = await ExportBundle.db.insertRow(
       session,
       ExportBundle(
+        workspaceId: ctx.workspaceId,
         scope: scope,
         invoiceId: invoice?.id,
         manifestJson: canonicalJson(bundle['manifest']),

@@ -2,6 +2,7 @@ class: ExportBundle
 table: export_bundle
 fields:
   id: int?, defaultPersist=serial
+  workspaceId: int, default=1
   scope: String
   invoiceId: int?
   manifestJson: String

@@ -16,15 +16,18 @@ abstract class Waiver
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   Waiver._({
     this.id,
+    int? workspaceId,
     required this.invoiceId,
     required this.managerEmail,
     required this.reason,
     required this.ruleToken,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : workspaceId = workspaceId ?? 1,
+       createdAt = createdAt ?? DateTime.now();
 
   factory Waiver({
     int? id,
+    int? workspaceId,
     required int invoiceId,
     required String managerEmail,
     required String reason,
@@ -35,6 +38,7 @@ abstract class Waiver
   factory Waiver.fromJson(Map<String, dynamic> jsonSerialization) {
     return Waiver(
       id: jsonSerialization['id'] as int?,
+      workspaceId: jsonSerialization['workspaceId'] as int?,
       invoiceId: jsonSerialization['invoiceId'] as int,
       managerEmail: jsonSerialization['managerEmail'] as String,
       reason: jsonSerialization['reason'] as String,
@@ -49,6 +53,8 @@ abstract class Waiver
   /// database or if it has been fetched from the database. Otherwise,
   /// the id will be null.
   int? id;
+
+  int workspaceId;
 
   int invoiceId;
 
@@ -65,6 +71,7 @@ abstract class Waiver
   @_isc.useResult
   Waiver copyWith({
     int? id,
+    int? workspaceId,
     int? invoiceId,
     String? managerEmail,
     String? reason,
@@ -76,6 +83,7 @@ abstract class Waiver
     return {
       '__className__': 'Waiver',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceId': invoiceId,
       'managerEmail': managerEmail,
       'reason': reason,
@@ -89,6 +97,7 @@ abstract class Waiver
     return {
       '__className__': 'Waiver',
       if (id != null) 'id': id,
+      'workspaceId': workspaceId,
       'invoiceId': invoiceId,
       'managerEmail': managerEmail,
       'reason': reason,
@@ -108,6 +117,7 @@ class _Undefined {}
 class _WaiverImpl extends Waiver {
   _WaiverImpl({
     int? id,
+    int? workspaceId,
     required int invoiceId,
     required String managerEmail,
     required String reason,
@@ -115,6 +125,7 @@ class _WaiverImpl extends Waiver {
     DateTime? createdAt,
   }) : super._(
          id: id,
+         workspaceId: workspaceId,
          invoiceId: invoiceId,
          managerEmail: managerEmail,
          reason: reason,
@@ -128,6 +139,7 @@ class _WaiverImpl extends Waiver {
   @override
   Waiver copyWith({
     Object? id = _Undefined,
+    int? workspaceId,
     int? invoiceId,
     String? managerEmail,
     String? reason,
@@ -136,6 +148,7 @@ class _WaiverImpl extends Waiver {
   }) {
     return Waiver(
       id: id is int? ? id : this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
       invoiceId: invoiceId ?? this.invoiceId,
       managerEmail: managerEmail ?? this.managerEmail,
       reason: reason ?? this.reason,
