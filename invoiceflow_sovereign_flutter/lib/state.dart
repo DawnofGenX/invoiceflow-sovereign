@@ -2,6 +2,23 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:invoiceflow_sovereign_client/invoiceflow_sovereign_client.dart';
+import 'package:web/web.dart' as web;
+
+const _themeStorageKey = 'invoiceflow_light_mode';
+
+bool _readLightMode() {
+  try {
+    return web.window.localStorage.getItem(_themeStorageKey) == '1';
+  } catch (_) {
+    return false;
+  }
+}
+
+void _writeLightMode(bool light) {
+  try {
+    web.window.localStorage.setItem(_themeStorageKey, light ? '1' : '0');
+  } catch (_) {}
+}
 
 Map<String, dynamic> _asMap(String s) =>
     Map<String, dynamic>.from(jsonDecode(s) as Map);
@@ -24,6 +41,7 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic>? keys;
   bool busy = false;
   bool initialized = false;
+  bool lightMode = _readLightMode();
   String? error;
 
   bool get loggedIn => token != null;
@@ -197,6 +215,12 @@ class AppState extends ChangeNotifier {
 
   void clearError() {
     error = null;
+    notifyListeners();
+  }
+
+  void toggleTheme() {
+    lightMode = !lightMode;
+    _writeLightMode(lightMode);
     notifyListeners();
   }
 }

@@ -11,18 +11,129 @@ import 'state.dart';
 // ---------------------------------------------------------------------------
 // Theme + shared helpers
 // ---------------------------------------------------------------------------
-const _bg = Color(0xFF070B10);
-const _surface = Color(0xFF111821);
-const _surface2 = Color(0xFF17222D);
-const _border = Color(0xFF263442);
-const _text = Color(0xFFECF1F4);
-const _muted = Color(0xFF8B99A6);
-const _teal = Color(0xFF35BDB0);
-const _amber = Color(0xFFF2AA2D);
-const _red = Color(0xFFE8664F);
-const _green = Color(0xFF35BDB0);
-const _violet = Color(0xFF6B9BFF);
-const _inkOnAmber = Color(0xFF171006);
+class _Palette {
+  final bool light;
+  final Color bg;
+  final Color surface;
+  final Color surface2;
+  final Color border;
+  final Color text;
+  final Color muted;
+  final Color teal;
+  final Color amber;
+  final Color red;
+  final Color green;
+  final Color violet;
+  final Color inkOnAmber;
+  final Color onTeal;
+  final Color onRed;
+  final Color rail;
+  final Color tableHead;
+  final Color track;
+  final Color sealGap;
+  final Color errorSurface;
+  final Color errorBorder;
+  final Color mutedDim;
+
+  const _Palette({
+    required this.light,
+    required this.bg,
+    required this.surface,
+    required this.surface2,
+    required this.border,
+    required this.text,
+    required this.muted,
+    required this.teal,
+    required this.amber,
+    required this.red,
+    required this.green,
+    required this.violet,
+    required this.inkOnAmber,
+    required this.onTeal,
+    required this.onRed,
+    required this.rail,
+    required this.tableHead,
+    required this.track,
+    required this.sealGap,
+    required this.errorSurface,
+    required this.errorBorder,
+    required this.mutedDim,
+  });
+}
+
+const _darkPalette = _Palette(
+  light: false,
+  bg: Color(0xFF070B10),
+  surface: Color(0xFF111821),
+  surface2: Color(0xFF17222D),
+  border: Color(0xFF263442),
+  text: Color(0xFFECF1F4),
+  muted: Color(0xFF8B99A6),
+  teal: Color(0xFF35BDB0),
+  amber: Color(0xFFF2AA2D),
+  red: Color(0xFFE8664F),
+  green: Color(0xFF35BDB0),
+  violet: Color(0xFF6B9BFF),
+  inkOnAmber: Color(0xFF171006),
+  onTeal: Color(0xFF04211D),
+  onRed: Color(0xFF1B0906),
+  rail: Color(0xFF0A1017),
+  tableHead: Color(0xFF0D141C),
+  track: Color(0xFF0B1118),
+  sealGap: Color(0xFF121820),
+  errorSurface: Color(0xFF2B1412),
+  errorBorder: Color(0xFF5A2A24),
+  mutedDim: Color(0xFF526170),
+);
+
+// Light mode is an optional alternate; dark remains the default. The ground is
+// cool evidence paper, not warm cream, so the custody palette keeps its roles.
+const _lightPalette = _Palette(
+  light: true,
+  bg: Color(0xFFF2F4F5),
+  surface: Color(0xFFFFFFFF),
+  surface2: Color(0xFFE8EDF0),
+  border: Color(0xFFC4CDD3),
+  text: Color(0xFF111820),
+  muted: Color(0xFF56646F),
+  teal: Color(0xFF0B7A72),
+  amber: Color(0xFFA85F00),
+  red: Color(0xFFB03B2C),
+  green: Color(0xFF0B7A72),
+  violet: Color(0xFF2F5CC7),
+  inkOnAmber: Color(0xFFFFFFFF),
+  onTeal: Color(0xFFFFFFFF),
+  onRed: Color(0xFFFFFFFF),
+  rail: Color(0xFFE7EBEE),
+  tableHead: Color(0xFFE3E9ED),
+  track: Color(0xFFDCE3E7),
+  sealGap: Color(0xFFE8EDF0),
+  errorSurface: Color(0xFFFCEBE8),
+  errorBorder: Color(0xFFDDA49A),
+  mutedDim: Color(0xFF88949D),
+);
+
+_Palette _palette = _darkPalette;
+bool get _isLight => _palette.light;
+Color get _bg => _palette.bg;
+Color get _surface => _palette.surface;
+Color get _surface2 => _palette.surface2;
+Color get _border => _palette.border;
+Color get _text => _palette.text;
+Color get _muted => _palette.muted;
+Color get _teal => _palette.teal;
+Color get _amber => _palette.amber;
+Color get _red => _palette.red;
+Color get _green => _palette.green;
+Color get _violet => _palette.violet;
+Color get _inkOnAmber => _palette.inkOnAmber;
+Color get _rail => _palette.rail;
+Color get _tableHead => _palette.tableHead;
+Color get _track => _palette.track;
+Color get _sealGap => _palette.sealGap;
+Color get _errorSurface => _palette.errorSurface;
+Color get _errorBorder => _palette.errorBorder;
+Color get _mutedDim => _palette.mutedDim;
 const _display = 'SairaCondensed';
 const _body = 'PublicSans';
 const _mono = 'RobotoMono';
@@ -30,16 +141,16 @@ const _mono = 'RobotoMono';
 ThemeData buildSovereignTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: _amber,
-    brightness: Brightness.dark,
+    brightness: _isLight ? Brightness.light : Brightness.dark,
   ).copyWith(
     primary: _amber,
     onPrimary: _inkOnAmber,
     secondary: _teal,
-    onSecondary: const Color(0xFF04211D),
+    onSecondary: _palette.onTeal,
     surface: _surface,
     onSurface: _text,
     error: _red,
-    onError: const Color(0xFF1B0906),
+    onError: _palette.onRed,
     outline: _border,
   );
   const square = RoundedRectangleBorder(
@@ -51,15 +162,15 @@ ThemeData buildSovereignTheme() {
     canvasColor: _bg,
     fontFamily: _body,
     visualDensity: VisualDensity.compact,
-    cardTheme: const CardThemeData(
+    cardTheme: CardThemeData(
       color: _surface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: square,
     ),
     dividerColor: _border,
-    dividerTheme: const DividerThemeData(color: _border, thickness: 1, space: 1),
-    appBarTheme: const AppBarTheme(
+    dividerTheme: DividerThemeData(color: _border, thickness: 1, space: 1),
+    appBarTheme: AppBarTheme(
       backgroundColor: _bg,
       foregroundColor: _text,
       elevation: 0,
@@ -72,7 +183,7 @@ ThemeData buildSovereignTheme() {
           letterSpacing: 0.3),
       shape: Border(bottom: BorderSide(color: _border)),
     ),
-    dialogTheme: const DialogThemeData(
+    dialogTheme: DialogThemeData(
       backgroundColor: _surface,
       shape: square,
       titleTextStyle: TextStyle(
@@ -86,12 +197,12 @@ ThemeData buildSovereignTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: _surface2,
-      border: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: _border)),
-      enabledBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: _border)),
-      focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: _amber, width: 1.4)),
-      hintStyle: const TextStyle(color: _muted, fontFamily: _body),
-      labelStyle: const TextStyle(color: _muted, fontFamily: _body, fontSize: 12),
-      floatingLabelStyle: const TextStyle(color: _amber, fontFamily: _mono, fontSize: 11),
+      border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: _border)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: _border)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: _amber, width: 1.4)),
+      hintStyle: TextStyle(color: _muted, fontFamily: _body),
+      labelStyle: TextStyle(color: _muted, fontFamily: _body, fontSize: 12),
+      floatingLabelStyle: TextStyle(color: _amber, fontFamily: _mono, fontSize: 11),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -106,7 +217,7 @@ ThemeData buildSovereignTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: _text,
-        side: const BorderSide(color: _border),
+        side: BorderSide(color: _border),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         shape: square,
         textStyle: const TextStyle(
@@ -121,7 +232,7 @@ ThemeData buildSovereignTheme() {
             fontFamily: _body, fontWeight: FontWeight.w700, fontSize: 12),
       ),
     ),
-    textTheme: const TextTheme(
+    textTheme: TextTheme(
       headlineMedium: TextStyle(
           color: _text,
           fontFamily: _display,
@@ -328,20 +439,21 @@ class StatusChip extends StatelessWidget {
 
 class Tag extends StatelessWidget {
   final String text;
-  final Color color;
-  const Tag(this.text, {super.key, this.color = _muted});
+  final Color? color;
+  const Tag(this.text, {super.key, this.color});
   @override
   Widget build(BuildContext context) {
+    final c = color ?? _muted;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
+        color: c.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: color.withValues(alpha: 0.42)),
+        border: Border.all(color: c.withValues(alpha: 0.42)),
       ),
       child: Text(text,
           style: TextStyle(
-              color: color,
+              color: c,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               fontFamily: _mono)),
@@ -401,7 +513,7 @@ class KV extends StatelessWidget {
           SizedBox(
             width: 150,
             child: Text(k,
-                style: const TextStyle(
+                style: TextStyle(
                     color: _muted,
                     fontSize: 10,
                     fontFamily: _mono,
@@ -441,7 +553,7 @@ class SectionTitle extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(subtitle!,
-                  style: const TextStyle(color: _muted, fontSize: 12, height: 1.4)),
+                  style: TextStyle(color: _muted, fontSize: 12, height: 1.4)),
             ),
         ],
       );
@@ -469,8 +581,8 @@ void showSnack(BuildContext context, String msg, {bool error = false}) {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       content: Text(msg,
-          style: const TextStyle(color: _text, fontFamily: _body, fontSize: 12.5)),
-      backgroundColor: error ? const Color(0xFF3A1614) : _surface2,
+          style: TextStyle(color: _text, fontFamily: _body, fontSize: 12.5)),
+      backgroundColor: error ? _errorSurface : _surface2,
       elevation: 0,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
@@ -496,9 +608,9 @@ Future<bool> confirmApprove(
         children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(color: _muted, fontSize: 12.5)),
+          Text(subtitle, style: TextStyle(color: _muted, fontSize: 12.5)),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'This records your human approval in the audit ledger and moves the invoice to SIMULATED PAYMENT (no real money transfer).',
             style: TextStyle(color: _muted, fontSize: 12.5, height: 1.4),
           ),
@@ -553,7 +665,7 @@ Future<String?> askReason(
                 const SizedBox(height: 8),
                 Text(
                   helper ?? 'Mandatory reason (min $minLength characters). Recorded in the audit ledger.',
-                  style: const TextStyle(color: _muted, fontSize: 12),
+                  style: TextStyle(color: _muted, fontSize: 12),
                 ),
               ],
             ),
@@ -601,7 +713,7 @@ class AttestationCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.verified_user_outlined, color: _teal, size: 18),
+                    Icon(Icons.verified_user_outlined, color: _teal, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text('Sovereignty attestation',
@@ -610,7 +722,7 @@ class AttestationCard extends StatelessWidget {
                               .titleLarge
                               ?.copyWith(fontSize: 22)),
                     ),
-                    const Tag('ZERO EXTERNAL AI EGRESS', color: _teal),
+                    Tag('ZERO EXTERNAL AI EGRESS', color: _teal),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -640,7 +752,7 @@ class AttestationCard extends StatelessWidget {
                 Text(
                   a['honesty_note']?.toString() ??
                       'Hosted demo is zero-external-AI-egress on Serverpod Cloud (Frankfurt, EU); it is not air-gapped. Transport TLS is platform-controlled.',
-                  style: const TextStyle(color: _muted, fontSize: 11.5, height: 1.45),
+                  style: TextStyle(color: _muted, fontSize: 11.5, height: 1.45),
                 ),
                 if (a['ledger'] != null) ...[
                   const SizedBox(height: 8),
@@ -670,17 +782,36 @@ class SovereignApp extends StatefulWidget {
 class _SovereignAppState extends State<SovereignApp> {
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'InvoiceFlow Sovereign',
-      debugShowCheckedModeBanner: false,
-      theme: buildSovereignTheme(),
-      home: AnimatedBuilder(
-        animation: widget.state,
-        builder: (context, _) {
-          final s = widget.state;
-          if (!s.loggedIn) return _LoginScreen(state: s);
-          return _HomeShell(state: s);
-        },
+    return AnimatedBuilder(
+      animation: widget.state,
+      builder: (context, _) {
+        final s = widget.state;
+        _palette = s.lightMode ? _lightPalette : _darkPalette;
+        return MaterialApp(
+          title: 'InvoiceFlow Sovereign',
+          debugShowCheckedModeBanner: false,
+          theme: buildSovereignTheme(),
+          home: !s.loggedIn ? _LoginScreen(state: s) : _HomeShell(state: s),
+        );
+      },
+    );
+  }
+}
+
+class _ThemeToggle extends StatelessWidget {
+  final AppState state;
+  const _ThemeToggle(this.state);
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: state.lightMode
+          ? 'Switch to dark Evidence Custody'
+          : 'Switch to light Evidence Custody',
+      onPressed: state.toggleTheme,
+      icon: Icon(
+        state.lightMode ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+        color: _muted,
+        size: 19,
       ),
     );
   }
@@ -698,37 +829,46 @@ class _LoginScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: _bg,
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1160),
-              child: LayoutBuilder(builder: (context, c) {
-                final wide = c.maxWidth >= 900;
-                final right = _rolePanel(context);
-                if (wide) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(flex: 11, child: _brandPanel(context)),
-                      const SizedBox(width: 32),
-                      Expanded(flex: 9, child: right),
-                    ],
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _brandHeader(),
-                    const SizedBox(height: 16),
-                    right,
-                    const SizedBox(height: 22),
-                    _brandPanel(context, includeHeader: false),
-                  ],
-                );
-              }),
+        child: Stack(
+          children: [
+            Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1160),
+                  child: LayoutBuilder(builder: (context, c) {
+                    final wide = c.maxWidth >= 900;
+                    final right = _rolePanel(context);
+                    if (wide) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(flex: 11, child: _brandPanel(context)),
+                          const SizedBox(width: 32),
+                          Expanded(flex: 9, child: right),
+                        ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _brandHeader(),
+                        const SizedBox(height: 16),
+                        right,
+                        const SizedBox(height: 22),
+                        _brandPanel(context, includeHeader: false),
+                      ],
+                    );
+                  }),
+                ),
+              ),
             ),
-          ),
+            Positioned(
+              top: 6,
+              right: 8,
+              child: _ThemeToggle(state),
+            ),
+          ],
         ),
       ),
     );
@@ -759,7 +899,7 @@ class _LoginScreen extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('INVOICEFLOW',
+            Text('INVOICEFLOW',
                 style: TextStyle(
                     fontFamily: _display,
                     fontSize: 22,
@@ -769,7 +909,7 @@ class _LoginScreen extends StatelessWidget {
                     letterSpacing: 0.6)),
             const SizedBox(height: 4),
             Row(children: [
-              const Tag('SOVEREIGN', color: _amber),
+              Tag('SOVEREIGN', color: _amber),
               const SizedBox(width: 7),
               Text('EVIDENCE CUSTODY / UNIT 01',
                   style: TextStyle(
@@ -802,12 +942,12 @@ class _LoginScreen extends StatelessWidget {
                 letterSpacing: 0.2,
                 color: _text)),
         const SizedBox(height: 18),
-        const Text(
+        Text(
           'Every invoice enters as sealed evidence. Deterministic controls and a compact local distilled CPU model screen the record; every decision is hash-chained, signed for post-quantum verification, and locked to the audit trail.',
           style: TextStyle(color: _muted, fontSize: 14, height: 1.55),
         ),
         const SizedBox(height: 22),
-        Wrap(spacing: 6, runSpacing: 6, children: const [
+        Wrap(spacing: 6, runSpacing: 6, children: [
           Tag('engine deterministic-rules-v1', color: _teal),
           Tag('local AI distilled semantic guard (CPU)', color: _teal),
           Tag('local AI: 262,242 params · threshold 0.70', color: _teal),
@@ -822,15 +962,15 @@ class _LoginScreen extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(left: BorderSide(color: _amber, width: 4)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline, color: _amber, size: 17),
+                Icon(Icons.info_outline, color: _amber, size: 17),
                 const SizedBox(width: 9),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'HOSTED DEMO · Serverpod Cloud (Frankfurt, EU) · not air-gapped · Transport TLS platform-controlled · true air-gap uses the self-hosted profile.',
                     style: TextStyle(
@@ -899,7 +1039,7 @@ class _LoginScreen extends StatelessWidget {
                         ]),
                         const SizedBox(height: 3),
                         Text(desc,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: _muted,
                                 fontFamily: _mono,
                                 fontSize: 9.5,
@@ -925,17 +1065,17 @@ class _LoginScreen extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: _border)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  const Tag('DEMO ACCESS', color: _amber),
+                  Tag('DEMO ACCESS', color: _amber),
                   const Spacer(),
                   if (state.busy)
-                    const SizedBox(
+                    SizedBox(
                         width: 14,
                         height: 14,
                         child: CircularProgressIndicator(strokeWidth: 2, color: _amber)),
@@ -947,7 +1087,7 @@ class _LoginScreen extends StatelessWidget {
                         .titleLarge
                         ?.copyWith(fontSize: 30)),
                 const SizedBox(height: 5),
-                const Text(
+                Text(
                   'One click issues a real server-verified session with role-scoped RBAC. Seeded accounts · opaque tokens · 7 day expiry.',
                   style: TextStyle(color: _muted, fontSize: 11.5, height: 1.45),
                 ),
@@ -975,9 +1115,9 @@ class _LoginScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: _surface2,
                     borderRadius: BorderRadius.circular(2),
-                    border: const Border(left: BorderSide(color: _amber, width: 3)),
+                    border: Border(left: BorderSide(color: _amber, width: 3)),
                   ),
-                  child: const Text(
+                  child: Text(
                     'EVALUATOR ROUTE (60s): ① Finance Manager → open INV-4200 (\$420 bank swap) ② Auditor Console → Verify chain ③ Export invoice → Send to offline verifier → PASS → Tamper 1 char → FAIL',
                     style: TextStyle(
                         color: _muted, fontFamily: _mono, fontSize: 9.5, height: 1.55),
@@ -985,10 +1125,10 @@ class _LoginScreen extends StatelessWidget {
                 ),
                 if (state.error != null) ...[
                   const SizedBox(height: 8),
-                  Text(state.error!, style: const TextStyle(color: _red, fontSize: 12)),
+                  Text(state.error!, style: TextStyle(color: _red, fontSize: 12)),
                 ],
                 const SizedBox(height: 10),
-                const Text(
+                Text(
                   'Seeded demo accounts. RBAC is enforced server-side on every endpoint.',
                   style: TextStyle(color: _muted, fontSize: 10.5),
                 ),
@@ -1032,7 +1172,7 @@ class _HomeShellState extends State<_HomeShell> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (s.busy) ...[
-                    const CircularProgressIndicator(color: _amber, strokeWidth: 2),
+                    CircularProgressIndicator(color: _amber, strokeWidth: 2),
                     const SizedBox(height: 16),
                     const Text('Waking custody console…',
                         style: TextStyle(
@@ -1041,17 +1181,17 @@ class _HomeShellState extends State<_HomeShell> {
                             fontSize: 22,
                             letterSpacing: 0.4)),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Loading sealed demo state from Serverpod Cloud. The Starter plan may cold-start for 10–20s.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
                     ),
                   ] else ...[
-                    const Icon(Icons.error_outline, color: _amber, size: 34),
+                    Icon(Icons.error_outline, color: _amber, size: 34),
                     const SizedBox(height: 10),
                     Text(s.error ?? 'Could not load demo state.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: _muted)),
+                        style: TextStyle(color: _muted)),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: () => s.refreshAll(),
@@ -1093,23 +1233,23 @@ class _HomeShellState extends State<_HomeShell> {
                   if (s.error != null)
                     Container(
                       width: double.infinity,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF2B1412),
+                      decoration: BoxDecoration(
+                        color: _errorSurface,
                         border: Border(
-                          bottom: BorderSide(color: Color(0xFF5A2A24)),
+                          bottom: BorderSide(color: _errorBorder),
                         ),
                       ),
                       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                       child: Row(
                         children: [
-                          const Icon(Icons.error_outline, color: _red, size: 16),
+                          Icon(Icons.error_outline, color: _red, size: 16),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(s.error!,
-                                style: const TextStyle(color: _text, fontSize: 12)),
+                                style: TextStyle(color: _text, fontSize: 12)),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.close, size: 15, color: _muted),
+                            icon: Icon(Icons.close, size: 15, color: _muted),
                             onPressed: s.clearError,
                             constraints: const BoxConstraints(),
                             padding: const EdgeInsets.all(4),
@@ -1170,8 +1310,8 @@ class _HomeShellState extends State<_HomeShell> {
     }
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF0A1017),
+      decoration: BoxDecoration(
+        color: _rail,
         border: Border(right: BorderSide(color: _border)),
       ),
       child: Column(
@@ -1184,7 +1324,7 @@ class _HomeShellState extends State<_HomeShell> {
               children: [
                 _sealMark(),
                 const SizedBox(height: 12),
-                const Text('INVOICEFLOW\nSOVEREIGN',
+                Text('INVOICEFLOW\nSOVEREIGN',
                     style: TextStyle(
                         fontFamily: _display,
                         fontWeight: FontWeight.w800,
@@ -1193,7 +1333,7 @@ class _HomeShellState extends State<_HomeShell> {
                         letterSpacing: 0.5,
                         color: _text)),
                 const SizedBox(height: 7),
-                const Text('EVIDENCE CUSTODY / UNIT 01',
+                Text('EVIDENCE CUSTODY / UNIT 01',
                     style: TextStyle(
                         fontFamily: _mono,
                         fontSize: 8.5,
@@ -1203,7 +1343,7 @@ class _HomeShellState extends State<_HomeShell> {
               ],
             ),
           ),
-          const Divider(color: _border, height: 1),
+          Divider(color: _border, height: 1),
           const SizedBox(height: 10),
           for (var i = 0; i < tabs.length; i++)
             Semantics(
@@ -1223,10 +1363,13 @@ class _HomeShellState extends State<_HomeShell> {
                       ),
                     ),
                     gradient: i == index
-                        ? const LinearGradient(
+                        ? LinearGradient(
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
-                            colors: [Color(0x26F2AA2D), Color(0x00F2AA2D)],
+                            colors: [
+                              _amber.withValues(alpha: 0.15),
+                              _amber.withValues(alpha: 0.0),
+                            ],
                           )
                         : null,
                   ),
@@ -1237,7 +1380,7 @@ class _HomeShellState extends State<_HomeShell> {
                               fontFamily: _mono,
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
-                              color: i == index ? _amber : const Color(0xFF526170))),
+                              color: i == index ? _amber : _mutedDim)),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -1251,7 +1394,7 @@ class _HomeShellState extends State<_HomeShell> {
                       ),
                       if (countFor(i) != null)
                         Text('${countFor(i)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontFamily: _mono,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w700,
@@ -1264,7 +1407,7 @@ class _HomeShellState extends State<_HomeShell> {
           const Spacer(),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(top: BorderSide(color: _border)),
             ),
             child: Column(
@@ -1274,17 +1417,17 @@ class _HomeShellState extends State<_HomeShell> {
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5)),
                 const SizedBox(height: 3),
                 Text((s.role ?? '').toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: _mono,
                         color: _amber,
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8)),
                 const SizedBox(height: 8),
-                const Text('Session sealed · 7 day expiry',
+                Text('Session sealed · 7 day expiry',
                     style: TextStyle(fontFamily: _mono, fontSize: 8.5, color: _muted)),
                 const SizedBox(height: 2),
-                const Text('Hosted demo · not air-gapped',
+                Text('Hosted demo · not air-gapped',
                     style: TextStyle(fontFamily: _mono, fontSize: 8.5, color: _amber)),
                 const SizedBox(height: 10),
                 SizedBox(
@@ -1321,7 +1464,7 @@ class _HomeShellState extends State<_HomeShell> {
 
     if (!wide) {
       return Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: _bg,
           border: Border(bottom: BorderSide(color: _border)),
         ),
@@ -1334,7 +1477,7 @@ class _HomeShellState extends State<_HomeShell> {
                   Builder(
                     builder: (ctx) => IconButton(
                       tooltip: 'Open navigation',
-                      icon: const Icon(Icons.menu, color: _text, size: 20),
+                      icon: Icon(Icons.menu, color: _text, size: 20),
                       onPressed: () => Scaffold.of(ctx).openDrawer(),
                     ),
                   ),
@@ -1348,24 +1491,25 @@ class _HomeShellState extends State<_HomeShell> {
                             letterSpacing: 0.3)),
                   ),
                   if (s.busy)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(right: 6),
                       child: SizedBox(
                           width: 15,
                           height: 15,
                           child: CircularProgressIndicator(strokeWidth: 2, color: _amber)),
                     ),
+                  _ThemeToggle(s),
                   IconButton(
                     tooltip: 'Refresh',
                     onPressed: s.busy ? null : () => s.refreshAll(),
-                    icon: const Icon(Icons.refresh, color: _muted, size: 19),
+                    icon: Icon(Icons.refresh, color: _muted, size: 19),
                   ),
                 ],
               ),
             ),
             Container(
               height: 32,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: _border)),
               ),
               child: SingleChildScrollView(
@@ -1373,7 +1517,7 @@ class _HomeShellState extends State<_HomeShell> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 child: Row(
                   children: [
-                    const Text('MERIDIAN COMPONENTS · USD',
+                    Text('MERIDIAN COMPONENTS · USD',
                         style: TextStyle(
                             fontFamily: _mono,
                             fontSize: 8.5,
@@ -1397,13 +1541,13 @@ class _HomeShellState extends State<_HomeShell> {
     return Container(
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: _bg,
         border: Border(bottom: BorderSide(color: _border)),
       ),
       child: Row(
         children: [
-          const Text('MERIDIAN COMPONENTS · USD',
+          Text('MERIDIAN COMPONENTS · USD',
               style: TextStyle(
                   fontFamily: _body,
                   fontWeight: FontWeight.w700,
@@ -1414,10 +1558,10 @@ class _HomeShellState extends State<_HomeShell> {
           Container(width: 1, height: 20, color: _border),
           const SizedBox(width: 14),
           Text('$pageLabel · evidence custody',
-              style: const TextStyle(fontFamily: _body, fontSize: 10.5, color: _muted)),
+              style: TextStyle(fontFamily: _body, fontSize: 10.5, color: _muted)),
           const Spacer(),
           if (s.busy)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(right: 8),
               child: SizedBox(
                   width: 15,
@@ -1428,10 +1572,11 @@ class _HomeShellState extends State<_HomeShell> {
             p,
             const SizedBox(width: 8),
           ],
+          _ThemeToggle(s),
           IconButton(
             tooltip: 'Refresh',
             onPressed: s.busy ? null : () => s.refreshAll(),
-            icon: const Icon(Icons.refresh, color: _muted, size: 19),
+            icon: Icon(Icons.refresh, color: _muted, size: 19),
           ),
         ],
       ),
@@ -1516,7 +1661,7 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(height: 7),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 730),
-                child: const Text(
+                child: Text(
                   'Every invoice enters as sealed evidence. Rules, the local distilled screen, and human actions lock to the chain.',
                   style: TextStyle(color: _muted, fontSize: 12, height: 1.45),
                 ),
@@ -1629,7 +1774,7 @@ class DashboardScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: const [
+                    Row(children: [
                       Icon(Icons.timeline, color: _teal, size: 18),
                       SizedBox(width: 8),
                       Text('What is different here',
@@ -1647,11 +1792,11 @@ class DashboardScreen extends StatelessWidget {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: _surface2,
                         border: Border(left: BorderSide(color: _amber, width: 3)),
                       ),
-                      child: const Text(
+                      child: Text(
                         'EVALUATOR ROUTE: ① Finance Manager → open INV-4200 (\$420 bank swap) ② Auditor console → verify chain ③ Export invoice → offline verifier → PASS → Tamper 1 char → FAIL',
                         style: TextStyle(
                             color: _muted, fontFamily: _mono, fontSize: 9.5, height: 1.55),
@@ -1691,7 +1836,7 @@ class DashboardScreen extends StatelessWidget {
               color: active ? _amber.withValues(alpha: 0.055) : null,
               border: Border(
                 left: BorderSide(width: 4, color: active ? _amber : Colors.transparent),
-                bottom: const BorderSide(color: _border),
+                bottom: BorderSide(color: _border),
               ),
             ),
             child: Column(
@@ -1699,7 +1844,7 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 Row(children: [
                   Text('#${inv['id']} · ${inv['po_number'] ?? '—'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontFamily: _mono, fontSize: 9.5, color: _muted)),
                   const Spacer(),
                   Text(amount,
@@ -1718,7 +1863,7 @@ class DashboardScreen extends StatelessWidget {
                           Text(reason,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: _muted, fontSize: 10)),
+                              style: TextStyle(color: _muted, fontSize: 10)),
                       ],
                     ),
                   ),
@@ -1744,7 +1889,7 @@ class DashboardScreen extends StatelessWidget {
             color: active ? _amber.withValues(alpha: 0.055) : null,
             border: Border(
               left: BorderSide(width: 4, color: active ? _amber : Colors.transparent),
-              bottom: const BorderSide(color: _border),
+              bottom: BorderSide(color: _border),
             ),
           ),
           child: Row(
@@ -1755,7 +1900,7 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('#${inv['id']}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: _mono,
                             fontWeight: FontWeight.w700,
                             fontSize: 10,
@@ -1764,7 +1909,7 @@ class DashboardScreen extends StatelessWidget {
                     Text('${inv['po_number'] ?? '—'}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: _mono, fontSize: 8.5, color: _muted)),
                   ],
                 ),
@@ -1781,7 +1926,7 @@ class DashboardScreen extends StatelessWidget {
                     Text(vendorTitle(inv),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 9.5, color: _muted)),
+                        style: TextStyle(fontSize: 9.5, color: _muted)),
                   ],
                 ),
               ),
@@ -1791,7 +1936,7 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (tokens.isEmpty)
-                      const Text('controls passed',
+                      Text('controls passed',
                           style: TextStyle(
                               fontFamily: _mono, fontSize: 9.5, color: _teal))
                     else
@@ -1803,7 +1948,7 @@ class DashboardScreen extends StatelessWidget {
                       Text(reason,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontFamily: _mono, fontSize: 8.5, color: _muted)),
                     ],
                   ],
@@ -1835,11 +1980,11 @@ class DashboardScreen extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: _border)),
             ),
             child: Row(children: [
-              const Text('EVIDENCE REGISTER',
+              Text('EVIDENCE REGISTER',
                   style: TextStyle(
                       fontFamily: _mono,
                       fontSize: 10.5,
@@ -1847,13 +1992,13 @@ class DashboardScreen extends StatelessWidget {
                       letterSpacing: 0.8,
                       color: _text)),
               const Spacer(),
-              const Text('newest custody first',
+              Text('newest custody first',
                   style: TextStyle(fontFamily: _mono, fontSize: 9, color: _muted)),
             ]),
           ),
           if (!isCompact)
             Container(
-              color: const Color(0xFF0D141C),
+              color: _tableHead,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               child: const Row(children: [
                 Expanded(flex: 18, child: _TableHead('CASE / PO')),
@@ -1866,7 +2011,7 @@ class DashboardScreen extends StatelessWidget {
               ]),
             ),
           if (recent.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(18),
               child: Text('No invoices yet. Ingest a document or try a demo fixture.',
                   style: TextStyle(color: _muted, fontSize: 12)),
@@ -1875,7 +2020,7 @@ class DashboardScreen extends StatelessWidget {
             for (var i = 0; i < recent.length; i++) row(recent[i], i),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(top: BorderSide(color: _border)),
             ),
             child: Wrap(
@@ -1885,9 +2030,9 @@ class DashboardScreen extends StatelessWidget {
               runSpacing: 5,
               children: [
                 Text('Showing ${recent.length} of $total · sealed rows keep their column position',
-                    style: const TextStyle(color: _muted, fontSize: 9.5)),
+                    style: TextStyle(color: _muted, fontSize: 9.5)),
                 Text('ledger_head ${shortHash(ledgerHead)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: _mono, fontSize: 9, color: _teal)),
               ],
             ),
@@ -1918,7 +2063,7 @@ class DashboardScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  const Expanded(
+                  Expanded(
                     child: Text('SEAL · LOCAL SEMANTIC SCREEN',
                         style: TextStyle(
                             fontFamily: _mono,
@@ -1933,14 +2078,14 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(probability == null ? '—' : probability.toStringAsFixed(3),
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontFamily: _display,
                           fontWeight: FontWeight.w800,
                           fontSize: 46,
                           height: 0.9,
                           color: _amber)),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(bottom: 3),
                       child: Text('attack probability · threshold from attestation',
@@ -1951,13 +2096,13 @@ class DashboardScreen extends StatelessWidget {
                 ]),
                 const SizedBox(height: 5),
                 Text('threshold $threshold',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: _mono, fontSize: 9, color: _muted)),
                 const SizedBox(height: 11),
                 Container(
                   height: 7,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0B1118),
+                    color: _track,
                     border: Border.all(color: _border),
                   ),
                   child: FractionallySizedBox(
@@ -1974,7 +2119,12 @@ class DashboardScreen extends StatelessWidget {
               ],
             ),
           ),
-          const Positioned(right: 0, top: 0, bottom: 0, child: _TamperBand(width: 8)),
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            child: _TamperBand(width: 8, amber: _amber, gap: _sealGap),
+          ),
         ],
       ),
     );
@@ -1990,7 +2140,7 @@ class DashboardScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Expanded(
+            Expanded(
               child: Text('CHAIN OF CUSTODY',
                   style: TextStyle(
                       fontFamily: _mono,
@@ -2000,16 +2150,16 @@ class DashboardScreen extends StatelessWidget {
                       color: _muted)),
             ),
             Text('${entries.length} entries',
-                style: const TextStyle(fontFamily: _mono, fontSize: 8.5, color: _muted)),
+                style: TextStyle(fontFamily: _mono, fontSize: 8.5, color: _muted)),
           ]),
           const SizedBox(height: 9),
           if (latest.isEmpty)
-            const Text('No audit entries loaded.', style: TextStyle(color: _muted, fontSize: 11.5))
+            Text('No audit entries loaded.', style: TextStyle(color: _muted, fontSize: 11.5))
           else
             for (final e in latest) ...[
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: _border)),
                 ),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2017,13 +2167,13 @@ class DashboardScreen extends StatelessWidget {
                     width: 64,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('#${e['seq']}',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontFamily: _mono,
                               fontWeight: FontWeight.w700,
                               fontSize: 9.5,
                               color: _text)),
                       Text(_timeOnly(e['created_at']?.toString()),
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontFamily: _mono, fontSize: 8.5, color: _muted)),
                     ]),
                   ),
@@ -2035,10 +2185,10 @@ class DashboardScreen extends StatelessWidget {
                       Text(e['reasoning']?.toString() ?? '',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: _muted, fontSize: 9.5, height: 1.35)),
+                          style: TextStyle(color: _muted, fontSize: 9.5, height: 1.35)),
                       const SizedBox(height: 2),
                       Text('${e['actor'] ?? '—'} · conf ${(e['confidence'] is num) ? (e['confidence'] as num).toStringAsFixed(2) : e['confidence'] ?? '—'}',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontFamily: _mono, fontSize: 8, color: _muted)),
                     ]),
                   ),
@@ -2047,13 +2197,13 @@ class DashboardScreen extends StatelessWidget {
             ],
           const SizedBox(height: 9),
           Row(children: [
-            const Text('HEAD HASH',
+            Text('HEAD HASH',
                 style: TextStyle(fontFamily: _mono, fontSize: 8.5, color: _muted)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(shortHash(ledgerHead),
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: _mono, fontSize: 9, color: _teal)),
+                  style: TextStyle(fontFamily: _mono, fontSize: 9, color: _teal)),
             ),
           ]),
         ],
@@ -2125,7 +2275,7 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
                 child: Text(text,
-                    style: const TextStyle(color: _muted, fontSize: 11.5, height: 1.45))),
+                    style: TextStyle(color: _muted, fontSize: 11.5, height: 1.45))),
           ],
         ),
       );
@@ -2151,7 +2301,7 @@ class _TableHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(text,
       textAlign: align,
-      style: const TextStyle(
+      style: TextStyle(
           fontFamily: _mono,
           fontSize: 8.5,
           fontWeight: FontWeight.w700,
@@ -2171,7 +2321,7 @@ class _MetaLine extends StatelessWidget {
           SizedBox(
             width: 104,
             child: Text(label.toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: _mono,
                     fontSize: 8.5,
                     fontWeight: FontWeight.w700,
@@ -2192,32 +2342,43 @@ class _MetaLine extends StatelessWidget {
 
 class _TamperBand extends StatelessWidget {
   final double width;
-  const _TamperBand({this.width = 8});
+  final Color amber;
+  final Color gap;
+  const _TamperBand({
+    this.width = 8,
+    required this.amber,
+    required this.gap,
+  });
   @override
   Widget build(BuildContext context) => SizedBox(
         width: width,
         height: double.infinity,
-        child: CustomPaint(painter: _TamperBandPainter()),
+        child: CustomPaint(painter: _TamperBandPainter(amber, gap)),
       );
 }
 
 class _TamperBandPainter extends CustomPainter {
+  final Color amber;
+  final Color gap;
+  const _TamperBandPainter(this.amber, this.gap);
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint();
     var y = 0.0;
-    var amber = true;
+    var isAmber = true;
     while (y < size.height) {
-      paint.color = amber ? _amber : const Color(0xFF121820);
-      final h = amber ? 12.0 : 10.0;
+      paint.color = isAmber ? amber : gap;
+      final h = isAmber ? 12.0 : 10.0;
       canvas.drawRect(Rect.fromLTWH(0, y, size.width, h), paint);
       y += h;
-      amber = !amber;
+      isAmber = !isAmber;
     }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _TamperBandPainter oldDelegate) =>
+      oldDelegate.amber != amber || oldDelegate.gap != gap;
 }
 
 class _CustodyStat extends StatelessWidget {
@@ -2245,7 +2406,7 @@ class _CustodyStat extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: _muted,
                         fontFamily: _mono,
                         fontSize: 8.5,
@@ -2253,7 +2414,7 @@ class _CustodyStat extends StatelessWidget {
                         letterSpacing: 0.9)),
                 const SizedBox(height: 5),
                 Text(value,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: _display,
                         fontSize: 31,
                         height: 0.9,
@@ -2263,7 +2424,7 @@ class _CustodyStat extends StatelessWidget {
                 Text(caption,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: _muted, fontSize: 9.5, height: 1.35)),
+                    style: TextStyle(color: _muted, fontSize: 9.5, height: 1.35)),
               ],
             ),
           ),
@@ -2306,7 +2467,7 @@ class _QueueList extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             fontSize: 21,
                             height: 1.0)),
-                    Text(subtitle, style: const TextStyle(color: _muted, fontSize: 10.5)),
+                    Text(subtitle, style: TextStyle(color: _muted, fontSize: 10.5)),
                   ],
                 ),
               ),
@@ -2315,7 +2476,7 @@ class _QueueList extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           if (items.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text('Queue empty.', style: TextStyle(color: _muted, fontSize: 12.5)),
             )
@@ -2338,7 +2499,7 @@ class _QueueList extends StatelessWidget {
                               _queueReason(inv),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   color: _muted, fontFamily: _mono, fontSize: 9.5),
                             ),
                           ],
@@ -2351,7 +2512,7 @@ class _QueueList extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               fontSize: 11)),
                       const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right, color: _muted, size: 17),
+                      Icon(Icons.chevron_right, color: _muted, size: 17),
                     ],
                   ),
                 ),
@@ -2454,7 +2615,7 @@ class _IngestScreenState extends State<IngestScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  const Icon(Icons.science_outlined, color: _teal, size: 19),
+                  Icon(Icons.science_outlined, color: _teal, size: 19),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text('Run a demo invoice',
@@ -2464,14 +2625,14 @@ class _IngestScreenState extends State<IngestScreen> {
                             fontSize: 23)),
                   ),
                   if (_running)
-                    const SizedBox(
+                    SizedBox(
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(strokeWidth: 2, color: _teal),
                     ),
                 ]),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Attacks are clearly labelled. Re-running a fixture can legitimately trigger duplicate_detected.',
                   style: TextStyle(color: _muted, fontSize: 11.5),
                 ),
@@ -2490,9 +2651,9 @@ class _IngestScreenState extends State<IngestScreen> {
                           left: BorderSide(
                               color: f['label'].toString().startsWith('ATTACK') ? _amber : _border,
                               width: 3),
-                          top: const BorderSide(color: _border),
-                          right: const BorderSide(color: _border),
-                          bottom: const BorderSide(color: _border),
+                          top: BorderSide(color: _border),
+                          right: BorderSide(color: _border),
+                          bottom: BorderSide(color: _border),
                         ),
                       ),
                       child: Row(
@@ -2506,7 +2667,7 @@ class _IngestScreenState extends State<IngestScreen> {
                                         fontWeight: FontWeight.w700, fontSize: 12)),
                                 const SizedBox(height: 2),
                                 Text(f['description'].toString(),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         color: _muted, fontSize: 10.5, height: 1.38)),
                               ],
                             ),
@@ -2532,7 +2693,7 @@ class _IngestScreenState extends State<IngestScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: const [
+                Row(children: [
                   Icon(Icons.upload_file_outlined, color: _violet, size: 18),
                   SizedBox(width: 8),
                   Text('Paste an invoice document',
@@ -2542,7 +2703,7 @@ class _IngestScreenState extends State<IngestScreen> {
                           fontSize: 23)),
                 ]),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'JSON fixtures and structured plain text are parsed deterministically. Binary PDFs and image scans fail closed with local_engine_unavailable — no external AI call is ever made.',
                   style: TextStyle(color: _muted, fontSize: 11.5, height: 1.4),
                 ),
@@ -2642,9 +2803,9 @@ class QueueScreen extends StatelessWidget {
           AppCard(
             color: _amber.withValues(alpha: 0.06),
             child: Row(children: [
-              const Icon(Icons.lock_outline, color: _amber, size: 18),
+              Icon(Icons.lock_outline, color: _amber, size: 18),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text('Action buttons are disabled for your role. RBAC is enforced server-side as well.',
                     style: TextStyle(color: _muted, fontSize: 12.5)),
               ),
@@ -2655,7 +2816,7 @@ class QueueScreen extends StatelessWidget {
         SectionTitle('Awaiting approval', subtitle: 'Tiered amount rules and new-vendor review'),
         const SizedBox(height: 10),
         if (awaiting.isEmpty)
-          const AppCard(child: Text('No invoices awaiting approval.', style: TextStyle(color: _muted)))
+          AppCard(child: Text('No invoices awaiting approval.', style: TextStyle(color: _muted)))
         else
           for (final inv in awaiting)
             Padding(
@@ -2692,7 +2853,7 @@ class QueueScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                          foregroundColor: _red, side: const BorderSide(color: _red)),
+                          foregroundColor: _red, side: BorderSide(color: _red)),
                       onPressed: () async {
                         final reason = await askReason(
                           context,
@@ -2719,7 +2880,7 @@ class QueueScreen extends StatelessWidget {
         SectionTitle('Needs review', subtitle: 'Deterministic holds: bank drift, prompt injection, duplicates, arithmetic, legacy baseline'),
         const SizedBox(height: 10),
         if (needs.isEmpty)
-          const AppCard(child: Text('No exception holds.', style: TextStyle(color: _muted)))
+          AppCard(child: Text('No exception holds.', style: TextStyle(color: _muted)))
         else
           for (final inv in needs)
             Padding(
@@ -2781,13 +2942,13 @@ class QueueScreen extends StatelessWidget {
                               color: v['bank_baseline_status'] == 'locked' ? _green : _amber),
                           if (v['is_established'] == true) ...[
                             const SizedBox(width: 6),
-                            const Tag('ESTABLISHED', color: _teal),
+                            Tag('ESTABLISHED', color: _teal),
                           ],
                         ]),
                         const SizedBox(height: 5),
                         Text(
                           'Bank: ${v['bank_name'] ?? '—'} · acct ••••${v['bank_account_last4'] ?? '—'} · fingerprint ${shortHash(v['bank_fingerprint']?.toString())}',
-                          style: const TextStyle(color: _muted, fontSize: 12),
+                          style: TextStyle(color: _muted, fontSize: 12),
                         ),
                       ],
                     ),
@@ -2857,7 +3018,7 @@ class _QueueActionCard extends StatelessWidget {
                     Text((inv['brief'] ?? '').toString().split('\n').first,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: _muted, fontSize: 12)),
+                        style: TextStyle(color: _muted, fontSize: 12)),
                   ],
                 ),
               ),
@@ -2983,7 +3144,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         title: Text(appBarTitle),
         actions: [
           if (working)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(right: 12),
               child: SizedBox(
                 width: 16,
@@ -2995,9 +3156,9 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         ],
       ),
       body: loadError != null
-          ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(loadError!, style: const TextStyle(color: _red))))
+          ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(loadError!, style: TextStyle(color: _red))))
           : d == null
-              ? const Center(child: CircularProgressIndicator(color: _teal))
+              ? Center(child: CircularProgressIndicator(color: _teal))
               : _buildBody(context, d),
     );
   }
@@ -3094,7 +3255,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                         ),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                              foregroundColor: _red, side: const BorderSide(color: _red)),
+                              foregroundColor: _red, side: BorderSide(color: _red)),
                           onPressed: working
                               ? null
                               : () async {
@@ -3164,7 +3325,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                         ),
                     ]),
                     if (!manager && status == 'needs_review')
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(top: 6),
                         child: Text('Manager role required to waive or reject a hold.',
                             style: TextStyle(color: _muted, fontSize: 12)),
@@ -3219,14 +3380,14 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: const [
+          Row(children: [
             Icon(Icons.description_outlined, color: _teal, size: 18),
             SizedBox(width: 8),
             Text('Extracted fields',
                 style: TextStyle(
                     fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
           ]),
-          const Divider(color: _border, height: 22),
+          Divider(color: _border, height: 22),
           KV('Vendor', inv['vendor_name']?.toString() ?? '—'),
           KV('Invoice number', inv['invoice_number']?.toString() ?? '—'),
           KV('Amount', '${money((inv['amount_cents'] ?? 0) as int)} ${inv['currency'] ?? ''}'),
@@ -3236,7 +3397,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
           KV('Bank', '${inv['bank_name'] ?? '—'} · acct ••••${inv['bank_account_last4'] ?? '—'}'),
           KV('Bank fingerprint', fp == null || fp.isEmpty ? '—' : shortHash(fp), mono: true),
           const SizedBox(height: 10),
-          const Text('Line items',
+          Text('Line items',
               style: TextStyle(
                   color: _muted,
                   fontFamily: _mono,
@@ -3245,7 +3406,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                   letterSpacing: 0.5)),
           const SizedBox(height: 6),
           if (items.isEmpty)
-            const Text('No line items extracted.', style: TextStyle(color: _muted, fontSize: 12.5))
+            Text('No line items extracted.', style: TextStyle(color: _muted, fontSize: 12.5))
           else
             for (final it in items)
               Padding(
@@ -3261,7 +3422,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                     SizedBox(
                       width: 60,
                       child: Text('× ${it['quantity']}',
-                          style: const TextStyle(color: _muted, fontSize: 12.5)),
+                          style: TextStyle(color: _muted, fontSize: 12.5)),
                     ),
                     SizedBox(
                       width: 92,
@@ -3318,7 +3479,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                       fontWeight: FontWeight.w700, fontSize: 14)),
               const SizedBox(height: 4),
               Text('Fingerprint ${shortHash(fp)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: _muted, fontSize: 10, fontFamily: _mono)),
             ],
           ),
@@ -3331,7 +3492,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           LayoutBuilder(builder: (context, c) {
-            final titleRow = Row(children: const [
+            final titleRow = Row(children: [
               Icon(Icons.compare_arrows, color: _red, size: 18),
               SizedBox(width: 8),
               Expanded(
@@ -3340,7 +3501,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                         fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
               ),
             ]);
-            const tag = Tag('OVERRIDES <\$500 AUTO-APPROVAL', color: _red);
+            final tag = Tag('OVERRIDES <\$500 AUTO-APPROVAL', color: _red);
             if (c.maxWidth < 520) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -3348,7 +3509,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
               );
             }
             return Row(children: [
-              const Icon(Icons.compare_arrows, color: _red, size: 18),
+              Icon(Icons.compare_arrows, color: _red, size: 18),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text('Bank baseline diff — bank_detail_drift',
@@ -3380,7 +3541,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Payment coordinates on the invoice do not match the locked vendor baseline. Verify by phone using a previously known number before releasing payment.',
             style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
           ),
@@ -3396,7 +3557,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: const [
+          Row(children: [
             Icon(Icons.medical_information_outlined, color: _violet, size: 18),
             SizedBox(width: 8),
             Text('Remediation brief',
@@ -3408,7 +3569,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
           const SizedBox(height: 10),
           SelectableText(
             brief.isEmpty ? 'No remediation needed.' : brief,
-            style: const TextStyle(fontSize: 13, height: 1.5, color: _text),
+            style: TextStyle(fontSize: 13, height: 1.5, color: _text),
           ),
         ],
       ),
@@ -3420,16 +3581,16 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: const [
+          Row(children: [
             Icon(Icons.rule_outlined, color: _amber, size: 18),
             SizedBox(width: 8),
             Text('Issues & approval routing',
                 style: TextStyle(
                     fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
           ]),
-          const Divider(color: _border, height: 22),
+          Divider(color: _border, height: 22),
           if (issues.isEmpty)
-            const Text('All deterministic controls passed.', style: TextStyle(color: _green, fontSize: 13))
+            Text('All deterministic controls passed.', style: TextStyle(color: _green, fontSize: 13))
           else
             for (final i in issues)
               Padding(
@@ -3442,9 +3603,9 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                     border: Border(
                       left: BorderSide(
                           color: _severityColor(i['severity'] ?? ''), width: 3),
-                      top: const BorderSide(color: _border),
-                      right: const BorderSide(color: _border),
-                      bottom: const BorderSide(color: _border),
+                      top: BorderSide(color: _border),
+                      right: BorderSide(color: _border),
+                      bottom: BorderSide(color: _border),
                     ),
                   ),
                   child: Column(
@@ -3480,7 +3641,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.account_tree_outlined, color: _teal, size: 18),
+            Icon(Icons.account_tree_outlined, color: _teal, size: 18),
             const SizedBox(width: 8),
             const Expanded(
               child: Text('Audit ledger timeline',
@@ -3494,7 +3655,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                 borderRadius: BorderRadius.circular(2),
                 border: Border.all(color: _green.withValues(alpha: 0.4)),
               ),
-              child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.circle, size: 6, color: _green),
                 SizedBox(width: 5),
                 Text('LIVE',
@@ -3507,7 +3668,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
             ),
           ]),
           const SizedBox(height: 4),
-          const Text('Every entry carries non-empty reasoning, confidence, rule_fired and hash-chain links.',
+          Text('Every entry carries non-empty reasoning, confidence, rule_fired and hash-chain links.',
               style: TextStyle(color: _muted, fontSize: 11.5)),
           const SizedBox(height: 12),
           for (final e in entries)
@@ -3537,7 +3698,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
                     const SizedBox(height: 5),
                     Text(
                       '${e['actor']} (${e['actor_role'] ?? '—'}) · ${prettyTime(e['created_at']?.toString())} · hash ${shortHash(e['entry_hash']?.toString())}',
-                      style: const TextStyle(color: _muted, fontSize: 9.5, fontFamily: _mono),
+                      style: TextStyle(color: _muted, fontSize: 9.5, fontFamily: _mono),
                     ),
                   ],
                 ),
@@ -3652,7 +3813,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.link_outlined, color: _teal, size: 18),
+                Icon(Icons.link_outlined, color: _teal, size: 18),
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text('Hash-chained audit ledger',
@@ -3663,7 +3824,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
               ],
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Every entry binds to its predecessor. Checkpoints are signed with Ed25519 + ML-DSA-65; tampering is detected with the exact broken entry reference.',
               style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
             ),
@@ -3681,7 +3842,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
               ),
               const SizedBox(width: 10),
               if (_working)
-                const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: _teal)),
+                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: _teal)),
             ]),
             if (_ledgerResult != null) ...[
               const SizedBox(height: 12),
@@ -3728,7 +3889,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: const [
+          Row(children: [
             Icon(Icons.inventory_2_outlined, color: _violet, size: 18),
             SizedBox(width: 8),
             Expanded(
@@ -3739,7 +3900,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
             Tag('JSON · self-contained', color: _violet),
           ]),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'An export contains the full audit chain, truthful attestation, invoice record, signed checkpoint and KEM-wrapped encrypted artifact. Verify offline with no server access.',
             style: TextStyle(color: _muted, fontSize: 12, height: 1.4),
           ),
@@ -3800,7 +3961,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    const Icon(Icons.check_circle_outline, color: _green, size: 17),
+                    Icon(Icons.check_circle_outline, color: _green, size: 17),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -3899,7 +4060,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: const [
+            Row(children: [
               Icon(Icons.fact_check_outlined, color: _teal, size: 18),
               SizedBox(width: 8),
               Expanded(
@@ -3910,7 +4071,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
               Tag('NO SERVER ACCESS NEEDED', color: _teal),
             ]),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Paste an exported bundle JSON (or load via "Send to offline verifier"). The same verification runs in the standalone Dart CLI:\n'
               'dart run tools/verify_bundle.dart <bundle.json>',
               style: TextStyle(color: _muted, fontSize: 12, height: 1.45),
@@ -3957,7 +4118,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
                     ? null
                     : () => _tamperAndVerify(s),
                 style: OutlinedButton.styleFrom(
-                    foregroundColor: _amber, side: const BorderSide(color: _amber)),
+                    foregroundColor: _amber, side: BorderSide(color: _amber)),
                 child: const Text('Tamper 1 char (demo)'),
               ),
               OutlinedButton(
@@ -4006,7 +4167,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
                     if ((_verifyResult!['errors'] as List? ?? const []).isNotEmpty) ...[
                       const SizedBox(height: 8),
                       for (final err in (_verifyResult!['errors'] as List))
-                        Text('• $err', style: const TextStyle(color: _red, fontSize: 12)),
+                        Text('• $err', style: TextStyle(color: _red, fontSize: 12)),
                     ],
                   ],
                 ),
@@ -4051,7 +4212,7 @@ class _AuditorScreenState extends State<AuditorScreen> {
           IconButton(
             tooltip: 'Copy $label fingerprint',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.copy, size: 16, color: _muted),
+            icon: Icon(Icons.copy, size: 16, color: _muted),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: fp));
               if (context.mounted) {
@@ -4067,21 +4228,21 @@ class _AuditorScreenState extends State<AuditorScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: const [
+          Row(children: [
             Icon(Icons.key_outlined, color: _amber, size: 18),
             SizedBox(width: 8),
             Text('Public verification keys',
                 style: TextStyle(
                     fontFamily: _display, fontWeight: FontWeight.w700, fontSize: 21)),
           ]),
-          const Divider(color: _border, height: 22),
+          Divider(color: _border, height: 22),
           if (k == null)
-            const Text('Unavailable', style: TextStyle(color: _muted))
+            Text('Unavailable', style: TextStyle(color: _muted))
           else ...[
             keyRow('Signing', Map<String, dynamic>.from(k['signing'] as Map)),
             keyRow('KEM', Map<String, dynamic>.from(k['kem'] as Map)),
             const SizedBox(height: 6),
-            const Text('Private keys are stored server-side only (never serialized to clients). KEM wrapping protects archived artifacts and export artifacts with X25519 + ML-KEM-768.',
+            Text('Private keys are stored server-side only (never serialized to clients). KEM wrapping protects archived artifacts and export artifacts with X25519 + ML-KEM-768.',
                 style: TextStyle(color: _muted, fontSize: 11.5, height: 1.4)),
           ],
         ],
