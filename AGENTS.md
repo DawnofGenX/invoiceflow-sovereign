@@ -39,6 +39,37 @@ This project is **InvoiceFlow Sovereign**, a Serverpod 4.2 / Flutter web product
 - **PQC boundary:** Ed25519 + ML-DSA-65 signatures and X25519 + ML-KEM-768 key wrapping + AES-256-GCM apply to evidence/artifacts, not passwords. Passwords use Serverpod's email IDP (Argon2-based defaults) with a product policy of 12–128 chars, no leading/trailing spaces, and common-password rejection.
 - **Design direction:** Evidence Custody — dark default, optional cool evidence-paper light mode (never warm cream); high density, flat steel panels, square 2px geometry, mono evidence labels, restrained functional motion. See `/home/pi/codestorm/DESIGN.md`. Do not introduce rounded neon/glass styling or auto-rotating carousels.
 
+## Current mode — CodeStorm hackathon stress sprint (from 24 Dec 2026)
+
+This is a **hackathon project in submission-hardening mode**, not a validated commercial product. No design partner or AP team has been secured; do not claim product-market fit, real-user validation, adoption, or that AP teams will route real invoices to it. The live Serverpod Cloud deployment, honest demo, and submission package are the assets to protect. Hard deadline: **20 Jan 2027, 23:59 IST** — submit early.
+
+### Freeze during this sprint
+- Do **not** implement the seven architecture deepening candidates now. Their dossiers live under `/tmp/architecture-explorations/` (ephemeral, exploratory only); see `Known architectural risks` below.
+- Do **not** add Gmail/Outlook OAuth, full-mailbox sync, or inbound-email infrastructure. Only revisit email after submission and only with a design partner who commits 20 real invoice emails/images or 30 days of mailbox forwarding.
+- Do **not** start schema migrations, large wire-type changes, `AppState` splits, or theme migrations unless a demo-critical regression forces it. Do not destabilize the live URL with a big-bang refactor.
+- Do **not** chase open-ended OCR accuracy, add external OCR/AI/CDN dependencies, weaken fail-closed checks, or auto-approve unreadable documents to make tests pass.
+- Fix only **demo-critical blockers** or small, tested correctness/evidence-safety defects. Record larger issues in the risk list/deferred scope instead of turning the sprint into an open-ended refactor.
+
+### Bounded 72-hour stress sprint (written pass/fail stop condition required)
+Before testing, write down the concrete thresholds and stop time: fixture count, extracted fields, latency bound, review-rate expectation, and the date/time testing stops and submission proceeds. Suggested bound: ~20–30 OCR fixtures, p95 ≤20 s/page, zero unhandled crashes/hangs. If the matrix passes or the timebox expires, stop and submit; do not keep testing indefinitely.
+
+1. **Freeze + define the demo-critical matrix.**
+   - Auth/session: real login, wrong-password error, reload persistence, logout, signup/reset screens render.
+   - Workspaces: seeded Meridian login, workspace switch, invite create/revoke (and expiry/revocation), last-manager guard, cross-workspace ID returns `NOT_FOUND` (no mutation).
+   - Invoice flow: upload JSON/TXT, digital text-layer PDF, scanned PDF, JPG/PNG; OCR fail-closed; hold/approve/waive; audit entries and checkpoint.
+   - Auditor: verify chain + checkpoint PASS, export invoice/register, offline verifier PASS, 1-character tamper FAIL with broken entry reference.
+   - Resilience: cold start after idle, refresh during an action, double-submit, duplicate upload, unsupported file, blank/encrypted/corrupt PDF.
+2. **OCR stress suite (bounded, committed or reproducible).**
+   - Current implementation facts: English-only local browser OCR = vendored PDF.js 3.11.174 + Tesseract.js 5.1.1 (SIMD+LSTM WebAssembly, ~9.3 MB assets), PDF pages downscaled above 2400 px, fresh Tesseract worker per call, **no progress/cancel API**. Committed tests cover pure OCR helpers (`test/ocr_text_utils_test.dart`, 7 tests) and server parser/fail-closed tests; real browser OCR must be re-verified with a committed/reproducible harness and live browser smoke before submission.
+   - Fixture families: clean digital PDF (1 page + multi-page); clean scanned English PDF; JPG/PNG scans; rotated 90°/180°; low-DPI/noisy/dark/cropped; mixed text + scanned pages; blank page; encrypted PDF; corrupt PDF/image; large/multi-page PDF; near-512 KiB request case; non-invoice receipt; non-English/unsupported language; missing-assets/offline failure.
+   - Assertions: zero unhandled exceptions or infinite spinners; every document either parses or reaches a clear fail-closed result; blank/unreadable/unsupported/encrypted/corrupt docs route to `needs_review` (or explicit rejection), never auto-approve; OCR text and `ocr_diagnostics` are visible in the source-evidence card; clean docs are measured for exact invoice number, vendor, amount, PO, bank fields (record misses honestly); latency p95 recorded (suggested ≤20 s/page); worker terminates; zero external network/CDN requests; note lack of cancel/progress as a known limitation rather than hiding it.
+3. **Fix only blockers, re-verify, submit.**
+   - Known severe defects from exploration (do not lose them): `InvoiceService.approve` does not enforce `req.requiredRole`; `waive` re-routes with hard-coded default rules instead of workspace `ApprovalRule` rows; transitions are non-transactional with a process-global lock; workspace scoping is manual and `health` reads workspace 1's ledger; `workspaceId` defaults to 1 on 11 models. Fix only if small, tested, and demo-critical; otherwise document as known risk/deferred work.
+   - Re-run: server `dart test test/unit` (39 tests), Flutter `flutter test test/ocr_text_utils_test.dart` (7 tests), `dart analyze`, `flutter analyze`, `flutter build web --base-href / --no-web-resources-cdn --no-wasm-dry-run`, live browser smoke, `scloud status live`.
+   - Record final screenshots/demo video, keep credentials in private `demo-handoff/`, confirm Unstop submission fields, and submit early. Keep architecture dossiers parked; they are not hackathon blockers.
+
+**Mode change trigger:** only a real design partner committing 20 real invoice emails/images or 30 days of forwarding (after submission), or an explicit user decision to resume product validation, reopens the deferred architecture/email work. Until then, stress-test reliability, protect honest claims, and ship the submission.
+
 ## Current architecture (what exists now)
 
 - **Auth:** Serverpod built-in email IDP (`EmailIdpEndpoint` extends `EmailIdpBaseEndpoint`, not OTP). Flows: sign-in, sign-up with email verification code + password/confirm + workspace create/join, password reset. App-layer sessions: opaque 256-bit workspace-bound tokens stored hashed in `auth_session` (7-day expiry). Sign-in/sign-out only; no OTP/passwordless endpoints.
