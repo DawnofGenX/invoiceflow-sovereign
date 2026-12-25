@@ -87,13 +87,15 @@ class InvoiceEndpoint extends Endpoint {
     return _detailPayload(session, ctx.workspaceId, inv.id!);
   }
 
-  /// Ingest text produced by local browser OCR for a scanned PDF or image.
+  /// Ingest text (and optional transient compact token layout) produced by
+  /// local browser OCR for a scanned PDF or image.
   Future<String> uploadOcrText(
     Session session,
     String token,
     String fileName,
     String ocrText, {
     String? ocrDiagnostics,
+    String? ocrLayoutJson,
   }) async {
     final ctx = await AuthService.require(
       session,
@@ -102,10 +104,16 @@ class InvoiceEndpoint extends Endpoint {
     );
     await SeedService.ensureSeeded(session);
     final trimmed = ocrText.trim();
+    final layout = LayoutDocument.tryParse(ocrLayoutJson);
     final diagnostics = <String, dynamic>{
       'source': 'browser_ocr',
-      'engine': 'pdf.js + tesseract.js (local, English)',
+      'engine': layout?.engine ?? 'browser_ocr (text-only)',
       'ocr_text_chars': trimmed.length,
+      if (layout != null) 'layout': layout.summaryDiagnostics(),
+      if (layout == null &&
+          ocrLayoutJson != null &&
+          ocrLayoutJson.trim().isNotEmpty)
+        'layout_warning': 'invalid_layout_json',
       if (ocrDiagnostics != null && ocrDiagnostics.trim().isNotEmpty)
         'ocr_diagnostics': ocrDiagnostics.trim(),
     };
@@ -114,6 +122,7 @@ class InvoiceEndpoint extends Endpoint {
       workspaceId: ctx.workspaceId,
       fileName: fileName,
       rawText: trimmed,
+      layout: layout,
       ingestDiagnostics: diagnostics,
       actor: ctx.user.email,
       actorRole: ctx.role,

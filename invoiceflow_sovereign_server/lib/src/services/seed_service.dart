@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
@@ -12,11 +13,71 @@ import 'ledger_service.dart';
 import 'workspace_service.dart';
 
 class SeedService {
-  static const seededPasswords = <String, String>{
-    'operator@demo.invoiceflow.local': 'Operator!Meridian2026',
-    'manager@demo.invoiceflow.local': 'Manager!Meridian2026',
-    'auditor@demo.invoiceflow.local': 'Auditor!Meridian2026',
-  };
+  static bool isSeededDemoEmail(String email) =>
+      email.trim().toLowerCase().endsWith('@demo.invoiceflow.local');
+
+  static String? resolveSeedPassword({
+    required Map<String, String> passwords,
+    required Map<String, String> environment,
+    required String passwordKey,
+    required String envKey,
+  }) {
+    final fromPasswords = passwords[passwordKey]?.trim();
+    if (fromPasswords != null && fromPasswords.isNotEmpty) return fromPasswords;
+    final fromEnv = environment[envKey]?.trim();
+    if (fromEnv != null && fromEnv.isNotEmpty) return fromEnv;
+    return null;
+  }
+
+  static String? _seedPassword(
+    Session session,
+    String passwordKey,
+    String envKey,
+  ) => resolveSeedPassword(
+    passwords: session.passwords,
+    environment: Platform.environment,
+    passwordKey: passwordKey,
+    envKey: envKey,
+  );
+
+  static Future<String?> reconcileDemoAuthAccount({
+    required String email,
+    required String? existingAuthUserId,
+    required String? configuredPassword,
+    required Future<String?> Function() findExistingAuthUserId,
+    required Future<String> Function(String password) createAuthAccount,
+    required Future<void> Function(String password) updatePassword,
+    void Function(String message)? logWarning,
+  }) async {
+    final pwd = configuredPassword?.trim();
+    final hasPwd = pwd != null && pwd.isNotEmpty;
+    final isDemo = isSeededDemoEmail(email);
+
+    if (existingAuthUserId != null) {
+      if (isDemo && hasPwd) {
+        await updatePassword(pwd);
+      }
+      return existingAuthUserId;
+    }
+
+    final found = await findExistingAuthUserId();
+    if (found != null) {
+      if (isDemo && hasPwd) {
+        await updatePassword(pwd);
+      }
+      return found;
+    }
+
+    if (!hasPwd) {
+      logWarning?.call(
+        'Skipping auth account creation for seeded user $email: '
+        'no password configured in passwords.yaml or environment.',
+      );
+      return null;
+    }
+
+    return createAuthAccount(pwd);
+  }
 
   static Future<void> ensureSeeded(Session session) async {
     final workspace = await WorkspaceService.ensureDemoWorkspace(session);
@@ -33,9 +94,12 @@ class SeedService {
   static Future<void> _ensureAuthAccount(
     Session session,
     AppUser user,
-    String password,
+    String? password,
   ) async {
-    if (user.authUserId != null) return;
+    if (user.authUserId != null &&
+        (!isSeededDemoEmail(user.email) || (password?.trim().isEmpty ?? true))) {
+      return;
+    }
     final EmailIdp auth;
     try {
       auth = AuthServices.instance.emailIdp;
@@ -44,33 +108,59 @@ class SeedService {
       // sessions without auth configuration can still seed app users.
       return;
     }
-    var account = await auth.admin.findAccount(session, email: user.email);
-    UuidValue authUserId;
-    if (account == null) {
-      final created = await const AuthUsers().create(session);
-      authUserId = created.id;
-      await auth.admin.createEmailAuthentication(
-        session,
-        authUserId: authUserId,
-        email: user.email,
-        password: password,
-      );
-      try {
-        await const UserProfiles().createUserProfile(
+    final authUserId = await reconcileDemoAuthAccount(
+      email: user.email,
+      existingAuthUserId: user.authUserId,
+      configuredPassword: password,
+      findExistingAuthUserId: () async {
+        final account = await auth.admin.findAccount(
           session,
-          authUserId,
-          UserProfileData(email: user.email, fullName: user.displayName),
+          email: user.email,
         );
-      } catch (_) {
-        // Profile may already exist in upgraded databases.
-      }
-    } else {
-      authUserId = account.authUserId;
-    }
-    await AppUser.db.updateRow(
-      session,
-      user..authUserId = authUserId.toString(),
+        return account?.authUserId.toString();
+      },
+      createAuthAccount: (pwd) async {
+        final created = await const AuthUsers().create(session);
+        final createdId = created.id;
+        await auth.admin.createEmailAuthentication(
+          session,
+          authUserId: createdId,
+          email: user.email,
+          password: pwd,
+        );
+        try {
+          await const UserProfiles().createUserProfile(
+            session,
+            createdId,
+            UserProfileData(email: user.email, fullName: user.displayName),
+          );
+        } catch (_) {
+          // Profile may already exist in upgraded databases.
+        }
+        return createdId.toString();
+      },
+      updatePassword: (pwd) async {
+        try {
+          await auth.admin.setPassword(
+            session,
+            email: user.email,
+            password: pwd,
+          );
+        } on EmailAccountNotFoundException {
+          session.log(
+            'Skipping password sync for ${user.email}: email account not found.',
+            level: LogLevel.warning,
+          );
+        }
+      },
+      logWarning: (msg) => session.log(msg, level: LogLevel.warning),
     );
+    if (authUserId != null && authUserId != user.authUserId) {
+      await AppUser.db.updateRow(
+        session,
+        user..authUserId = authUserId,
+      );
+    }
   }
 
   static Future<void> _seedUsers(Session session, int workspaceId) async {
@@ -79,19 +169,31 @@ class SeedService {
         'operator@demo.invoiceflow.local',
         'Alex Operator',
         AppRole.apOperator,
-        seededPasswords['operator@demo.invoiceflow.local']!,
+        _seedPassword(
+          session,
+          'demoOperatorPassword',
+          'DEMO_OPERATOR_PASSWORD',
+        ),
       ),
       (
         'manager@demo.invoiceflow.local',
         'Morgan Manager',
         AppRole.financeManager,
-        seededPasswords['manager@demo.invoiceflow.local']!,
+        _seedPassword(
+          session,
+          'demoManagerPassword',
+          'DEMO_MANAGER_PASSWORD',
+        ),
       ),
       (
         'auditor@demo.invoiceflow.local',
         'Casey Auditor',
         AppRole.auditor,
-        seededPasswords['auditor@demo.invoiceflow.local']!,
+        _seedPassword(
+          session,
+          'demoAuditorPassword',
+          'DEMO_AUDITOR_PASSWORD',
+        ),
       ),
     ];
     for (final s in seeds) {

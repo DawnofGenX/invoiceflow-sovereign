@@ -537,12 +537,14 @@ class EndpointInvoice extends _isc.EndpointRef {
     },
   );
 
-  /// Ingest text produced by local browser OCR for a scanned PDF or image.
+  /// Ingest text (and optional transient compact token layout) produced by
+  /// local browser OCR for a scanned PDF or image.
   _ida.Future<String> uploadOcrText(
     String token,
     String fileName,
     String ocrText, {
     String? ocrDiagnostics,
+    String? ocrLayoutJson,
   }) => caller.callServerEndpoint<String>(
     'invoice',
     'uploadOcrText',
@@ -551,6 +553,7 @@ class EndpointInvoice extends _isc.EndpointRef {
       'fileName': fileName,
       'ocrText': ocrText,
       'ocrDiagnostics': ocrDiagnostics,
+      'ocrLayoutJson': ocrLayoutJson,
     },
   );
 

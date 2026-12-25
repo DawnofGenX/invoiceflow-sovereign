@@ -3,6 +3,10 @@
 /// pure-Dart semantic inference is invoked separately by the pipeline.
 library;
 
+import 'layout_types.dart';
+
+export 'layout_types.dart';
+
 class LineItem {
   final String description;
   final double quantity;
@@ -147,6 +151,7 @@ class EngineInput {
   final String fileName;
   final String? rawText;
   final Map<String, dynamic>? structured;
+  final LayoutDocument? layout;
   final VendorContext? vendor;
   final List<ExistingInvoice> existingInvoices;
   final List<PurchaseOrderInfo> purchaseOrders;
@@ -157,6 +162,7 @@ class EngineInput {
     this.fileName = 'invoice.txt',
     this.rawText,
     this.structured,
+    this.layout,
     this.vendor,
     this.existingInvoices = const [],
     this.purchaseOrders = const [],
@@ -183,6 +189,7 @@ class ParsedInvoice {
   List<LineItem> lineItems;
   String rawText;
   String? extractionReasoning;
+  Map<String, List<int>> fieldProvenance;
 
   ParsedInvoice({
     this.documentType = 'invoice',
@@ -202,7 +209,9 @@ class ParsedInvoice {
     List<LineItem>? lineItems,
     this.rawText = '',
     this.extractionReasoning,
-  }) : lineItems = lineItems ?? <LineItem>[];
+    Map<String, List<int>>? fieldProvenance,
+  }) : lineItems = lineItems ?? <LineItem>[],
+       fieldProvenance = fieldProvenance ?? <String, List<int>>{};
 }
 
 class EngineOutput {

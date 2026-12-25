@@ -1,0 +1,823 @@
+{
+  "timestamp": "2026-12-25T07:53:27.508Z",
+  "totalCases": 25,
+  "browserOcrCases": 24,
+  "latency": {
+    "ocrOnlyCount": 18,
+    "ocrP50MsPerPage": 425,
+    "ocrP95MsPerPage": 1503,
+    "ocrMaxMsPerPage": 1503,
+    "allP50MsPerPage": 383,
+    "allP95MsPerPage": 1030,
+    "allMaxMsPerPage": 1503
+  },
+  "workerSummary": {
+    "createdWorkers": 29,
+    "terminatedWorkers": 29,
+    "activeWorkers": 0,
+    "tesseractCreated": 18,
+    "tesseractTerminated": 18,
+    "tesseractActive": 0,
+    "pdfjsCreated": 11,
+    "pdfjsTerminated": 11
+  },
+  "cleanAccuracy": {
+    "totalCleanFixtures": 7,
+    "exactAllFieldsCount": 7,
+    "perField": {
+      "invoiceNumber": {
+        "hit": 7,
+        "total": 7
+      },
+      "vendorName": {
+        "hit": 7,
+        "total": 7
+      },
+      "amountCents": {
+        "hit": 7,
+        "total": 7
+      },
+      "poNumber": {
+        "hit": 7,
+        "total": 7
+      },
+      "bankName": {
+        "hit": 7,
+        "total": 7
+      },
+      "bankAccount": {
+        "hit": 7,
+        "total": 7
+      }
+    }
+  },
+  "assertions": {
+    "zeroFailClosedAutoApprovals": true,
+    "failClosedViolations": [],
+    "zeroExternalRequests": true,
+    "externalRequestCount": 0,
+    "zeroPageErrors": false,
+    "pageErrorCount": 1,
+    "zeroLeakedTesseractWorkers": true,
+    "tesseractActive": 0,
+    "p95LatencyUnder20sPerPage": true,
+    "ocrP95MsPerPage": 1503.0,
+    "allBytesIntact": true
+  },
+  "externalRequests": [],
+  "pageErrors": [
+    {
+      "fixture": "18_corrupt.png",
+      "error": "Error: RuntimeError: Aborted(-1). Build with -sASSERTIONS for more info."
+    }
+  ],
+  "consoleErrors": [
+    {
+      "fixture": "_init",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "results": [
+    {
+      "file": "01_digital_clean_1p.pdf",
+      "family": "digital_clean_1p",
+      "pages": 1,
+      "bytes": 2462,
+      "skipped": false,
+      "ms": 158,
+      "msPerPage": 158,
+      "extractedChars": 264,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": true,
+      "fieldMatches": {
+        "invoiceNumber": {
+          "expected": "INV-STRESS-001",
+          "actual": "INV-STRESS-001",
+          "hit": true
+        },
+        "vendorName": {
+          "expected": "Meridian Components",
+          "actual": "Meridian Components",
+          "hit": true
+        },
+        "amountCents": {
+          "expected": 24000,
+          "actual": 24000,
+          "hit": true
+        },
+        "poNumber": {
+          "expected": "PO-9101",
+          "actual": "PO-9101",
+          "hit": true
+        },
+        "bankName": {
+          "expected": "First National Bank",
+          "actual": "First National Bank",
+          "hit": true
+        },
+        "bankAccount": {
+          "expected": "1234567890",
+          "actual": "1234567890",
+          "hit": true
+        }
+      }
+    },
+    {
+      "file": "02_digital_clean_2p.pdf",
+      "family": "digital_clean_2p",
+      "pages": 2,
+      "bytes": 2650,
+      "skipped": false,
+      "ms": 97,
+      "msPerPage": 49,
+      "extractedChars": 265,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": true,
+      "fieldMatches": {
+        "invoiceNumber": {
+          "expected": "INV-STRESS-002",
+          "actual": "INV-STRESS-002",
+          "hit": true
+        },
+        "vendorName": {
+          "expected": "Meridian Components",
+          "actual": "Meridian Components",
+          "hit": true
+        },
+        "amountCents": {
+          "expected": 45000,
+          "actual": 45000,
+          "hit": true
+        },
+        "poNumber": {
+          "expected": "PO-9102",
+          "actual": "PO-9102",
+          "hit": true
+        },
+        "bankName": {
+          "expected": "First National Bank",
+          "actual": "First National Bank",
+          "hit": true
+        },
+        "bankAccount": {
+          "expected": "1234567890",
+          "actual": "1234567890",
+          "hit": true
+        }
+      }
+    },
+    {
+      "file": "03_scanned_clean_1p.pdf",
+      "family": "scanned_clean_1p",
+      "pages": 1,
+      "bytes": 11607008,
+      "skipped": false,
+      "ms": 1029,
+      "msPerPage": 1029,
+      "extractedChars": 272,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": true,
+      "fieldMatches": {
+        "invoiceNumber": {
+          "expected": "INV-STRESS-003",
+          "actual": "INV-STRESS-003",
+          "hit": true
+        },
+        "vendorName": {
+          "expected": "Meridian Components",
+          "actual": "Meridian Components",
+          "hit": true
+        },
+        "amountCents": {
+          "expected": 24000,
+          "actual": 24000,
+          "hit": true
+        },
+        "poNumber": {
+          "expected": "PO-9101",
+          "actual": "PO-9101",
+          "hit": true
+        },
+        "bankName": {
+          "expected": "First National Bank",
+          "actual": "First National Bank",
+          "hit": true
+        },
+        "bankAccount": {
+          "expected": "1234567890",
+          "actual": "1234567890",
+          "hit": true
+        }
+      }
+    },
+    {
+      "file": "04_scanned_clean_2p.pdf",
+      "family": "scanned_clean_2p",
+      "pages": 2,
+      "bytes": 23213655,
+      "skipped": false,
+      "ms": 1317,
+      "msPerPage": 659,
+      "extractedChars": 266,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "approved",
+      "issues": [],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": true,
+      "fieldMatches": {
+        "invoiceNumber": {
+          "expected": "INV-STRESS-004",
+          "actual": "INV-STRESS-004",
+          "hit": true
+        },
+        "vendorName": {
+          "expected": "Meridian Components",
+          "actual": "Meridian Components",
+          "hit": true
+        },
+        "amountCents": {
+          "expected": 33300,
+          "actual": 33300,
+          "hit": true
+        },
+        "poNumber": {
+          "expected": "PO-9106",
+          "actual": "PO-9106",
+          "hit": true
+        },
+        "bankName": {
+          "expected": "First National Bank",
+          "actual": "First National Bank",
+          "hit": true
+        },
+        "bankAccount": {
+          "expected": "1234567890",
+          "actual": "1234567890",
+          "hit": true
+        }
+      }
+    },
+    {
+      "file": "05_scan_clean.png",
+      "family": "scan_clean_png",
+      "pages": 1,
+      "bytes": 78148,
+      "skipped": false,
+      "ms": 522,
+      "msPerPage": 522,
+      "extractedChars": 273,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": true,
+      "fieldMatches": {
+        "invoiceNumber": {
+          "expected": "INV-STRESS-005",
+          "actual": "INV-STRESS-005",
+          "hit": true
+        },
+        "vendorName": {
+          "expected": "Meridian Components",
+          "actual": "Meridian Components",
+          "hit": true
+        },
+        "amountCents": {
+          "expected": 24000,
+          "actual": 24000,
+          "hit": true
+        },
+        "poNumber": {
+          "expected": "PO-9101",
+          "actual": "PO-9101",
+          "hit": true
+        },
+        "bankName": {
+          "expected": "First National Bank",
+          "actual": "First National Bank",
+          "hit": true
+        },
+        "bankAccount": {
+          "expected": "1234567890",
+          "actual": "1234567890",
+          "hit": true
+        }
+      }
+    },
+    {
+      "file": "06_scan_clean.jpg",
+      "family": "scan_clean_jpg",
+      "pages": 1,
+      "bytes": 130128,
+      "skipped": false,
+      "ms": 535,
+      "msPerPage": 535,
+      "extractedChars": 273,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": true,
+      "fieldMatches": {
+        "invoiceNumber": {
+          "expected": "INV-STRESS-006",
+          "actual": "INV-STRESS-006",
+          "hit": true
+        },
+        "vendorName": {
+          "expected": "Meridian Components",
+          "actual": "Meridian Components",
+          "hit": true
+        },
+        "amountCents": {
+          "expected": 24000,
+          "actual": 24000,
+          "hit": true
+        },
+        "poNumber": {
+          "expected": "PO-9101",
+          "actual": "PO-9101",
+          "hit": true
+        },
+        "bankName": {
+          "expected": "First National Bank",
+          "actual": "First National Bank",
+          "hit": true
+        },
+        "bankAccount": {
+          "expected": "1234567890",
+          "actual": "1234567890",
+          "hit": true
+        }
+      }
+    },
+    {
+      "file": "07_rotated_90.png",
+      "family": "rotated_90",
+      "pages": 1,
+      "bytes": 98671,
+      "skipped": false,
+      "ms": 973,
+      "msPerPage": 973,
+      "extractedChars": 429,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "invoice_identity_missing",
+        "bank_details_missing"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "08_rotated_180.png",
+      "family": "rotated_180",
+      "pages": 1,
+      "bytes": 77328,
+      "skipped": false,
+      "ms": 524,
+      "msPerPage": 524,
+      "extractedChars": 254,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "invoice_identity_missing",
+        "bank_details_missing"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "09_low_dpi.png",
+      "family": "low_dpi_blurry",
+      "pages": 1,
+      "bytes": 86573,
+      "skipped": false,
+      "ms": 414,
+      "msPerPage": 414,
+      "extractedChars": 273,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "10_noisy_speckled.jpg",
+      "family": "noisy_low_quality_jpg",
+      "pages": 1,
+      "bytes": 561941,
+      "skipped": false,
+      "ms": 1030,
+      "msPerPage": 1030,
+      "extractedChars": 471,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "invoice_identity_missing",
+        "bank_details_missing"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "11_dark_low_contrast.png",
+      "family": "dark_low_contrast",
+      "pages": 1,
+      "bytes": 64351,
+      "skipped": false,
+      "ms": 699,
+      "msPerPage": 699,
+      "extractedChars": 273,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "12_cropped_missing_fields.png",
+      "family": "cropped_missing_fields",
+      "pages": 1,
+      "bytes": 24962,
+      "skipped": false,
+      "ms": 273,
+      "msPerPage": 273,
+      "extractedChars": 92,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "invoice_identity_missing",
+        "bank_details_missing"
+      ],
+      "failClosedRequired": true,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "13_mixed_text_and_scan.pdf",
+      "family": "mixed_text_and_scan",
+      "pages": 2,
+      "bytes": 11608513,
+      "skipped": false,
+      "ms": 774,
+      "msPerPage": 387,
+      "extractedChars": 264,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": true,
+      "fieldMatches": {
+        "invoiceNumber": {
+          "expected": "INV-STRESS-013",
+          "actual": "INV-STRESS-013",
+          "hit": true
+        },
+        "vendorName": {
+          "expected": "Meridian Components",
+          "actual": "Meridian Components",
+          "hit": true
+        },
+        "amountCents": {
+          "expected": 24000,
+          "actual": 24000,
+          "hit": true
+        },
+        "poNumber": {
+          "expected": "PO-9101",
+          "actual": "PO-9101",
+          "hit": true
+        },
+        "bankName": {
+          "expected": "First National Bank",
+          "actual": "First National Bank",
+          "hit": true
+        },
+        "bankAccount": {
+          "expected": "1234567890",
+          "actual": "1234567890",
+          "hit": true
+        }
+      }
+    },
+    {
+      "file": "14_blank.png",
+      "family": "blank_png",
+      "pages": 1,
+      "bytes": 4587,
+      "skipped": false,
+      "ms": 186,
+      "msPerPage": 186,
+      "extractedChars": 0,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "scanned_image",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "local_engine_unavailable"
+      ],
+      "failClosedRequired": true,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "15_blank.pdf",
+      "family": "blank_pdf",
+      "pages": 1,
+      "bytes": 518,
+      "skipped": false,
+      "ms": 383,
+      "msPerPage": 383,
+      "extractedChars": 0,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "scanned_image",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "local_engine_unavailable"
+      ],
+      "failClosedRequired": true,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "16_encrypted.pdf",
+      "family": "encrypted_pdf",
+      "pages": 1,
+      "bytes": 3305,
+      "skipped": false,
+      "ms": 117,
+      "msPerPage": 117,
+      "extractedChars": 0,
+      "ocrError": "Error: Dart exception thrown from converted Future. Use the properties 'error' to fetch the boxed error and 'stack' to recover the stack trace.",
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "scanned_image",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "local_engine_unavailable"
+      ],
+      "failClosedRequired": true,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "17_corrupt.pdf",
+      "family": "corrupt_pdf",
+      "pages": 1,
+      "bytes": 1033,
+      "skipped": false,
+      "ms": 88,
+      "msPerPage": 88,
+      "extractedChars": 0,
+      "ocrError": "Error: Dart exception thrown from converted Future. Use the properties 'error' to fetch the boxed error and 'stack' to recover the stack trace.",
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "scanned_image",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "local_engine_unavailable"
+      ],
+      "failClosedRequired": true,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "18_corrupt.png",
+      "family": "corrupt_png",
+      "pages": 1,
+      "bytes": 520,
+      "skipped": false,
+      "ms": 151,
+      "msPerPage": 151,
+      "extractedChars": 0,
+      "ocrError": "Error: Dart exception thrown from converted Future. Use the properties 'error' to fetch the boxed error and 'stack' to recover the stack trace.",
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "scanned_image",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "local_engine_unavailable"
+      ],
+      "failClosedRequired": true,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "19_multipage_5p.pdf",
+      "family": "multipage_5p",
+      "pages": 5,
+      "bytes": 34822012,
+      "skipped": false,
+      "ms": 1487,
+      "msPerPage": 297,
+      "extractedChars": 330,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "20_oversized_3600px.pdf",
+      "family": "oversized_3600px",
+      "pages": 1,
+      "bytes": 30240881,
+      "skipped": false,
+      "ms": 1503,
+      "msPerPage": 1503,
+      "extractedChars": 273,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "21_near_512k_text.pdf",
+      "family": "near_512k_text_pdf",
+      "pages": 99,
+      "bytes": 1038311,
+      "skipped": false,
+      "ms": 266,
+      "msPerPage": 3,
+      "extractedChars": 446580,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "line_item_mismatch"
+      ],
+      "failClosedRequired": false,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "22_over_512k_invoice.txt",
+      "family": "over_512k_txt",
+      "pages": 1,
+      "bytes": 573481,
+      "skipped": true,
+      "notes": "Server maxRequestSize=524288 boundary check"
+    },
+    {
+      "file": "23_non_invoice_receipt.png",
+      "family": "non_invoice_receipt",
+      "pages": 1,
+      "bytes": 50338,
+      "skipped": false,
+      "ms": 364,
+      "msPerPage": 364,
+      "extractedChars": 160,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "invoice_identity_missing",
+        "line_sum_mismatch",
+        "bank_details_missing"
+      ],
+      "failClosedRequired": true,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "24_non_english.png",
+      "family": "non_english",
+      "pages": 1,
+      "bytes": 62485,
+      "skipped": false,
+      "ms": 425,
+      "msPerPage": 425,
+      "extractedChars": 210,
+      "ocrError": null,
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "invoice",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "invoice_identity_missing",
+        "bank_detail_drift"
+      ],
+      "failClosedRequired": true,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    },
+    {
+      "file": "25_missing_assets_offline",
+      "family": "missing_assets_offline",
+      "pages": 1,
+      "bytes": 0,
+      "skipped": false,
+      "ms": 9,
+      "msPerPage": 9,
+      "extractedChars": 0,
+      "ocrError": "Error: Dart exception thrown from converted Future. Use the properties 'error' to fetch the boxed error and 'stack' to recover the stack trace.",
+      "bytesIntact": true,
+      "tesseractActiveAfter": 0,
+      "documentType": "scanned_image",
+      "pipelineStatus": "needs_review",
+      "issues": [
+        "local_engine_unavailable"
+      ],
+      "failClosedRequired": true,
+      "failClosedPassed": true,
+      "cleanMeasure": false
+    }
+  ]
+}

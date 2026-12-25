@@ -64,12 +64,14 @@ class InvoiceService {
     required String fileName,
     String? rawText,
     Map<String, dynamic>? structured,
+    LayoutDocument? layout,
   }) async {
     final preview = InvoiceParser.parse(
       EngineInput(
         fileName: fileName,
         rawText: rawText,
         structured: structured,
+        layout: layout,
       ),
     );
 
@@ -150,6 +152,7 @@ class InvoiceService {
       fileName: fileName,
       rawText: rawText,
       structured: structured,
+      layout: layout,
       vendor: vendor == null ? null : _vendorCtx(vendor),
       existingInvoices: existing,
       purchaseOrders: pos,
@@ -186,6 +189,7 @@ class InvoiceService {
     required String fileName,
     String? rawText,
     Map<String, dynamic>? structured,
+    LayoutDocument? layout,
     Map<String, dynamic>? ingestDiagnostics,
     required String actor,
     required String actorRole,
@@ -197,6 +201,7 @@ class InvoiceService {
       fileName: fileName,
       rawText: rawText,
       structured: structured,
+      layout: layout,
     );
     final out = runDeterministicPipeline(input);
     final p = out.parsed;
@@ -247,6 +252,8 @@ class InvoiceService {
           'po_number': p.poNumber,
           'bank_name': p.bankName,
           'bank_account_last4': bankAccountLast4(p.bankAccount),
+          if (p.fieldProvenance.isNotEmpty)
+            'field_provenance': p.fieldProvenance,
           if (ingestDiagnostics != null)
             'ingest_diagnostics': ingestDiagnostics,
         }),

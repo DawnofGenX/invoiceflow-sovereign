@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:invoiceflow_sovereign_client/invoiceflow_sovereign_client.dart';
-import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
+import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart';
 import 'package:web/web.dart' as web;
 
 import 'web_ocr.dart';
@@ -613,15 +613,22 @@ class AppState extends ChangeNotifier {
         lower.endsWith('.jpg') ||
         lower.endsWith('.jpeg')) {
       var text = '';
+      String? layoutJson;
       String? diagnostics;
       try {
-        text = await extractDocumentText(bytes, fileName);
+        final extracted = await extractDocumentWithLayout(bytes, fileName);
+        text = extracted.text;
+        layoutJson = extracted.layoutJson;
+        if (extracted.layoutOmittedForSize) {
+          diagnostics = 'layout_omitted_size_limit';
+        }
       } catch (e) {
         diagnostics = 'Local browser OCR failed: $e';
       }
       if (text.trim().isEmpty) {
-        diagnostics ??=
+        final emptyMsg =
             'Local browser OCR found no readable text in the document.';
+        diagnostics = diagnostics == null ? emptyMsg : '$diagnostics; $emptyMsg';
       }
       detail = _asMap(
         await client.invoice.uploadOcrText(
@@ -629,6 +636,7 @@ class AppState extends ChangeNotifier {
           fileName,
           text,
           ocrDiagnostics: diagnostics,
+          ocrLayoutJson: layoutJson,
         ),
       );
     } else {

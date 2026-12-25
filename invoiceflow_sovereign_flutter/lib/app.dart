@@ -166,6 +166,7 @@ ThemeData buildSovereignTheme() {
     scaffoldBackgroundColor: _bg,
     canvasColor: _bg,
     fontFamily: _body,
+    fontFamilyFallback: const [_body, _mono],
     visualDensity: VisualDensity.compact,
     focusColor: _amber.withValues(alpha: 0.16),
     hoverColor: _amber.withValues(alpha: 0.07),
@@ -1247,6 +1248,8 @@ class _InlineError extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       liveRegion: true,
+      container: true,
+      label: message,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
@@ -1261,9 +1264,11 @@ class _InlineError extends StatelessWidget {
             Icon(Icons.error_outline, color: _red, size: 16),
             const SizedBox(width: 8),
             Expanded(
-              child: SelectableText(
-                message,
-                style: TextStyle(color: _text, fontSize: 12, height: 1.4),
+              child: ExcludeSemantics(
+                child: SelectableText(
+                  message,
+                  style: TextStyle(color: _text, fontSize: 12, height: 1.4),
+                ),
               ),
             ),
             if (onDismiss != null)

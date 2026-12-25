@@ -932,6 +932,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String?>(),
               nullable: true,
             ),
+            'ocrLayoutJson': _is.ParameterDescription(
+              name: 'ocrLayoutJson',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -944,6 +949,7 @@ class Endpoints extends _is.EndpointDispatch {
                     params['fileName'],
                     params['ocrText'],
                     ocrDiagnostics: params['ocrDiagnostics'],
+                    ocrLayoutJson: params['ocrLayoutJson'],
                   ),
         ),
         'listInvoices': _is.MethodConnector(

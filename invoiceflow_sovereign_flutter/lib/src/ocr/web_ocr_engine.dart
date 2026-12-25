@@ -35,7 +35,10 @@ import 'ocr_text_utils.dart';
 const int _tesseractOemLstmOnly = 1;
 const int _maxPdfRenderDimension = 2400;
 const double _targetPdfRenderScale = 2.0;
-const double _pdfLineYTolerance = 2.5;
+const int _maxOcrPrepDimension = 2400;
+const double _imageUpscaleMaxFactor = 2.5;
+const int _ocrBorderPadPx = 24;
+const String _ocrEngineId = 'pdfjs-3.11.174+tesseract-5.1.1-psm11';
 
 final Map<String, Future<void>> _scriptLoads = {};
 
@@ -121,7 +124,7 @@ class _TesseractSession {
             'text': true,
             'blocks': false,
             'hocr': false,
-            'tsv': false,
+            'tsv': true,
           }.jsify()
           as JSObject;
 
@@ -147,21 +150,23 @@ class _TesseractSession {
         options,
       ),
     );
-    return _TesseractSession(worker as JSObject);
-  }
-
-  Future<String> recognizeImageBytes(Uint8List bytes, String mimeType) {
-    final blob = web.Blob(
-      <web.BlobPart>[bytes.toJS].toJS,
-      web.BlobPropertyBag(type: mimeType),
+    final workerObj = worker as JSObject;
+    // Sparse-text mode avoids merging adjacent circular logos into header lines;
+    // Serverpod's 2D SpatialLayout reconstructs rows/columns from TSV boxes.
+    await _awaitPromise(
+      workerObj.callMethod<JSAny?>(
+        'setParameters'.toJS,
+        <String, Object?>{'tessedit_pageseg_mode': '11'}.jsify() as JSObject,
+      ),
     );
-    return _recognize(blob);
+    return _TesseractSession(workerObj);
   }
 
-  Future<String> recognizeCanvas(web.HTMLCanvasElement canvas) =>
-      _recognize(canvas);
+  Future<({String text, String tsv})> recognizeCanvas(
+    web.HTMLCanvasElement canvas,
+  ) => _recognize(canvas);
 
-  Future<String> _recognize(JSObject image) async {
+  Future<({String text, String tsv})> _recognize(JSObject image) async {
     final result = await _awaitPromise(
       _worker.callMethod<JSAny?>(
         'recognize'.toJS,
@@ -171,9 +176,10 @@ class _TesseractSession {
       ),
     );
     final data = (result as JSObject)['data'] as JSObject?;
-    if (data == null) return '';
-    final text = data['text'] as JSString?;
-    return text?.toDart ?? '';
+    if (data == null) return (text: '', tsv: '');
+    final text = (data['text'] as JSString?)?.toDart ?? '';
+    final tsv = (data['tsv'] as JSString?)?.toDart ?? '';
+    return (text: text, tsv: tsv);
   }
 
   Future<void> terminate() async {
@@ -187,20 +193,189 @@ class _TesseractSession {
   }
 }
 
-Future<String> extractTextFromImage(Uint8List bytes, String filename) async {
-  final session = await _TesseractSession.create();
+/// Applies non-destructive luminance grayscale + gentle 1%–99% histogram
+/// contrast stretch (no hard binarization) to an OCR canvas in place.
+void _applyGrayscaleContrastStretch(
+  web.CanvasRenderingContext2D context,
+  int width,
+  int height,
+) {
+  final imageData = context.getImageData(0, 0, width, height);
+  final data = imageData.data.toDart;
+  final total = width * height;
+  final gray = Uint8List(total);
+  final hist = Uint32List(256);
+
+  var p = 0;
+  for (var i = 0; i < total; i++) {
+    final lum = (0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2])
+        .round()
+        .clamp(0, 255);
+    gray[i] = lum;
+    hist[lum]++;
+    p += 4;
+  }
+
+  final loTarget = (total * 0.01).floor();
+  final hiTarget = (total * 0.99).floor();
+  var acc = 0;
+  var lo = 0;
+  for (var v = 0; v < 256; v++) {
+    acc += hist[v];
+    if (acc >= loTarget) {
+      lo = v;
+      break;
+    }
+  }
+  acc = 0;
+  var hi = 255;
+  for (var v = 255; v >= 0; v--) {
+    acc += hist[v];
+    if (total - acc <= hiTarget) {
+      hi = v;
+      break;
+    }
+  }
+
+  final span = math.max(32, hi - lo);
+  final invSpan = 255.0 / span;
+  p = 0;
+  for (var i = 0; i < total; i++) {
+    final v = ((gray[i] - lo) * invSpan).round().clamp(0, 255);
+    data[p] = v;
+    data[p + 1] = v;
+    data[p + 2] = v;
+    data[p + 3] = 255;
+    p += 4;
+  }
+  context.putImageData(imageData, 0, 0);
+}
+
+({web.HTMLCanvasElement canvas, int contentWidth, int contentHeight})
+_prepareCanvasForOcr(
+  JSObject source,
+  int srcWidth,
+  int srcHeight, {
+  required double maxScale,
+}) {
+  final longest = math.max(1, math.max(srcWidth, srcHeight));
+  final scale = math.min(_maxOcrPrepDimension / longest, maxScale);
+  final dw = math.max(1, (srcWidth * scale).round());
+  final dh = math.max(1, (srcHeight * scale).round());
+  final cw = dw + _ocrBorderPadPx * 2;
+  final ch = dh + _ocrBorderPadPx * 2;
+  final canvas = web.HTMLCanvasElement()
+    ..width = cw
+    ..height = ch;
+  final context = canvas.getContext(
+    '2d',
+    <String, Object?>{'willReadFrequently': true}.jsify() as JSObject,
+  ) as web.CanvasRenderingContext2D?;
+  if (context == null) {
+    throw StateError('Unable to acquire a 2D canvas for OCR preprocessing.');
+  }
+  context
+    ..fillStyle = '#FFFFFF'.toJS
+    ..fillRect(0, 0, cw, ch)
+    ..imageSmoothingEnabled = true
+    ..imageSmoothingQuality = 'high';
+  (context as JSObject).callMethodVarArgs<JSAny?>(
+    'drawImage'.toJS,
+    <JSAny?>[
+      source,
+      _ocrBorderPadPx.toJS,
+      _ocrBorderPadPx.toJS,
+      dw.toJS,
+      dh.toJS,
+    ],
+  );
+  _applyGrayscaleContrastStretch(context, cw, ch);
+  return (canvas: canvas, contentWidth: dw, contentHeight: dh);
+}
+
+Future<OcrExtractionResult> extractDocumentFromImage(
+  Uint8List bytes,
+  String filename,
+) async {
+  final blob = web.Blob(
+    <web.BlobPart>[bytes.toJS].toJS,
+    web.BlobPropertyBag(type: detectImageMimeType(bytes, filename)),
+  );
+  final JSObject bitmap;
   try {
-    final text = await session.recognizeImageBytes(
-      bytes,
-      detectImageMimeType(bytes, filename),
+    bitmap =
+        await _awaitPromise(
+              (web.window as JSObject).callMethod<JSAny?>(
+                'createImageBitmap'.toJS,
+                blob,
+              ),
+            )
+            as JSObject;
+  } catch (_) {
+    throw StateError('Unreadable or corrupt image file.');
+  }
+  final srcWidth = (bitmap['width'] as JSNumber?)?.toDartInt ?? 0;
+  final srcHeight = (bitmap['height'] as JSNumber?)?.toDartInt ?? 0;
+  if (srcWidth <= 0 || srcHeight <= 0) {
+    try {
+      bitmap.callMethod<JSAny?>('close'.toJS);
+    } catch (_) {}
+    throw StateError('Unreadable or corrupt image file.');
+  }
+
+  web.HTMLCanvasElement? canvas;
+  _TesseractSession? session;
+  try {
+    final prep = _prepareCanvasForOcr(
+      bitmap,
+      srcWidth,
+      srcHeight,
+      maxScale: _imageUpscaleMaxFactor,
     );
-    return text.trim();
+    canvas = prep.canvas;
+    session = await _TesseractSession.create();
+    final rec = await session.recognizeCanvas(canvas);
+    final tokens = parseTesseractTsvToTokens(
+      rec.tsv,
+      contentWidth: prep.contentWidth,
+      contentHeight: prep.contentHeight,
+      pad: _ocrBorderPadPx,
+    );
+    final encoded = encodeOcrLayoutJson(
+      engine: _ocrEngineId,
+      pages: [
+        OcrLayoutPage(
+          pageNumber: 1,
+          width: srcWidth,
+          height: srcHeight,
+          source: 'ocr',
+          unit: 'word',
+          tokens: tokens,
+        ),
+      ],
+    );
+    return OcrExtractionResult(
+      text: rec.text.trim(),
+      engine: _ocrEngineId,
+      layoutJson: encoded.layoutJson,
+      layoutOmittedForSize: encoded.omittedForSize,
+    );
   } finally {
-    await session.terminate();
+    if (canvas != null) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+    try {
+      bitmap.callMethod<JSAny?>('close'.toJS);
+    } catch (_) {}
+    await session?.terminate();
   }
 }
 
-Future<String> extractTextFromPdf(Uint8List bytes) async {
+Future<String> extractTextFromImage(Uint8List bytes, String filename) async =>
+    (await extractDocumentFromImage(bytes, filename)).text;
+
+Future<OcrExtractionResult> extractDocumentFromPdf(Uint8List bytes) async {
   await _ensurePdfJsLoaded();
   final pdfjs = globalContext['pdfjsLib'] as JSObject;
   // Copy the bytes: PDF.js transfers the `data` buffer to its worker, and
@@ -219,6 +394,7 @@ Future<String> extractTextFromPdf(Uint8List bytes) async {
     final pdfDocument = await _awaitPromise(loadingTask['promise']) as JSObject;
     final pageCount = (pdfDocument['numPages'] as JSNumber).toDartInt;
     final pageTexts = <String>[];
+    final layoutPages = <OcrLayoutPage>[];
     for (var pageNumber = 1; pageNumber <= pageCount; pageNumber++) {
       final page =
           await _awaitPromise(
@@ -228,15 +404,53 @@ Future<String> extractTextFromPdf(Uint8List bytes) async {
                 ),
               )
               as JSObject;
-      final textLayer = await _extractPdfPageText(page);
-      if (hasMeaningfulText(textLayer)) {
+      final baseViewport = page.callMethod<JSObject>(
+        'getViewport'.toJS,
+        <String, Object?>{'scale': 1.0}.jsify() as JSObject,
+      );
+      final baseWidth = (baseViewport['width'] as JSNumber).toDartDouble;
+      final baseHeight = (baseViewport['height'] as JSNumber).toDartDouble;
+
+      final spans = await _extractPdfPageSpans(page);
+      final textLayer = reconstructPdfLines(spans);
+      if (hasMeaningfulPdfPage(spans, textLayer)) {
         pageTexts.add(textLayer);
+        layoutPages.add(
+          OcrLayoutPage(
+            pageNumber: pageNumber,
+            width: baseWidth.round(),
+            height: baseHeight.round(),
+            source: 'pdf',
+            unit: 'word',
+            tokens: pdfSpansToLayoutTokens(spans, baseWidth, baseHeight),
+          ),
+        );
       } else {
         final session = ocr ??= await _TesseractSession.create();
-        pageTexts.add(await _ocrPdfPage(session, page));
+        final ocrPage = await _ocrPdfPage(session, page, baseWidth, baseHeight);
+        pageTexts.add(ocrPage.text);
+        layoutPages.add(
+          OcrLayoutPage(
+            pageNumber: pageNumber,
+            width: baseWidth.round(),
+            height: baseHeight.round(),
+            source: 'ocr',
+            unit: 'word',
+            tokens: ocrPage.tokens,
+          ),
+        );
       }
     }
-    return joinOcrPages(pageTexts);
+    final encoded = encodeOcrLayoutJson(
+      engine: _ocrEngineId,
+      pages: layoutPages,
+    );
+    return OcrExtractionResult(
+      text: joinOcrPages(pageTexts),
+      engine: _ocrEngineId,
+      layoutJson: encoded.layoutJson,
+      layoutOmittedForSize: encoded.omittedForSize,
+    );
   } finally {
     await ocr?.terminate();
     try {
@@ -247,24 +461,18 @@ Future<String> extractTextFromPdf(Uint8List bytes) async {
   }
 }
 
-Future<String> _extractPdfPageText(JSObject page) async {
+Future<String> extractTextFromPdf(Uint8List bytes) async =>
+    (await extractDocumentFromPdf(bytes)).text;
+
+Future<List<PdfTextSpan>> _extractPdfPageSpans(JSObject page) async {
   final content =
       await _awaitPromise(page.callMethod<JSAny?>('getTextContent'.toJS))
           as JSObject;
   final itemsAny = content['items'];
-  if (itemsAny == null) return '';
+  if (itemsAny == null) return const [];
   final items = (itemsAny as JSArray<JSAny?>).toDart;
 
-  final lines = <String>[];
-  var lineTokens = <String>[];
-  double? lineY;
-
-  void flushLine() {
-    if (lineTokens.isEmpty) return;
-    lines.add(lineTokens.join(' '));
-    lineTokens = <String>[];
-  }
-
+  final spans = <PdfTextSpan>[];
   for (final rawItem in items) {
     if (rawItem == null) continue;
     final item = rawItem as JSObject;
@@ -273,41 +481,48 @@ Future<String> _extractPdfPageText(JSObject page) async {
     final token = (strAny as JSString).toDart.trim();
     if (token.isEmpty) continue;
 
-    final y = _pdfItemY(item);
-    if (lineY != null && y != null && (y - lineY).abs() > _pdfLineYTolerance) {
-      flushLine();
-      lineY = y;
-    } else {
-      lineY ??= y;
-    }
-    lineTokens.add(token);
-
+    final geom = _pdfItemGeometry(item);
     final hasEolAny = item['hasEOL'];
-    if (hasEolAny != null && (hasEolAny as JSBoolean).toDart) {
-      flushLine();
-      lineY = null;
+    final hasEol = hasEolAny != null && (hasEolAny as JSBoolean).toDart;
+    spans.add(
+      PdfTextSpan(
+        text: token,
+        x: geom.$1,
+        y: geom.$2,
+        width: geom.$3,
+        height: geom.$4,
+        hasEol: hasEol,
+      ),
+    );
+  }
+  return spans;
+}
+
+(double, double, double, double) _pdfItemGeometry(JSObject item) {
+  var x = 0.0;
+  var y = 0.0;
+  var scaleY = 10.0;
+  final transform = item['transform'];
+  if (transform != null) {
+    final values = (transform as JSArray<JSAny?>).toDart;
+    if (values.length >= 6) {
+      x = (values[4] as JSNumber?)?.toDartDouble ?? 0.0;
+      y = (values[5] as JSNumber?)?.toDartDouble ?? 0.0;
+      scaleY = ((values[3] as JSNumber?)?.toDartDouble ?? 10.0).abs();
     }
   }
-  flushLine();
-  return lines.join('\n');
+  final width = ((item['width'] as JSNumber?)?.toDartDouble ?? 0.0).abs();
+  final rawHeight = ((item['height'] as JSNumber?)?.toDartDouble ?? 0.0).abs();
+  final height = math.max(1.0, math.max(scaleY, rawHeight));
+  return (x, y, width, height);
 }
 
-double? _pdfItemY(JSObject item) {
-  final transform = item['transform'];
-  if (transform == null) return null;
-  final values = (transform as JSArray<JSAny?>).toDart;
-  if (values.length < 6) return null;
-  final y = values[5];
-  return y == null ? null : (y as JSNumber).toDartDouble;
-}
-
-Future<String> _ocrPdfPage(_TesseractSession session, JSObject page) async {
-  final baseViewport = page.callMethod<JSObject>(
-    'getViewport'.toJS,
-    <String, Object?>{'scale': 1.0}.jsify() as JSObject,
-  );
-  final baseWidth = (baseViewport['width'] as JSNumber).toDartDouble;
-  final baseHeight = (baseViewport['height'] as JSNumber).toDartDouble;
+Future<({String text, List<OcrLayoutToken> tokens})> _ocrPdfPage(
+  _TesseractSession session,
+  JSObject page,
+  double baseWidth,
+  double baseHeight,
+) async {
   final longestSide = math.max(baseWidth, baseHeight);
   var scale = _targetPdfRenderScale;
   if (longestSide > 0 && longestSide * scale > _maxPdfRenderDimension) {
@@ -329,24 +544,46 @@ Future<String> _ocrPdfPage(_TesseractSession session, JSObject page) async {
   final canvas = web.HTMLCanvasElement()
     ..width = width
     ..height = height;
-  final context = canvas.getContext('2d') as web.CanvasRenderingContext2D?;
-  if (context == null) {
-    throw StateError('Unable to acquire a 2D canvas for PDF OCR.');
-  }
-  // Scanned pages often rely on a transparent background; paint white so
-  // Tesseract does not interpret transparent pixels as black.
-  context
-    ..fillStyle = '#FFFFFF'.toJS
-    ..fillRect(0, 0, width, height);
+  web.HTMLCanvasElement? prepCanvas;
+  try {
+    final context = canvas.getContext('2d') as web.CanvasRenderingContext2D?;
+    if (context == null) {
+      throw StateError('Unable to acquire a 2D canvas for PDF OCR.');
+    }
+    // Scanned pages often rely on a transparent background; paint white so
+    // Tesseract does not interpret transparent pixels as black.
+    context
+      ..fillStyle = '#FFFFFF'.toJS
+      ..fillRect(0, 0, width, height);
 
-  final renderTask = page.callMethod<JSObject>(
-    'render'.toJS,
-    <String, Object?>{
-          'canvasContext': context,
-          'viewport': viewport,
-        }.jsify()
-        as JSObject,
-  );
-  await _awaitPromise(renderTask['promise']);
-  return session.recognizeCanvas(canvas);
+    final renderTask = page.callMethod<JSObject>(
+      'render'.toJS,
+      <String, Object?>{
+            'canvasContext': context,
+            'viewport': viewport,
+          }.jsify()
+          as JSObject,
+    );
+    await _awaitPromise(renderTask['promise']);
+
+    final prep = _prepareCanvasForOcr(canvas, width, height, maxScale: 1.0);
+    prepCanvas = prep.canvas;
+    final rec = await session.recognizeCanvas(prepCanvas);
+    return (
+      text: rec.text.trim(),
+      tokens: parseTesseractTsvToTokens(
+        rec.tsv,
+        contentWidth: prep.contentWidth,
+        contentHeight: prep.contentHeight,
+        pad: _ocrBorderPadPx,
+      ),
+    );
+  } finally {
+    if (prepCanvas != null) {
+      prepCanvas.width = 0;
+      prepCanvas.height = 0;
+    }
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }

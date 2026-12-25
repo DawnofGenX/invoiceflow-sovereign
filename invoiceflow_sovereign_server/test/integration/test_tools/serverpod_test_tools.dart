@@ -1460,6 +1460,7 @@ class _InvoiceEndpoint {
     String fileName,
     String ocrText, {
     String? ocrDiagnostics,
+    String? ocrLayoutJson,
   }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1477,6 +1478,7 @@ class _InvoiceEndpoint {
             'fileName': fileName,
             'ocrText': ocrText,
             'ocrDiagnostics': ocrDiagnostics,
+            'ocrLayoutJson': ocrLayoutJson,
           }),
           serializationManager: _serializationManager,
         );
