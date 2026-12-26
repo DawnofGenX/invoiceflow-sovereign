@@ -47,6 +47,7 @@ class SeedService {
     required Future<String?> Function() findExistingAuthUserId,
     required Future<String> Function(String password) createAuthAccount,
     required Future<void> Function(String password) updatePassword,
+    bool syncDemoPasswords = false,
     void Function(String message)? logWarning,
   }) async {
     final pwd = configuredPassword?.trim();
@@ -54,7 +55,7 @@ class SeedService {
     final isDemo = isSeededDemoEmail(email);
 
     if (existingAuthUserId != null) {
-      if (isDemo && hasPwd) {
+      if (syncDemoPasswords && isDemo && hasPwd) {
         await updatePassword(pwd);
       }
       return existingAuthUserId;
@@ -62,7 +63,7 @@ class SeedService {
 
     final found = await findExistingAuthUserId();
     if (found != null) {
-      if (isDemo && hasPwd) {
+      if (syncDemoPasswords && isDemo && hasPwd) {
         await updatePassword(pwd);
       }
       return found;
@@ -79,11 +80,18 @@ class SeedService {
     return createAuthAccount(pwd);
   }
 
-  static Future<void> ensureSeeded(Session session) async {
+  static Future<void> ensureSeeded(
+    Session session, {
+    bool syncDemoPasswords = false,
+  }) async {
     final workspace = await WorkspaceService.ensureDemoWorkspace(session);
     final workspaceId = workspace.id!;
     await LedgerService.ensureKeys(session, workspaceId);
-    await _seedUsers(session, workspaceId);
+    await _seedUsers(
+      session,
+      workspaceId,
+      syncDemoPasswords: syncDemoPasswords,
+    );
     await WorkspaceService.seedDefaultRules(session, workspaceId);
     await _seedVendors(session, workspaceId);
     await _seedPurchaseOrders(session, workspaceId);
@@ -94,10 +102,13 @@ class SeedService {
   static Future<void> _ensureAuthAccount(
     Session session,
     AppUser user,
-    String? password,
-  ) async {
+    String? password, {
+    required bool syncDemoPasswords,
+  }) async {
     if (user.authUserId != null &&
-        (!isSeededDemoEmail(user.email) || (password?.trim().isEmpty ?? true))) {
+        (!syncDemoPasswords ||
+            !isSeededDemoEmail(user.email) ||
+            (password?.trim().isEmpty ?? true))) {
       return;
     }
     final EmailIdp auth;
@@ -112,6 +123,7 @@ class SeedService {
       email: user.email,
       existingAuthUserId: user.authUserId,
       configuredPassword: password,
+      syncDemoPasswords: syncDemoPasswords,
       findExistingAuthUserId: () async {
         final account = await auth.admin.findAccount(
           session,
@@ -163,7 +175,11 @@ class SeedService {
     }
   }
 
-  static Future<void> _seedUsers(Session session, int workspaceId) async {
+  static Future<void> _seedUsers(
+    Session session,
+    int workspaceId, {
+    required bool syncDemoPasswords,
+  }) async {
     final seeds = [
       (
         'operator@demo.invoiceflow.local',
@@ -210,7 +226,12 @@ class SeedService {
           active: true,
         ),
       );
-      await _ensureAuthAccount(session, user, s.$4);
+      await _ensureAuthAccount(
+        session,
+        user,
+        s.$4,
+        syncDemoPasswords: syncDemoPasswords,
+      );
       await WorkspaceService.ensureMembership(
         session,
         userId: user.id!,

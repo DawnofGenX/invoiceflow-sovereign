@@ -106,6 +106,6 @@ void run(List<String> args) async {
 
   // Idempotently seed demo data, keys, ledger history, and fixtures.
   await pod.withSession((session) async {
-    await SeedService.ensureSeeded(session);
+    await SeedService.ensureSeeded(session, syncDemoPasswords: true);
   });
 }

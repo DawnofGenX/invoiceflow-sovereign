@@ -35,7 +35,7 @@ void main() {
   });
 
   group('SeedService.reconcileDemoAuthAccount', () {
-    test('syncs password for linked demo account without lookup/create', () async {
+    test('syncs password for linked demo account when syncDemoPasswords is true', () async {
       var foundCalled = false;
       var createCalled = false;
       String? updatedPassword;
@@ -44,6 +44,7 @@ void main() {
         email: 'operator@demo.invoiceflow.local',
         existingAuthUserId: 'auth-1',
         configuredPassword: '  new-secret-password  ',
+        syncDemoPasswords: true,
         findExistingAuthUserId: () async {
           foundCalled = true;
           return null;
@@ -61,6 +62,34 @@ void main() {
       expect(foundCalled, isFalse);
       expect(createCalled, isFalse);
       expect(updatedPassword, 'new-secret-password');
+    });
+
+    test('skips password sync for linked demo account by default (syncDemoPasswords: false)', () async {
+      var foundCalled = false;
+      var createCalled = false;
+      var updateCalled = false;
+
+      final id = await SeedService.reconcileDemoAuthAccount(
+        email: 'operator@demo.invoiceflow.local',
+        existingAuthUserId: 'auth-1',
+        configuredPassword: 'new-secret-password',
+        findExistingAuthUserId: () async {
+          foundCalled = true;
+          return null;
+        },
+        createAuthAccount: (_) async {
+          createCalled = true;
+          return 'auth-new';
+        },
+        updatePassword: (_) async {
+          updateCalled = true;
+        },
+      );
+
+      expect(id, 'auth-1');
+      expect(foundCalled, isFalse);
+      expect(createCalled, isFalse);
+      expect(updateCalled, isFalse);
     });
 
     test('is a no-op for linked demo account when password is null/empty', () async {
@@ -100,6 +129,7 @@ void main() {
         email: 'alice@example.com',
         existingAuthUserId: 'auth-alice',
         configuredPassword: 'some-password',
+        syncDemoPasswords: true,
         findExistingAuthUserId: () async => null,
         createAuthAccount: (_) async => 'auth-new',
         updatePassword: (_) async {
@@ -165,6 +195,7 @@ void main() {
         email: 'operator@demo.invoiceflow.local',
         existingAuthUserId: null,
         configuredPassword: 'rotated-password',
+        syncDemoPasswords: true,
         findExistingAuthUserId: () async => 'auth-existing',
         createAuthAccount: (_) async {
           createCalled = true;
